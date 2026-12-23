@@ -319,12 +319,14 @@ def forget(store: Store, actor: Actor, matter: str, value) -> dict:
              if r["matter"] == matter and _mentions(json.dumps(r["value"]), forms)]
     with store.db:
         for record_id in facts:
-            store.db.execute("DELETE FROM records WHERE area='memory' AND record_id=?", (record_id,))
+            store.db.execute("DELETE FROM records WHERE area='memory' AND org=? AND matter=? AND "
+                             "record_id=?", (actor.org, matter, record_id))
         for row in store.db.execute(
-                "SELECT rowid AS n, record_id, old_value FROM record_history WHERE area='memory'").fetchall():
-            owner = store.record_owner("memory", row["record_id"])
-            if (row["record_id"] in facts or (owner and mine(owner))) and (
-                    row["record_id"] in facts or _mentions(row["old_value"], forms)):
+                "SELECT rowid AS n, record_id, old_value FROM record_history WHERE area='memory' "
+                "AND org=? AND matter=?", (actor.org, matter)).fetchall():
+            owner = store.record_owner("memory", row["record_id"], actor.org, matter)
+            if row["record_id"] in facts or (
+                    owner and mine(owner) and _mentions(row["old_value"], forms)):
                 store.db.execute("DELETE FROM record_history WHERE rowid=?", (row["n"],))
     store.set_value("history", [
         {**h, "goal": scrub(h["goal"]), "answer": scrub(h["answer"])} if mine(h) else h
@@ -344,9 +346,10 @@ def delete(store: Store, actor: Actor, record_id: str) -> bool:
     if not saved or not actor.can_see_actions(actor.org, saved["matter"]):
         return False
     with store.db:
-        store.db.execute("DELETE FROM records WHERE area='memory' AND record_id=?", (record_id,))
-        store.db.execute("DELETE FROM record_history WHERE area='memory' AND record_id=?",
-                         (record_id,))
+        where = (saved["org"], saved["matter"], saved["record_id"])
+        for table in ("records", "record_history"):
+            store.db.execute(f"DELETE FROM {table} WHERE area='memory' AND org=? AND matter=? AND "
+                             "record_id=?", where)
     store.log("memory_deleted", record_id=record_id, actor=actor.actor_id)
     forget(store, actor, saved["matter"], saved["value"])
     return True

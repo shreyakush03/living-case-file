@@ -1,5 +1,6 @@
 """Memory rules, checked without a model."""
 import os
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -168,6 +169,41 @@ class Memory(unittest.TestCase):
                                                           "source_id": "notice"})["error"])
         self.assertEqual(tools.call("write_memory", {"key": "hearing", "value": "2026-04-23",
                                                      "source_id": "notice"})["status"], "saved")
+
+    def test_another_matter_can_neither_see_nor_touch_a_name(self):
+        theirs = Actor("other", "O1", ("B",), can_execute=True)
+        tools = Tools(self.store, theirs, available=MATTER_TOOLS, matter="B", max_calls=10)
+        reply = tools.call("write_memory", {"key": "paid_on", "value": "7 April",
+                                            "source_id": "session"})
+        self.assertEqual(reply["status"], "saved")  # not told that matter A uses the name
+        self.assertEqual(self.store.records("memory", theirs)["paid_on"]["value"], "7 April")
+        self.assertEqual(self.store.records("memory", LEAD)["paid_on"]["value"], "28 March")
+        self.assertEqual(self.store.records("memory")["O1/B/paid_on"]["value"], "7 April")
+        self.assertTrue(memory.delete(self.store, LEAD, "paid_on"))
+        self.assertEqual(self.store.records("memory", theirs)["paid_on"]["value"], "7 April")
+
+    def test_an_older_database_is_upgraded_without_losing_records(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "old.db"
+        old = sqlite3.connect(path)
+        old.executescript("""
+            CREATE TABLE records(area TEXT, record_id TEXT, org TEXT, matter TEXT,
+              visibility TEXT, value TEXT, sources TEXT, updated_at TEXT,
+              PRIMARY KEY(area, record_id));
+            CREATE TABLE record_history(seq INTEGER PRIMARY KEY AUTOINCREMENT, area TEXT,
+              record_id TEXT, old_value TEXT, old_sources TEXT, replaced_at TEXT);
+            INSERT INTO records VALUES('memory','k','O1','A','team_internal','"new"','[]','t');
+            INSERT INTO record_history VALUES(1,'memory','k','"old"','[]','t');""")
+        old.close()
+        for _ in range(2):  # opening again must not upgrade twice
+            store = Store(path)
+            self.assertEqual(store.records("memory")["k"]["value"], "new")
+            row = store.db.execute("SELECT org, matter FROM record_history").fetchone()
+            self.assertEqual(tuple(row), ("O1", "A"))
+            store.put("memory", "k", "b", org="O1", matter="B")
+            self.assertEqual(store.record_owner("memory", "k", "O1", "A")["value"], '"new"')
+            store.close()
 
     def test_hiding_a_corrected_detail_keeps_what_is_beside_it(self):
         text = "Paid Rs 4,80,000 on 28 March 2026 under TXN-1; 14,800,000 is another sum."

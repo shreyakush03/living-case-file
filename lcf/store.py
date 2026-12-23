@@ -21,10 +21,10 @@ CREATE TABLE IF NOT EXISTS documents(
   UNIQUE(doc_id, version));
 CREATE TABLE IF NOT EXISTS records(
   area TEXT, record_id TEXT, org TEXT, matter TEXT, visibility TEXT,
-  value TEXT, sources TEXT, updated_at TEXT, PRIMARY KEY(area, record_id));
+  value TEXT, sources TEXT, updated_at TEXT, PRIMARY KEY(area, org, matter, record_id));
 CREATE TABLE IF NOT EXISTS record_history(
   seq INTEGER PRIMARY KEY AUTOINCREMENT, area TEXT, record_id TEXT,
-  old_value TEXT, old_sources TEXT, replaced_at TEXT);
+  old_value TEXT, old_sources TEXT, replaced_at TEXT, org TEXT, matter TEXT);
 CREATE TABLE IF NOT EXISTS approvals(
   approval_id TEXT PRIMARY KEY, org TEXT, matter TEXT, body TEXT);
 CREATE TABLE IF NOT EXISTS proposals(
@@ -57,6 +57,24 @@ class Store:
         self.db = sqlite3.connect(str(path), timeout=30, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        self._upgrade()
+
+    def _upgrade(self) -> None:
+        """Older databases shared record names between matters. Give each matter its own."""
+        columns = {r["name"]: r["pk"] for r in self.db.execute("PRAGMA table_info(records)")}
+        if columns["matter"]:
+            return
+        table = SCHEMA[SCHEMA.index("CREATE TABLE IF NOT EXISTS records("):]
+        self.db.executescript(f"""BEGIN;
+            ALTER TABLE record_history ADD COLUMN org TEXT;
+            ALTER TABLE record_history ADD COLUMN matter TEXT;
+            UPDATE record_history SET (org, matter) = (SELECT org, matter FROM records AS r
+                WHERE r.area=record_history.area AND r.record_id=record_history.record_id);
+            ALTER TABLE records RENAME TO records_old;
+            {table[:table.index(";") + 1]}
+            INSERT INTO records SELECT * FROM records_old ORDER BY rowid;
+            DROP TABLE records_old;
+            COMMIT;""")
 
     def close(self) -> None:
         self.db.close()
@@ -121,31 +139,43 @@ class Store:
             self._put(area, record_id, value, org, matter, visibility, sources)
 
     def _put(self, area, record_id, value, org, matter, visibility, sources) -> None:
-        old = self.db.execute("SELECT * FROM records WHERE area=? AND record_id=?",
-                              (area, record_id)).fetchone()
+        old = self.record_owner(area, record_id, org, matter)
         if old:
             self.db.execute(
-                "INSERT INTO record_history(area,record_id,old_value,old_sources,replaced_at)"
-                " VALUES(?,?,?,?,?)", (area, record_id, old["value"], old["sources"], now()))
+                "INSERT INTO record_history(area,record_id,old_value,old_sources,replaced_at,org,"
+                "matter) VALUES(?,?,?,?,?,?,?)",
+                (area, record_id, old["value"], old["sources"], now(), org, matter))
         self.db.execute(
             "INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?,?,?)",
             (area, record_id, org, matter, visibility, json.dumps(value),
              json.dumps(sources or []), now()))
 
     def records(self, area: str, actor: Actor | None = None) -> dict[str, dict]:
-        """Records in insertion order. Pass an actor to apply permissions."""
+        """Records in insertion order. Pass an actor to apply permissions.
+
+        Each matter has its own names. Where a view spans two matters that use the same
+        name, the later matter's record is listed as org/matter/name.
+        """
+        rows = [dict(r) for r in self.db.execute(
+            "SELECT * FROM records WHERE area=? ORDER BY rowid", (area,))]
+        rows = [r for r in rows if actor is None or actor.can_read(r)]
+        first: dict[str, tuple] = {}
+        for item in rows:
+            where = (item["org"], item["matter"])
+            first[item["record_id"]] = min(first.get(item["record_id"], where), where)
         found = {}
-        for row in self.db.execute("SELECT * FROM records WHERE area=? ORDER BY rowid", (area,)):
-            item = dict(row)
-            if actor is None or actor.can_read(item):
-                item["value"] = json.loads(item["value"])
-                item["sources"] = json.loads(item["sources"])
-                found[item["record_id"]] = item
+        for item in rows:
+            item["value"] = json.loads(item["value"])
+            item["sources"] = json.loads(item["sources"])
+            name = item["record_id"]
+            if (item["org"], item["matter"]) != first[name]:
+                name = f"{item['org']}/{item['matter']}/{name}"
+            found[name] = item
         return found
 
-    def record_owner(self, area: str, record_id: str) -> dict | None:
-        row = self.db.execute("SELECT * FROM records WHERE area=? AND record_id=?",
-                              (area, record_id)).fetchone()
+    def record_owner(self, area: str, record_id: str, org: str, matter: str) -> dict | None:
+        row = self.db.execute("SELECT * FROM records WHERE area=? AND record_id=? AND org=? AND "
+                              "matter=?", (area, record_id, org, matter)).fetchone()
         return dict(row) if row else None
 
     # --- approvals, proposals and committed actions -------------------------

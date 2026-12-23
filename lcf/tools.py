@@ -216,7 +216,7 @@ class Tools:
     def _guard_record(self, area: str, record_id: str) -> None:
         if not self.actor.can_see_actions(self.actor.org, self.matter):
             raise ToolError("You are not allowed to change the firm's working records")
-        existing = self.store.record_owner(area, record_id)
+        existing = self.store.record_owner(area, record_id, self.actor.org, self.matter)
         if existing and not self.actor.can_read(existing):
             raise ToolError("That name is not available. Choose another.")
 
@@ -248,7 +248,7 @@ class Tools:
                 raise ToolError(f"{source_id} does not show the year {', '.join(sorted(wrong))}. "
                                 "Copy the value as the document gives it.")
         visibility = self._strictest(docs)
-        existing = self.store.record_owner("memory", key)
+        existing = self.store.record_owner("memory", key, self.actor.org, self.matter)
         # What a private-access lawyer says stays private, and a record never loses privacy.
         if (source_id == "session" and "lawyer_private" in self.actor.allowed_visibility) or (
                 existing and existing["visibility"] == "lawyer_private"):
@@ -278,7 +278,8 @@ class Tools:
 
     # --- actions --------------------------------------------------------------
     def _may_see_entry(self, entry: dict) -> bool:
-        record = self.store.record_owner(OPERATIONS[entry["operation"]], entry["action_id"])
+        record = self.store.record_owner(OPERATIONS[entry["operation"]], entry["action_id"],
+                                         entry["org"], entry["matter"])
         return self.actor.can_see_actions(entry["org"], entry["matter"]) and (
             record is None or self.actor.can_read(record))
 

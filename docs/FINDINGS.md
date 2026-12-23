@@ -123,4 +123,5 @@ version before the flow moved to LangGraph.
 - Search showed the old 28 March date without marking it in 3 context lines. No answer used it as current.
 - Farah's refusals were correct in all five. The check missed two wordings and was widened after the run.
 - Farah's agent was told the fact name "invoice_amount" was not available, which shows that a fact with that
-  name exists elsewhere. No value was shown. Not yet fixed: fact names are shared across matters.
+  name exists elsewhere. No value was shown. Fixed afterwards: each matter
+  now has its own names, and older saved data is upgraded when opened.
