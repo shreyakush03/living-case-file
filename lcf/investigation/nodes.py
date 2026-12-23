@@ -20,7 +20,7 @@ from .evidence import Retriever
 from .state import step
 from .verifier import verify_claim
 
-SHOWN, PASSAGE_SHOWN = 14, 1600
+SHOWN, PASSAGE_SHOWN = 14, 2000  # a whole search passage
 MAX_CLAIMS, MAX_ENQUIRIES, MAX_ACTIONS = 6, 5, 6
 KINDS = ["court_holding", "contrary_authority", "party_assertion", "record_fact"]
 
@@ -122,6 +122,11 @@ def searches_used(state: dict) -> int:
     return sum(entry.get("searches", 0) for entry in state.get("history", []))
 
 
+def whole_words(text: str, limit: int) -> str:
+    """At most limit characters, never ending inside a word: a half word cannot be quoted."""
+    return text if len(text) <= limit else text[:limit + 1].rsplit(None, 1)[0]
+
+
 def shown(evidence: dict, limit: int = SHOWN) -> str:
     """The passages put in front of the model: the given ones first, then the newest."""
     items = list(evidence.values())
@@ -129,7 +134,7 @@ def shown(evidence: dict, limit: int = SHOWN) -> str:
     rest = [e for e in items if e not in given][::-1]
     return "\n\n".join(
         f"[{e['evidence_id']}] {e['title'] or e['document_id']} ({e['source_kind']}):\n"
-        f"{e['text'][:PASSAGE_SHOWN]}" for e in (given + rest)[:limit]) or "none"
+        f"{whole_words(e['text'], PASSAGE_SHOWN)}" for e in (given + rest)[:limit]) or "none"
 
 
 def passage_for(evidence: dict, cited_as, quote: str) -> dict | None:

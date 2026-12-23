@@ -8,11 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lcf.investigation.evidence import Retriever, citations_in
+from lcf.investigation.nodes import whole_words
 from lcf.investigation.state import isolated_store, new_state, step
 from lcf.investigation.verifier import verify_claim
 from lcf.library import LibraryError
 from lcf.llm import LLMError, Reply
 from lcf.policy import Actor
+from lcf.proof import spans
 
 HELD = "The court held that a certificate alone does not bar a genuine claim."
 TEXT = HELD + " See (2011) 2 SCC 400 and (1990) 1 SCC 999."
@@ -142,6 +144,20 @@ class Verifier(Base):
         for _ in range(9):
             self.store.count_model_call("m", "ok", 1, 1, 0.1)
         self.assertEqual(self.check()["status"], "unresolved")
+
+
+class Quoting(unittest.TestCase):
+    def test_a_page_footer_inside_a_sentence_does_not_break_a_quotation(self):
+        source = ("If the dispute prima facie appears 12 (2009) 1 SCC 267. 13 (2011) 12 SCC 349."
+                  "\n\nto be lacking in credibility, it is not referred.")
+        self.assertTrue(spans(source, "the dispute prima facie appears to be lacking in credibility"))
+        self.assertFalse(spans(source, "the dispute prima facie appears not to be lacking"))
+        self.assertFalse(spans("appears in 2009 to be lacking in credibility",
+                               "appears to be lacking in credibility"))
+
+    def test_a_shortened_passage_never_ends_inside_a_word(self):
+        self.assertEqual(whole_words("barred from claiming more", 17), "barred from")
+        self.assertEqual(whole_words("barred from claiming", 20), "barred from claiming")
 
 
 class Citations(Base):

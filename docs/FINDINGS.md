@@ -160,3 +160,7 @@ version before the flow moved to LangGraph.
 - So the verifier can accept claims that go too far. Its instructions were then tightened for
   examples, accounts of other cases and contrary nearby text. This was changed after seeing R02
   output, before the benchmark. Not yet re-tested with Gemini.
+- Own question (discharge voucher and arbitration), after the tightening: the general rule without
+  its conditions was refused, and 2 claims were refused as "quotation is not in the source" although
+  both quotations are in the judgments. Causes: a page footer inside a sentence, and passages cut
+  off mid-word before the model saw them. Both fixed. Not yet re-tested with Gemini.

@@ -5,14 +5,17 @@ import html
 import re
 
 CONTEXT = 500
+# A page footer of numbered law reports can fall in the middle of a sentence, for example
+# "... prima facie appears 12 (2009) 1 SCC 267. 13 (2011) 12 SCC 349. (new page) to be ...".
+FOOTNOTE = r"[^a-zA-Z0-9]+\d{1,3}\s+\(\d{4}\)[^\n]{0,200}\n\s*\n[^a-zA-Z0-9]*"
 
 
 def spans(text: str, quote: str) -> list[tuple[int, int]]:
-    """Every place the quoted words appear, ignoring punctuation and line breaks."""
+    """Every place the quoted words appear, ignoring punctuation, line breaks and page footers."""
     words = re.findall(r"[a-zA-Z0-9]+", quote)
     if len(words) < 4:
         return []
-    pattern = r"(?<![a-zA-Z0-9])" + r"[^a-zA-Z0-9]+".join(map(re.escape, words)) + r"(?![a-zA-Z0-9])"
+    pattern = r"(?<![a-zA-Z0-9])" + rf"(?:{FOOTNOTE}|[^a-zA-Z0-9]+)".join(map(re.escape, words)) + r"(?![a-zA-Z0-9])"
     return [found.span() for found in re.finditer(pattern, text, re.I)]
 
 
