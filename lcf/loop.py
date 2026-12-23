@@ -22,6 +22,10 @@ REFLECT = """You improve a team of software agents. One of them got an error fro
 Write one general rule that would prevent it, as a single sentence starting with "If", under
 200 characters, with no names, numbers or quotation marks. Return only the rule."""
 UPKEEP_SECONDS = 90
+# Part of the case file strategy: without it the agent saved no facts to keep or repair.
+SAVE_FACTS = """Before you finish, save with write_memory each date, amount, reference, deadline
+or checked finding that later work will need and that is not already saved: one per key, with the
+ID of the document that shows it. Correct any saved fact that a newer document changed."""
 
 
 class Turn(TypedDict, total=False):
@@ -58,8 +62,11 @@ def run_with_memory(store: Store, actor: Actor, matter: str, goal: str, strategy
         return {"block": block, "stats": stats}
 
     def do_work(turn: Turn) -> Turn:
+        parts = [goal, turn["block"]]
+        if strategy == "casefile" and actor.can_see_actions(actor.org, matter):
+            parts.append(SAVE_FACTS)
         try:
-            result = work(f"{goal}\n\n{turn['block']}" if turn["block"] else goal)
+            result = work("\n\n".join(p for p in parts if p))
         finally:
             store.set_value("carried_private", False)
             store.set_value("use_lessons", False)

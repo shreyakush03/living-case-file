@@ -160,6 +160,23 @@ class Memory(unittest.TestCase):
         self.assertNotIn("paid on 28 March", block)
         self.assertIn("voluntary", block)
 
+    def test_hiding_a_corrected_detail_keeps_what_is_beside_it(self):
+        text = "Paid Rs 4,80,000 on 28 March 2026 under TXN-1; 14,800,000 is another sum."
+        shown = memory._mask(text, {"28 march", "480000"})
+        self.assertNotIn("28 March", shown)
+        self.assertNotIn("4,80,000", shown)
+        self.assertIn("TXN-1", shown)
+        self.assertIn("14,800,000", shown)
+
+    def test_only_the_case_file_asks_a_lawyer_s_agent_to_save_facts(self):
+        for strategy, person, asked in (("casefile", LEAD, True), ("recent", LEAD, False),
+                                        ("casefile", CLIENT, False)):
+            seen = []
+            run_with_memory(self.store, person, "A", "payment?", strategy,
+                            lambda goal: seen.append(goal) or {"outcome": "success", "answer": "a"},
+                            None)
+            self.assertEqual("write_memory" in seen[0], asked, (strategy, person.actor_id))
+
     def test_forgetting_removes_the_value_everywhere_and_it_cannot_come_back(self):
         self.fact("paid_on", "30 March", ["session"])
         memory.remember(self.store, LEAD, "A", "payment",

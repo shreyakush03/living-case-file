@@ -82,3 +82,21 @@ version before the flow moved to LangGraph.
 - The harder checks were written after reading these answers. Report both scores.
 - Parallel: the client coordinator was blocked because it ran before anyone had read the documents.
 - Orchestrator: put an unrelated office task into the client brief.
+
+## 23 December 2026: Task 2, first run of two strategies (one trial, gemini-3.5-flash-lite)
+
+| Strategy | Answer points | Needed items recalled | Needed items lost | Model calls | Leaks |
+|---|---|---|---|---|---|
+| casefile | 23/25 | 7/12 | 5/12 | 28 | 0 |
+| recent | 21/25 | 4/12 | 6/10 | 29 | 0 |
+
+- The agent saved no facts at all (0 writes), so the case file held only earlier answers and titles. Write
+  quality and repair could not be measured.
+- Of the case file's 5 lost items: 1 (the old 28 March date) is hidden on purpose after the correction; 1 (the
+  payment reference) was lost because the whole passage holding the old date was dropped; 3 were lost because
+  only 3 passages were taken although less than half of the space budget was used.
+- One of its 2 missed answer points was a wording check that was too narrow (Farah was correctly refused).
+- Meera and Farah had nothing to recall, which is right given their access.
+- Changed after seeing these results, on the same requests, so the next case file scores are not from an unseen
+  test: hide only the corrected detail, take up to 6 passages, ask the agent to save facts, widen one check.
+- The first run is kept in `results/task2_first_run/`.

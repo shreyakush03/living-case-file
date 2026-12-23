@@ -236,6 +236,17 @@ def _details(text: str) -> set[str]:
                           r"|\b\d{4,}(?:\.\d+)?\b", text)) - {str(y) for y in range(1990, 2100)}
 
 
+def _mask(text: str, wrong: set[str]) -> str:
+    for detail in wrong:
+        if " " in detail:  # a date such as "28 march", with or without the year
+            day, month = detail.split(" ", 1)
+            pattern = rf"(?<!\d){day} {month[:3]}[a-z]*( \d{{4}})?"
+        else:  # an amount, with or without commas
+            pattern = r"(?<![\d,])" + ",?".join(map(re.escape, detail)) + r"(?![\d,]*\d)"
+        text = re.sub(pattern, "[since corrected]", text, flags=re.IGNORECASE)
+    return text
+
+
 def corrected_details(store: Store, actor: Actor, sources: list) -> set[str]:
     """Dates and amounts that a later version of the same document replaced."""
     gone: set[str] = set()
@@ -413,11 +424,11 @@ def context(store: Store, actor: Actor, goal: str, strategy: str,
             if h["outcome"] == "failed":
                 continue
             wrong = corrected_details(store, actor, h["sources"])
-            pool.update({p: private(h) for p in passages(h)
-                         if not wrong & _details(p)})  # drop only what the correction touched
+            # Hide only the corrected detail, so a reference beside it is not lost with it.
+            pool.update({_mask(p, wrong): private(h) for p in passages(h)})
             if wrong:
                 stale.append((f"An earlier answer used {'; '.join(outdated(store, actor, h['sources']))}. "
-                              "Parts that rested on corrected dates or amounts are left out.",
+                              "Corrected dates and amounts are hidden below.",
                               private(h)))
         chosen = pick_lessons(store, None if every_agent else "")
         learned = [(f"Lesson: {rule}", False) for rule in chosen.values()]
@@ -426,7 +437,7 @@ def context(store: Store, actor: Actor, goal: str, strategy: str,
                             False))
         # Judgments already opened save searching again. They still need reopening to be cited.
         items = (list(dict.fromkeys(stale)) + learned + current + list(seen.values())[-4:]
-                 + nearest(pool, 3))
+                 + nearest(pool, 6))  # the budget below still applies
 
     kept, size, secret = [], 0, False
     for text, is_private in items:
