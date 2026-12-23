@@ -7,16 +7,21 @@ import re
 CONTEXT = 500
 
 
-def locate(text: str, quote: str) -> tuple[str, str, str] | None:
-    """Return (before, quoted words, after), ignoring punctuation and line breaks."""
+def spans(text: str, quote: str) -> list[tuple[int, int]]:
+    """Every place the quoted words appear, ignoring punctuation and line breaks."""
     words = re.findall(r"[a-zA-Z0-9]+", quote)
     if len(words) < 4:
-        return None
+        return []
     pattern = r"(?<![a-zA-Z0-9])" + r"[^a-zA-Z0-9]+".join(map(re.escape, words)) + r"(?![a-zA-Z0-9])"
-    found = re.search(pattern, text, re.I)
+    return [found.span() for found in re.finditer(pattern, text, re.I)]
+
+
+def locate(text: str, quote: str) -> tuple[str, str, str] | None:
+    """Return (before, quoted words, after) for the first place the words appear."""
+    found = spans(text, quote)
     if not found:
         return None
-    start, end = found.span()
+    start, end = found[0]
     return text[max(0, start - CONTEXT):start], text[start:end], text[end:end + CONTEXT]
 
 

@@ -7,3 +7,5 @@ crewai>=1.15,<2
 # Task 2 meaning search. The model (about 70 MB) is downloaded on first use.
 lancedb>=0.20
 fastembed>=0.6
+# Task 3: saved investigation progress.
+langgraph-checkpoint-sqlite>=3
