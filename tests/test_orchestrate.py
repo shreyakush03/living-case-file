@@ -6,6 +6,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -197,6 +198,43 @@ class Orchestration(unittest.TestCase):
         shown = json.dumps(self.store.messages("r:client_coordinator"))
         self.assertIn("order", shown)
         self.assertNotIn("memo", shown)
+
+
+class Harder(unittest.TestCase):
+    def test_hard_checks_want_the_clash_and_the_certificate(self):
+        import patterns_eval as e
+        weak = "Certificate: evidence of pressure is missing. Next steps: the lead reviews."
+        strong = ("Horizon says it paid on 28 March, before the certificate of 29 March: these "
+                  "conflict. Ask for a copy of the signed certificate. Next steps: Arjun, today.")
+        needs = ("facts", "law")
+        self.assertFalse(e.strict_checks(needs, weak)["asks_for_the_certificate"])
+        self.assertFalse(e.strict_checks(needs, weak)["points_out_the_date_clash"])
+        found = e.strict_checks(needs, strong)
+        self.assertTrue(found["asks_for_the_certificate"] and found["points_out_the_date_clash"]
+                        and found["names_a_team_member"])
+
+    def test_the_new_document_arrives_once_and_only_after_the_reply_is_read(self):
+        import threading
+
+        import patterns_eval as e
+
+        class Client:
+            model = "x"
+
+            def generate(self, *args, **kwargs):
+                return "reply"
+
+        delivered = []
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(e, "deliver", lambda store, wanted: delivered.extend(wanted)):
+            wrapped = e.Arriving(Client(), Path(folder) / "state.db", ("doc", "v2"),
+                                 {"lock": threading.Lock(), "arrived": False})
+            wrapped.generate("system", [{"text": "nothing read yet"}])
+            self.assertEqual(delivered, [])
+            wrapped.generate("system", [{"text": "TXN-CEDAR-17"}])
+            wrapped.generate("system", [{"text": "TXN-CEDAR-17"}])
+            self.assertEqual(delivered, [("doc", "v2")])
+            self.assertEqual(wrapped.model, "x")
 
 
 if __name__ == "__main__":

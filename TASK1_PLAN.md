@@ -187,12 +187,15 @@ The only pattern that decides again after every report, so the only one that **r
 
 **Recommended four: single agent, sequential, parallel, orchestrator.** Together they show dependent work, independent work and replanning, which the task asks for by name. Keep router, evaluator and hierarchical in the app as extras.
 
-**Two cases, same model, limits, starting file and person (Arjun):**
+**Three cases, same model, limits, starting file and person (Arjun):**
 
 1. **Complex:** Nisha's real request for the brief (S01).
 2. **Simple:** what Horizon's current response says about payment.
+3. **Arrival:** the brief again, with Horizon's corrected response (30 March) arriving once the first response has been read. This is where replanning should show.
 
 **Checks for the brief (our own):** it finished, cites both sides' documents, states both amounts, cites a judgment that was opened, says what is missing, gives next steps, and has no unconfirmed citation. We also record calls, tokens, time, repeated tool calls and blocked steps. Someone still has to read the briefs, because these checks do not judge legal quality.
+
+**Harder checks,** added on 23 December after the first four briefs passed all seven: asks for a copy of the no-dues certificate, points out the 28 and 29 March clash, says what weakens Aster's claim, gives paragraph numbers, names a team member for the next steps, and includes no unrelated task. The arrival case adds: uses 30 March and says the date was corrected. They were written after seeing answers, so both scores are reported and the agents never see them.
 
 ## 8. Steps
 

@@ -66,3 +66,19 @@ version before the flow moved to LangGraph.
 
 - All seven answered correctly, so on a simple lookup the teams only added cost.
 - Seconds include waiting for the free tier's rate limit, so they depend on the order of the runs.
+
+## 23 December 2026: Task 1, the brief (one trial each, gemini-3.5-flash-lite, run as Arjun)
+
+| Approach | First checks | Harder checks | Model calls | Seconds |
+|---|---|---|---|---|
+| single | 7/7 | 3/6 | 4 | 10.6 |
+| sequential | 7/7 | 1/6 | 15 | 63.7 |
+| parallel | 7/7 | 1/6 | 14 | 61.0 |
+| orchestrator | 7/7 | 1/6 | 21 | 88.9 |
+
+- The first seven checks only test that things are present, so they could not tell the briefs apart.
+- All four missed that the signed certificate is not on file, and that a 28 March payment in full clashes with
+  a certificate demanded on 29 March before the rest would be paid.
+- The harder checks were written after reading these answers. Report both scores.
+- Parallel: the client coordinator was blocked because it ran before anyone had read the documents.
+- Orchestrator: put an unrelated office task into the client brief.
