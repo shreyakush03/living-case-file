@@ -173,6 +173,23 @@ class Graphs(unittest.TestCase):
         self.assertEqual(result["state"]["claims"][0]["status"], "unresolved")
         self.assertEqual(store.usage()["model_calls"], 1)
 
+    def test_a_loosely_copied_passage_id_is_matched_by_its_quotation(self):
+        class Loose(Model):
+            def findings(self, prompt):
+                answer = super().findings(prompt)
+                answer["claims"][0]["evidence_id"] = "sc-1"
+                return answer
+
+        class Wrong(Model):
+            def findings(self, prompt):
+                answer = super().findings(prompt)
+                answer["claims"][0]["evidence_id"] = "passage 2"
+                return answer
+
+        for name, model in (("loose", Loose()), ("wrong", Wrong())):
+            result, _ = self.start("retrieve_verify", model, name=name)
+            self.assertEqual(result["state"]["claims"][0]["status"], "supported", name)
+
     def test_memory_changes_only_when_asked(self):
         _, store = self.start("retrieve_verify", Model(), name="quiet")
         self.assertIsNone(store.get_value("investigations"))

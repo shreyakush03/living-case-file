@@ -94,6 +94,8 @@ def show(result: dict, library: Library) -> None:
         name = judgment.get("title", claim.get("document_id"))
         print(f"  [{(claim.get('status') or 'unchecked').upper()}] {claim['claim']} ({name})")
     if report:
+        for note in report.get("set_aside", []):
+            print("Set aside:", note)
         print("Conclusion:", report.get("conclusion"))
         print("Stopped because:", report.get("stop_reason"))
     usage = result["usage"]
