@@ -147,3 +147,16 @@ version before the flow moved to LangGraph.
 - 3.1 missed the first payment date, the certificate copy (twice) and that a passage was only the result.
 - One 3.1 request stopped once with a model error and finished on a rerun.
 - Full tables and the lifecycle diagram: `docs/TASK2_RESULTS.md`.
+
+## Task 3: first run through n8n (R02, retrieve-answer-verify, Gemini)
+
+- First attempt: the single search included the matter text and returned unrelated judgments.
+  Fixed: it now searches with the question alone.
+- Second attempt: 4 claims marked supported in 7 requests. Reading the sources, 2 overstate them:
+  - One generalised a worked example from Boghara Polyfab about a claimant who voluntarily reduces
+    a claim. The example just before it, about a claimant in financial difficulty under pressure,
+    reaches the opposite result, and the conclusion left it out.
+  - One turned Reshmi Constructions' account of an earlier case into a general rule.
+- So the verifier can accept claims that go too far. Its instructions were then tightened for
+  examples, accounts of other cases and contrary nearby text. This was changed after seeing R02
+  output, before the benchmark. Not yet re-tested with Gemini.
