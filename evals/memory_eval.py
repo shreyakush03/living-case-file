@@ -168,6 +168,10 @@ def run_strategy(strategy: str, again: bool) -> bool:
             out_of_quota = row and any("per" in str(e.get("error", "")).lower() and "day" in
                                        str(e.get("error", "")).lower() for e in row["trace"]
                                        if e["type"] == "model_error")
+            reasons = [e.get("error") for e in (row or {}).get("trace", [])
+                       if e["type"] == "model_error"]
+            if reasons:
+                print("   model error:", " ".join(str(reasons[-1]).split())[:200], flush=True)
             print("   not finished. " + ("The daily quota ran out. " if out_of_quota else "")
                   + "Run the same command again to carry on.", flush=True)
             return not out_of_quota
