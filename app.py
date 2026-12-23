@@ -7,6 +7,7 @@ import uuid
 import streamlit as st
 from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 
+from lcf import history
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
 from lcf.library import PROFILES, UNITS, Library, LibraryError
 from lcf.llm import LLMError, make_client, make_quick_client
@@ -23,7 +24,7 @@ from lcf.store import AREAS, Store
 from lcf.story import load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
 from memory_eval import deliver
-from patterns_eval import table as pattern_table
+from patterns_eval import HISTORY, table as pattern_table
 
 def plain(text: str) -> str:
     """Stop text written by a model from loading images or hiding links.
@@ -239,6 +240,14 @@ with ask:
                                     system_prompt=firm_system(person["name"], person["role"]),
                                     on_step=progress)
                 memory.remember(store, actor, matter, goal, result, store.trace()[first:])
+                spent = {k: (v or 0) - (used[k] or 0) for k, v in store.usage().items()}
+                if matter == "A":
+                    history.add(HISTORY, [{
+                        **spent, "source": "app", "case": "asked on screen", "pattern": way,
+                        "model": client.model, "person": actor.actor_id,
+                        "outcome": result["outcome"], "seconds": round(time.time() - started, 1),
+                        "agents": " ".join(e["agent"] for e in store.trace()[first:]
+                                           if e["type"] == "step_finished")}])
                 if keep and result["outcome"] != "failed":
                     try:
                         save_brief(tools, result, store.trace()[first:])
@@ -266,6 +275,9 @@ with ask:
     if actor.can_see_actions(actor.org, "A") and (compared := pattern_table()):
         with st.expander("Pattern comparison (saved runs of python patterns_eval.py)"):
             st.dataframe(compared, hide_index=True)
+    if actor.can_see_actions(actor.org, "A") and (runs := history.read(HISTORY)):
+        with st.expander(f"Every run so far ({len(runs)})"):
+            st.dataframe(runs[::-1], hide_index=True)
 
 with investigation:
     # The research questions belong to matter A's team, so others see nothing here.

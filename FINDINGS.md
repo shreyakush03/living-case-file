@@ -48,3 +48,21 @@ Observed results, kept for the report. Checked by reading the cited passages.
 - **Valid results so far:** casefile, recent, search complete; full only S01 and S02 in the second run.
   Copies in results/memory_saved_0231/.
 - **Annotations:** read_unit was never called in any checked run before this date.
+
+## 23 December 2026: Task 1, first real Gemini run (lookup case, one trial each)
+
+Question: what Horizon's current response says about payment. Run as Arjun, gemini-3.5-flash-lite, on the
+version before the flow moved to LangGraph.
+
+| Approach | Checks | Model calls | Tool calls | Repeated | Input tokens | Output tokens | Seconds |
+|---|---|---|---|---|---|---|---|
+| single | 2/2 | 4 | 5 | 0 | 10658 | 335 | 9.0 |
+| sequential | 2/2 | 9 | 8 | 1 | 14576 | 931 | 18.3 |
+| parallel | 2/2 | 15 | 13 | 4 | 22287 | 829 | 65.1 |
+| router | 2/2 | 5 | 5 | 0 | 10991 | 276 | 43.5 |
+| evaluator | 2/2 | 8 | 7 | 0 | 17070 | 702 | 24.0 |
+| hierarchical | 2/2 | 7 | 4 | 0 | 10548 | 446 | 51.9 |
+| orchestrator | 2/2 | 11 | 5 | 1 | 14980 | 707 | 44.4 |
+
+- All seven answered correctly, so on a simple lookup the teams only added cost.
+- Seconds include waiting for the free tier's rate limit, so they depend on the order of the runs.

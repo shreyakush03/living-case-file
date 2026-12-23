@@ -4,7 +4,8 @@
     python patterns_eval.py router single         only these
     python patterns_eval.py --only lookup router  one case
 
-Finished runs are kept, so a stopped command can be run again. Every pattern gets
+Finished runs are kept, so a stopped command can be run again. Add --again to
+repeat them. Every run is also added to results/patterns/history.csv. Every pattern gets
 the same model, limits, starting state and person. The checks below are our own.
 """
 from __future__ import annotations
@@ -15,6 +16,7 @@ import re
 import sys
 import time
 
+from lcf import history
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
 from lcf.library import Library, read_jsonl
 from lcf.llm import make_client, make_quick_client
@@ -25,6 +27,7 @@ from lcf.story import load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
 
 OUT = PROJECT_ROOT / "results/patterns"
+HISTORY = OUT / "history.csv"
 MODEL_CALLS, TOOL_CALLS, SECONDS = 30, 60, 420
 FILE = {"matter-a-petition", "matter-a-response"}
 
@@ -54,9 +57,10 @@ def checks(needs: tuple, result: dict) -> dict[str, bool]:
     return found
 
 
-def run_one(system: str, name: str, case: dict, library, client, quick, on_step=None) -> dict:
+def run_one(system: str, name: str, case: dict, library, client, quick, on_step=None,
+            again=False) -> dict:
     folder = OUT / f"{name}-{system}-{client.model}".replace(":", "_").replace("/", "_")
-    if (folder / "report.json").exists():
+    if (folder / "report.json").exists() and not again:
         return json.loads((folder / "report.json").read_text(encoding="utf-8"))
     folder.mkdir(parents=True, exist_ok=True)
     store = Store(folder / "state.db")
@@ -99,6 +103,7 @@ def run_one(system: str, name: str, case: dict, library, client, quick, on_step=
         raise SystemExit("The model's daily quota ran out. Run the same command again later.")
     (folder / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False),
                                         encoding="utf-8")
+    history.add(HISTORY, [{**report, "source": "patterns_eval", "person": "arjun"}])
     return report
 
 
@@ -110,6 +115,12 @@ def table() -> list[dict]:
 
 
 def main(arguments: list[str]) -> None:
+    again = "--again" in arguments
+    arguments = [a for a in arguments if a != "--again"]
+    recorded = any(r["source"] == "patterns_eval" for r in history.read(HISTORY))
+    if not recorded and (earlier := table()):  # runs saved before there was a record
+        history.add(HISTORY, [{**r, "source": "patterns_eval", "person": "arjun",
+                               "run_at": "earlier"} for r in earlier])
     wanted = cases()
     if arguments[:1] == ["--only"]:
         wanted = {arguments[1]: wanted[arguments[1]]}
@@ -122,7 +133,7 @@ def main(arguments: list[str]) -> None:
     for name, case in wanted.items():
         for system in systems:
             print(f"{name}: {system} ...", flush=True)
-            r = run_one(system, name, case, library, client, quick)
+            r = run_one(system, name, case, library, client, quick, again=again)
             print(f"   {r['outcome']}, {r['checks_passed']} of {r['checks']} checks, "
                   f"{r['model_calls']} model calls, {r['seconds']} seconds. {r['failed_checks']}")
     rows = table()
