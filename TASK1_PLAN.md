@@ -1,6 +1,6 @@
 # Task 1 plan: prepare matter A with a team of agents
 
-Status: draft for Shreya to approve, 23 December 2026. Nothing here has run with Gemini yet.
+Status: built and tested with a stand-in model, 23 December 2026. Nothing here has run with Gemini yet.
 
 ## 1. What the task asks for
 
@@ -57,93 +57,120 @@ Court research is open to everyone. The source is `story/characters.json`.
 
 **Models:** Gemini 3.5 Flash-Lite for everything, so the comparison is fair. Quick steps can use a lighter model later as a separate test.
 
-## 4. How the agents interact
+## 4. Frameworks
+
+| Framework or tool | What it does here | Licence |
+|---|---|---|
+| **LangGraph** 1.3 | Runs the flow of all six patterns as a graph. Agents that do not depend on each other are sent out together. | MIT |
+| **LangChain** 1.7 | Runs the single agent, the routing and delegating calls, and the writer. Its middleware enforces the call and time limits. | MIT |
+| **CrewAI** 1.15 | Runs each specialist agent with its own role, tools and conversation | MIT |
+| **Streamlit** | The screen: ask, compare patterns, read each agent's report, approve actions | Apache 2.0 |
+| **SQLite** (with FTS5) | Saved state, history, approvals, and BM25 keyword search of the judgments | Public domain |
+| **NumPy** | Vector search over the supplied embeddings | BSD |
+| **sentence-transformers** (optional, not installed by default) | Encodes a new question for meaning-based search | Apache 2.0 |
+| **Python** 3.13 | Everything else: permissions, approvals, duplicate checks | PSF |
+
+**Models.** All the frameworks are open source. Gemini is not: it is a hosted model that we use on its free tier. The app can also use an open model on your own computer through Ollama, but that has been slow or untested on this project, so the comparison stays on Gemini.
+
+**Why three agent frameworks?** Each has one job. LangGraph decides the order, LangChain handles calls made on behalf of the coordinator and writer, and CrewAI runs the specialists. Permissions are in our own code, so changing a framework cannot widen anyone's access. CrewAI is used for one agent at a time, not as a whole crew, because the order belongs to LangGraph.
+
+**Not added, on purpose.** AutoGen, LlamaIndex and a separate vector database would repeat work these already do, and each adds setup and risk this close to the deadline.
+
+## 5. How the agents interact
 
 Agents do not chat with each other. Each one gives a written report, code saves it, and the next agent receives the reports it depends on. This keeps every handover visible and lets a restarted run continue.
 
-```
- task + allowed tools            report
- coordinator ------------> agent ------------> saved state
-      ^                                            |
-      +------- reports the next step needs --------+
+The graph that LangGraph runs, shared by all six patterns:
+
+```mermaid
+flowchart LR
+  S([Request]) --> P[schedule: the pattern picks the next agents]
+  P -->|one Send per agent| A[agent: CrewAI specialist]
+  A --> C[collect: save the reports]
+  C --> P
+  P -->|nothing left| W[Writer: LangChain]
 ```
 
-LangChain runs the deciding calls and the writer. CrewAI runs the agents.
+### 5.1 Sequential
 
-### 4.1 Sequential
+```mermaid
+flowchart LR
+  A[Document analyst] --> C[Records clerk] --> R[Legal researcher] --> V[Reviewer] --> W[Writer]
+```
 
-```
-Analyst -> Records clerk -> Researcher -> Reviewer -> Writer
-```
 Each agent uses the reports before it. **Good when** steps truly depend on each other. **Weakness:** slowest.
 
-### 4.2 Parallel
+### 5.2 Parallel
 
+```mermaid
+flowchart LR
+  Q([Request]) --> A[Document analyst] & C[Records clerk] & R[Legal researcher] & L[Client coordinator]
+  A & C & R & L --> W[Writer]
 ```
-          +-> Analyst ------------+
-Request --+-> Records clerk ------+--> Writer
-          +-> Researcher ---------+
-          +-> Client coordinator -+
-```
+
 All four work at once. **Good for** speed. **Weakness:** the researcher starts without the analyst's findings.
 
-### 4.3 Router
+### 5.3 Router
 
+```mermaid
+flowchart LR
+  Q([Request]) --> T{Router: one decision}
+  T -->|lookup| W[Writer]
+  T -->|matter review| M[Analyst and Client coordinator, then Researcher, then Reviewer] --> W
+  T -->|legal research| L[Researcher, then Reviewer] --> W
+  T -->|client update| C[Client coordinator] --> W
+  T -->|pending work| P[Records clerk and Analyst] --> W
+  T -->|file update| F[Analyst and Records clerk] --> W
 ```
-Request -> Router -+-> lookup:         Writer only
-                   +-> matter review:  Analyst + Client coordinator -> Researcher -> Reviewer
-                   +-> legal research: Researcher -> Reviewer
-                   +-> client update:  Client coordinator
-                   +-> pending work:   Records clerk + Analyst
-                   +-> file update:    Analyst + Records clerk
-                                       ... then the Writer
-```
+
 One decision, then a set route. **Good for** keeping simple requests cheap. **Weakness:** a wrong route is not corrected.
 
-### 4.4 Evaluator and optimizer
+### 5.4 Evaluator and optimizer
 
+```mermaid
+flowchart LR
+  D[Drafter] --> V{Reviewer}
+  V -->|revise, at most 2 times| D
+  V -->|accept| W[Writer]
 ```
-Drafter -> Reviewer -- accept --> Writer
-   ^           |
-   +- revise --+   (at most 2 revisions)
-```
+
 **Good for** quality. **Weakness:** more calls, and the reviewer uses the same model, so it can miss the same mistakes.
 
-### 4.5 Hierarchical
+### 5.5 Hierarchical
 
+```mermaid
+flowchart TB
+  M[Manager] --> F[Facts lead] & L[Law lead] & C[Client lead]
+  F --> A[Analyst] & K[Records clerk]
+  L --> R[Researcher] & V[Reviewer]
+  C --> D[Client coordinator] & O[Action officer]
+  A & K & R & V & D & O --> S[Each lead sums up its team] --> W[Writer]
 ```
-                 Manager
-      +-------------+--------------+
-  Facts lead     Law lead      Client lead
-   Analyst       Researcher    Client coordinator
-   Clerk         Reviewer      Action officer
-      +-------------+--------------+
-        each lead sums up its team -> Writer
-```
+
 **Good for** large work with separate parts. **Weakness:** the leads add calls, and summaries can lose detail.
 
-### 4.6 Orchestrator and workers
+### 5.6 Orchestrator and workers
 
+```mermaid
+flowchart LR
+  O{Orchestrator} -->|tasks| A[The agents it needs]
+  A -->|reports and new information, at most 5 rounds| O
+  O -->|nothing more needed| W[Writer]
 ```
-Orchestrator -> gives tasks to the agents it needs
-      ^                      |
-      +------ reports -------+   repeat, at most 5 rounds
-      |
-      +-> nothing more needed -> Writer
-```
+
 The only pattern that decides again after every report, so the only one that **replans when a new document arrives**. **Weakness:** depends on good decisions, and has a deciding call every round.
 
-**Who is called next?** In 4.1, 4.2 and 4.3 the order is set in code. In 4.4 the reviewer's verdict decides. In 4.5 and 4.6 a model decides, but code checks that the agent exists, that its tools are allowed and that limits hold.
+**Who is called next?** In 5.1, 5.2 and 5.3 the order is set in code. In 5.4 the reviewer's verdict decides. In 5.5 and 5.6 a model decides, but code checks that the agent exists, that its tools are allowed and that limits hold.
 
 **When does it stop?** When nothing more is needed, or 8 agent tasks are done, or calls or time run low. Unfinished steps are named in the answer.
 
-## 5. Is it feasible?
+## 6. Is it feasible?
 
 **Yes, with two conditions: compare four approaches in the report, and spread the runs within the daily quota.**
 
 | Check | Finding | Verdict |
 |---|---|---|
-| Do the patterns work? | I built a draft of all six. With a stand-in model, each finished as Arjun and as Meera. 73 of 76 tests pass in my copy; the other 3 need data files my copy lacks. | Works mechanically |
+| Do the patterns work? | All six are built. With a stand-in model, each finishes. 73 of 76 tests pass in my copy; the other 3 need data files my copy lacks. | Works mechanically |
 | Will answers be good? | Unknown. The stand-in proves the wiring, not the quality. | **Needs Gemini** |
 | Daily quota | 500 requests. Two cases on seven approaches should take about 110 to 160 (my estimate) and can never pass 420 (7 x 2 x 30). | Fits in one day, but leaves less for Tasks 2 to 5 |
 | Speed | We send at most 14 requests a minute, so a 30-call run needs at least 2 minutes. The app allows 7. | Fits |
@@ -156,7 +183,7 @@ The only pattern that decides again after every report, so the only one that **r
 - **More agents may not be better.** In the earlier benchmark the single agent passed 7 of 12 cases and the planner 5 of 12. That was older code, but report the result honestly either way.
 - **Time.** The deadline is 28 December, 11:00 AM, and the handwritten report and video are still to do.
 
-## 6. What goes in the report
+## 7. What goes in the report
 
 **Recommended four: single agent, sequential, parallel, orchestrator.** Together they show dependent work, independent work and replanning, which the task asks for by name. Keep router, evaluator and hierarchical in the app as extras.
 
@@ -167,10 +194,10 @@ The only pattern that decides again after every report, so the only one that **r
 
 **Checks for the brief (our own):** it finished, cites both sides' documents, states both amounts, cites a judgment that was opened, says what is missing, gives next steps, and has no unconfirmed citation. We also record calls, tokens, time, repeated tool calls and blocked steps. Someone still has to read the briefs, because these checks do not judge legal quality.
 
-## 7. Steps
+## 8. Steps
 
-1. Shreya approves or changes this plan.
-2. Finish the screen: choose a pattern, see each agent's report, and see who can do what.
+1. Done: the six patterns, the screen and the frameworks above.
+2. Copy the new code to the laptop and install the requirements.
 3. Run all tests on the laptop.
 4. Run the simple case on all seven approaches first. It is cheap and shows problems early.
 5. Run the brief on the four report approaches, then on the other three if quota is left.

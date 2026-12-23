@@ -17,7 +17,7 @@ Install with `pip install -r requirements.txt` on Python 3.10 to 3.13, ideally i
 ## Ways of organising the agents (Task 1)
 
 `single`, `sequential`, `parallel`, `router`, `evaluator`, `hierarchical` and `orchestrator`, all in
-`lcf/orchestrate.py`, with the agents and their tools in `lcf/agents.py`. Choose one on the Ask
+`lcf/orchestrate.py` (the flow runs as a LangGraph graph), with the agents and their tools in `lcf/agents.py`. Choose one on the Ask
 tab, or compare them: `python patterns_eval.py` (see `TASK1_PLAN.md`).
 
 ## Set up

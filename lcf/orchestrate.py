@@ -15,16 +15,19 @@ writer that answers and carries out approved actions. Agents never talk to each
 other directly: reports pass through shared state, which is saved, so a restarted
 worker does not repeat finished work.
 
-LangChain runs the single agent, the deciding calls and the writer. CrewAI runs
-the agents in agents.py. Permissions and approvals stay in tools.py for all.
+LangGraph runs the flow between the agents. LangChain runs the single agent, the
+deciding calls and the writer. CrewAI runs the agents in agents.py. Permissions
+and approvals stay in tools.py for all.
 """
 from __future__ import annotations
 
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Annotated, TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Send
 
 from .agent import SYSTEM, run_agent
 from .agents import AGENTS, TEAMS, UNIT_NOTES, WRITES, narrowed, team_for
@@ -204,6 +207,16 @@ def next_wave(pending: list[dict], done: set[str]) -> list[dict]:
 
 def _database(store: Store) -> str:
     return store.db.execute("PRAGMA database_list").fetchone()[2]
+
+
+def gathered(old: list, new: list | None) -> list:
+    """LangGraph adds the agents' reports together. None starts a new wave."""
+    return [] if new is None else old + new
+
+
+class Flow(TypedDict):
+    wave: list
+    reports: Annotated[list, gathered]
 
 
 class Run:
@@ -438,15 +451,26 @@ class Run:
         else:
             self.store.log("resumed", run_id=self.run_id)
 
-        database = _database(self.store)
-        while True:
-            pending = [s for s in state["plan"]["steps"]
-                       if s["id"] not in state["done"] and s["id"] not in state["postponed"]]
-            wave = next_wave(pending, set(state["done"]))
-            if not wave:
-                if not state["postponed"] and self.hand_out(state):
-                    continue
-                break
+        graph = self.graph(state, _database(self.store))
+        graph.invoke({"wave": []}, {"recursion_limit": 100})
+        return self.finish(state)
+
+    def graph(self, state: dict, database: str):
+        """The run as a LangGraph graph: schedule, then agents side by side, then collect.
+
+        The saved state stays in our own database, so a restarted worker does not repeat
+        finished steps. The graph's state holds only the current wave and its reports.
+        """
+        def schedule(_: Flow) -> dict:
+            """Choose the steps that start now, asking the pattern for more when none are left."""
+            while True:
+                pending = [s for s in state["plan"]["steps"]
+                           if s["id"] not in state["done"] and s["id"] not in state["postponed"]]
+                wave = next_wave(pending, set(state["done"]))
+                if wave:
+                    break
+                if state["postponed"] or not self.hand_out(state):
+                    return {"wave": [], "reports": None}
             spare = self.max_calls - FINAL_CALLS - self.store.usage()["model_calls"]
             if spare < len(wave):
                 wave = wave[:max(spare, 0)]
@@ -454,26 +478,47 @@ class Run:
                 state["postponed"] += [s["id"] for s in pending]
                 self.store.log("postponed", steps=state["postponed"],
                                reason="not enough model calls or time left")
-                break
+                return {"wave": [], "reports": None}
             share = max(1, spare // len(pending))
-            self.store.log("wave", steps=[s["id"] for s in wave],
-                           together=len(wave) > 1)
+            self.store.log("wave", steps=[s["id"] for s in wave], together=len(wave) > 1)
             self.say("Working on " + ", ".join(s["id"] for s in wave)
                      + (" at the same time" if len(wave) > 1 else ""))
-            with ThreadPoolExecutor(max_workers=len(wave)) as pool:
-                jobs = [pool.submit(
-                    self.work_step, s,
-                    {d: state["done"][d]["findings"] for d in s["depends_on"] if d in state["done"]},
-                    min(share, STEP_CALLS[s["depth"]]), database) for s in wave]
-                for item, job in zip(wave, jobs):
-                    state["done"][item["id"]] = {**job.result(), "agent": item["agent"]}
-                    self.store.log("step_finished", step=item["id"], tools=item["tools"],
-                                   **state["done"][item["id"]])
+            return {"reports": None, "wave": [
+                {"step": s, "quota": min(share, STEP_CALLS[s["depth"]]),
+                 "inputs": {d: state["done"][d]["findings"]
+                            for d in s["depends_on"] if d in state["done"]}} for s in wave]}
+
+        def send_out(flow: Flow):
+            """One Send per step: LangGraph runs them at the same time."""
+            return [Send("agent", job) for job in flow["wave"]] or END
+
+        def agent(job: dict) -> dict:
+            item = job["step"]
+            return {"reports": [(item["id"], self.work_step(item, job["inputs"], job["quota"],
+                                                            database))]}
+
+        def collect(flow: Flow) -> dict:
+            reports = dict(flow["reports"])
+            for job in flow["wave"]:  # the order handed out, not the order finished
+                item = job["step"]
+                state["done"][item["id"]] = {**reports[item["id"]], "agent": item["agent"]}
+                self.store.log("step_finished", step=item["id"], tools=item["tools"],
+                               **state["done"][item["id"]])
             self.save(state)
             if self.arrival:
                 self.arrival(self.store)
                 self.arrival = None
-        return self.finish(state)
+            return {}
+
+        builder = StateGraph(Flow)
+        builder.add_node("schedule", schedule)
+        builder.add_node("agent", agent)
+        builder.add_node("collect", collect)
+        builder.add_edge(START, "schedule")
+        builder.add_conditional_edges("schedule", send_out, ["agent", END])
+        builder.add_edge("agent", "collect")
+        builder.add_edge("collect", "schedule")
+        return builder.compile()
 
     def finish(self, state: dict) -> dict:
         notes = [f"Goal: {self.goal}",
