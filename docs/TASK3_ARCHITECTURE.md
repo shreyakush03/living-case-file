@@ -140,3 +140,39 @@ Add a token once:
 Start the API, then open http://127.0.0.1:8000/docs:
 
     .\.venv\Scripts\python.exe -X utf8 -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+
+## Phase 5: the first n8n workflows
+
+| File in `n8n/` | Trigger | Action | Result |
+| --- | --- | --- | --- |
+| `workflows/0_call_the_api.json` | Another workflow | Call the API with the token, 3 tries | Status code and body |
+| `workflows/1_research.json` | `POST /webhook/research` | Check the input, start, ask for status every 10 s | The checked findings |
+| `workflows/8_events_and_failures.json` | An event from the API, or every 5 minutes | Acknowledge, then retry paused runs | Resumed or recorded |
+| `workflows/9_error_handler.json` | Another workflow fails | Note which step and why | A record in n8n |
+| `docker-compose.yml`, `setup.py` | You run `setup.py` | Start n8n, save the token, import, publish | Ready to use |
+
+Ideas to be able to explain:
+
+- **n8n holds no reasoning.** It validates, calls, waits and routes.
+- **Sub-workflow:** every API call goes through one place.
+- **Two ways to get events:** the API pushes them, and a schedule collects any that were missed.
+- **Bounded:** 60 status checks, 3 retries (after 3 minutes, 30 minutes, then the quota reset).
+  The API also refuses more than 5 resumes.
+- **No repeats:** the event is acknowledged first, and only one resume can claim a paused run.
+- **Secrets:** the token is an n8n credential, so the workflow files contain none.
+
+Tested against a real n8n 2.49.9 in Linux with a stand-in model: a research request end to end,
+a refused input, a forced quota stop that resumed after 3 minutes, an event collected by the
+schedule, and the API being off. Not yet tested on Docker Desktop for Windows or with Gemini.
+
+### Try it
+
+Start the API in one window, then in another:
+
+    .\.venv\Scripts\python.exe -X utf8 n8n\setup.py
+
+Restart the API, then open http://127.0.0.1:5678 to see the workflows. Ask a question
+(this uses Gemini requests):
+
+    $token = (Select-String -Path .env -Pattern '^LCF_API_TOKEN=(.+)$').Matches[0].Groups[1].Value
+    Invoke-RestMethod -Method Post http://127.0.0.1:5678/webhook/research -Headers @{ 'X-API-Token' = $token } -ContentType 'application/json' -Body '{"actor_id":"arjun","question_id":"R02","strategy":"retrieve_verify"}' | ConvertTo-Json -Depth 5

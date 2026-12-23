@@ -31,6 +31,19 @@ from lcf.story import load_actors
 from .jobs import Jobs
 from .schemas import Resume, Start
 
+MAX_RESUMES = 5
+
+
+def reason_for(error: str) -> str:
+    """A code the workflow can act on. The message itself stays here."""
+    if "restarted" in error:
+        return "restart"
+    if any(mark in error for mark in ("HTTP 429", "HTTP 500", "HTTP 503", "Could not reach",
+                                      "Time limit")):
+        return "temporary"
+    return "other"
+
+
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1", "host.docker.internal")
 
 
@@ -59,12 +72,12 @@ class Engine:
         self.queue: queue.Queue = queue.Queue()
         self.library = None
         for job in self.jobs.stopped_by_restart():
-            self._event("investigation.paused", job, "paused")
+            self._event("investigation.paused", job, "paused", "restart")
         self.thread = threading.Thread(target=self._work, daemon=True)
         self.thread.start()
 
-    def _event(self, kind: str, job: dict, status: str) -> None:
-        event = self.jobs.emit(kind, job, status)
+    def _event(self, kind: str, job: dict, status: str, reason: str = "") -> None:
+        event = self.jobs.emit(kind, job, status, reason)
         if self.notify(event):
             self.jobs.delivered(event["event_id"])
 
@@ -92,7 +105,8 @@ class Engine:
             on_step=lambda text: self.jobs.progress(job["id"], text))
         status = result["status"]
         self.jobs.set(job["id"], status, result.get("error", ""))
-        self._event(f"investigation.{status}", job, status)
+        self._event(f"investigation.{status}", job, status,
+                    reason_for(result.get("error", "")) if status == "paused" else "")
         if status == "finished" and any(c["status"] == "contradicted"
                                         for c in result["state"].get("claims", [])):
             self._event("investigation.contradiction", job, status)
@@ -214,8 +228,11 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         if job["status"] == "paused" and body.answer:
             raise HTTPException(422, "No question is waiting. Resume without an answer")
         answer = body.answer if job["status"] == "needs_review" else None
+        if job["resumes"] >= MAX_RESUMES:
+            raise HTTPException(409, "This investigation was resumed too many times")
         if not running.jobs.claim(investigation_id, ("paused", "needs_review"), "queued"):
             raise HTTPException(409, f"Nothing to resume. Status: {job['status']}")
+        running.jobs.resumed(investigation_id)
         running.queue.put((investigation_id, True, answer))
         return {"investigation_id": investigation_id, "status": "queued"}
 

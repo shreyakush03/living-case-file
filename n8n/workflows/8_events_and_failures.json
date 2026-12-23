@@ -1,0 +1,588 @@
+{
+  "id": "lcfEvents0000001",
+  "name": "LCF 8: events and failures",
+  "active": false,
+  "nodes": [
+    {
+      "id": "2229f758-51ad-5f36-b0aa-f9a73c39d9d6",
+      "name": "About 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "content": "**Trigger:** an event from the engine, or every 5 minutes to collect ones n8n missed.\n**Action:** acknowledge it, then act on its type.\n**Result:** a paused run is resumed after 3 minutes, then 30, then at the next quota reset. After 3 tries, or for other errors, it is recorded and left.",
+        "width": 560,
+        "height": 220
+      }
+    },
+    {
+      "id": "f36e512f-a283-5f97-911f-4a4bc1532f6f",
+      "name": "The engine sends an event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lcf-events",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcfApiToken00001",
+          "name": "LCF API token"
+        }
+      },
+      "webhookId": "b27c5450-3363-5a13-abe9-03dbfcb3358f"
+    },
+    {
+      "id": "b7a7e557-d643-5555-bc10-4d2a99d5b87f",
+      "name": "Take the event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: $json.body}];"
+      }
+    },
+    {
+      "id": "11e48ce8-8cb4-5140-b83f-7a88a3fe5944",
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "9e3a0746-b868-5700-8663-44441565bb82",
+      "name": "Ask for missed events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'GET', path: '/events'}}];"
+      }
+    },
+    {
+      "id": "3902e4fb-0cbe-5540-b23f-63d015e1370e",
+      "name": "Get events",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        220
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "aa8f3618-360a-5b0e-a41e-710d320e133c",
+      "name": "One item per event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "jsCode": "return ($json.body?.events || []).map(e => ({json: e}));"
+      }
+    },
+    {
+      "id": "186359b9-f1d7-546b-a1e6-b4d5c8570b67",
+      "name": "Note each event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({json: {method: 'POST', path: `/events/${i.json.event_id}/ack`, event: i.json}}));"
+      }
+    },
+    {
+      "id": "89b9b0e1-8eab-5de1-9e8d-be82824c0e15",
+      "name": "Acknowledge each",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "e6f03b62-67ea-5fee-92f1-9a26aae2a16f",
+      "name": "Acknowledge",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        60
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "7a55c2de-61a8-546a-a004-3df08251b5ba",
+      "name": "Back to the event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        60
+      ],
+      "parameters": {
+        "jsCode": "return [{json: $('Acknowledge each').item.json.event}];"
+      }
+    },
+    {
+      "id": "2963c9bd-9a6f-53ab-a71c-9d07efa5650d",
+      "name": "What kind of event?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1760,
+        60
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5b921bb2-bb3c-5faf-a7cc-9470469bcc6f",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "investigation.paused",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "investigation.paused"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8f59f676-f952-58c1-b81a-a55b8ff759b8",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "investigation.failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "investigation.failed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "c996afb6-e10c-5547-b8e2-646704f9e441",
+      "name": "Decide when to retry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "const e = $json;\nconst retry = e.reason !== 'other' && e.resumes < 3;\nlet at = new Date(Date.now() + 3 * 60000);\nif (e.reason === 'restart') at = new Date(Date.now() + 20000);\nelse if (e.resumes === 1) at = new Date(Date.now() + 30 * 60000);\nelse if (e.resumes >= 2) {            // the daily quota resets at 08:05 UTC (1:35 PM IST)\n  at = new Date(); at.setUTCHours(8, 5, 0, 0);\n  if (at <= new Date()) at.setUTCDate(at.getUTCDate() + 1);\n}\nreturn [{json: {...e, retry, at: at.toISOString()}}];"
+      }
+    },
+    {
+      "id": "932f40a8-04dc-57d3-8fa9-789a2108d119",
+      "name": "Retry?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        -20
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "05ffe840-f7ea-581a-80c7-a8567ef9384e",
+              "leftValue": "={{ $json.retry }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "189cbb86-b7d2-5b7a-9891-e0e9dedf886d",
+      "name": "Wait until then",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        -40
+      ],
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ $json.at }}"
+      },
+      "webhookId": "5b7a8c4e-b23a-596e-a18d-9f397e82b3cd"
+    },
+    {
+      "id": "58108bc4-08d9-5762-ad65-5dbc676ce8c3",
+      "name": "Ask to resume",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'POST', path: `/investigations/${$json.investigation_id}/resume`,\n  body: {actor_id: $json.actor_id}}}];"
+      }
+    },
+    {
+      "id": "39249a8f-e77a-5a1f-b8b0-563e61b90189",
+      "name": "Resume",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2860,
+        -40
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "4f050e9c-3098-5f88-be72-3f24d1b698f7",
+      "name": "Record the failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        180
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {investigation_id: $json.investigation_id, status: $json.status,\n  reason: $json.reason || 'failed', attempts: $json.resumes, recorded: new Date().toISOString()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "The engine sends an event": {
+      "main": [
+        [
+          {
+            "node": "Take the event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take the event": {
+      "main": [
+        [
+          {
+            "node": "Note each event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Note each event": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge each",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Ask for missed events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for missed events": {
+      "main": [
+        [
+          {
+            "node": "Get events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get events": {
+      "main": [
+        [
+          {
+            "node": "One item per event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per event": {
+      "main": [
+        [
+          {
+            "node": "Note each event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge each": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Acknowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge": {
+      "main": [
+        [
+          {
+            "node": "Back to the event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back to the event": {
+      "main": [
+        [
+          {
+            "node": "What kind of event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What kind of event?": {
+      "main": [
+        [
+          {
+            "node": "Decide when to retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record the failure",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Acknowledge each",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide when to retry": {
+      "main": [
+        [
+          {
+            "node": "Retry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry?": {
+      "main": [
+        [
+          {
+            "node": "Wait until then",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record the failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait until then": {
+      "main": [
+        [
+          {
+            "node": "Ask to resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask to resume": {
+      "main": [
+        [
+          {
+            "node": "Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge each",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record the failure": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge each",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lcfErrors0000001"
+  },
+  "pinData": {}
+}

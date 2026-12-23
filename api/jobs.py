@@ -1,6 +1,6 @@
 """Which investigations exist, their status, and the events waiting to be delivered.
 
-Events carry IDs and a status only, never questions, documents or findings.
+Events carry IDs, a status and a short reason code only, never questions, documents or findings.
 """
 from __future__ import annotations
 
@@ -17,9 +17,10 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, actor_id TEXT, matter TEXT,
     visibility TEXT, request_key TEXT, fingerprint TEXT, params TEXT, status TEXT,
     error TEXT DEFAULT '', progress TEXT DEFAULT '[]', created TEXT, updated TEXT,
-    UNIQUE(actor_id, request_key));
+    resumes INTEGER DEFAULT 0, UNIQUE(actor_id, request_key));
 CREATE TABLE IF NOT EXISTS events(event_id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT,
-    investigation_id TEXT, matter TEXT, status TEXT, created TEXT, delivered INTEGER DEFAULT 0);
+    investigation_id TEXT, matter TEXT, status TEXT, created TEXT, delivered INTEGER DEFAULT 0,
+    actor_id TEXT, reason TEXT DEFAULT '', resumes INTEGER DEFAULT 0);
 """
 
 
@@ -29,6 +30,12 @@ class Jobs:
         self.db = sqlite3.connect(str(path), timeout=30, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        for table, column, kind in (("jobs", "resumes", "INTEGER DEFAULT 0"),
+                                    ("events", "actor_id", "TEXT"),
+                                    ("events", "reason", "TEXT DEFAULT ''"),
+                                    ("events", "resumes", "INTEGER DEFAULT 0")):
+            if column not in [r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")]:
+                self.db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
         self.lock = threading.RLock()
 
     def close(self) -> None:
@@ -80,6 +87,9 @@ class Jobs:
         self._write("UPDATE jobs SET status=?, error=?, updated=? WHERE id=?",
                     status, error[:300], now(), investigation_id)
 
+    def resumed(self, investigation_id: str) -> None:
+        self._write("UPDATE jobs SET resumes=resumes+1 WHERE id=?", investigation_id)
+
     def progress(self, investigation_id: str, text: str) -> None:
         with self.lock:
             steps = json.loads(self.get(investigation_id)["progress"])
@@ -94,10 +104,12 @@ class Jobs:
         return rows
 
     # --- events ---------------------------------------------------------------
-    def emit(self, kind: str, job: dict, status: str) -> dict:
+    def emit(self, kind: str, job: dict, status: str, reason: str = "") -> dict:
+        job = self.get(job["id"])
         event_id = self._write(
-            "INSERT INTO events(type,investigation_id,matter,status,created) VALUES(?,?,?,?,?)",
-            kind, job["id"], job["matter"], status, now())
+            "INSERT INTO events(type,investigation_id,matter,status,created,actor_id,reason,"
+            "resumes) VALUES(?,?,?,?,?,?,?,?)", kind, job["id"], job["matter"], status, now(),
+            job["actor_id"], reason, job["resumes"])
         return self._rows("SELECT * FROM events WHERE event_id=?", event_id)[0]
 
     def undelivered(self) -> list[dict]:

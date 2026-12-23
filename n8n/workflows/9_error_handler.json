@@ -1,0 +1,63 @@
+{
+  "id": "lcfErrors0000001",
+  "name": "LCF: workflow error handler",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1456253f-b399-555d-9376-0af580cedab9",
+      "name": "About 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -220
+      ],
+      "parameters": {
+        "content": "**Trigger:** any other LCF workflow fails.\n**Result:** a short record in this workflow's executions: which workflow, which step, and the message.",
+        "width": 420,
+        "height": 200
+      }
+    },
+    {
+      "id": "17d7ffb8-91c1-548e-8e39-efbba398d39d",
+      "name": "A workflow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "727d56fb-9398-54c3-a522-05ebbe77407e",
+      "name": "Record it",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {workflow: $json.workflow?.name, step: $json.execution?.lastNodeExecuted,\n  message: String($json.execution?.error?.message || '').slice(0, 300),\n  execution: $json.execution?.id, at: new Date().toISOString()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "A workflow failed": {
+      "main": [
+        [
+          {
+            "node": "Record it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
