@@ -48,3 +48,53 @@ opened. The others are listed as unavailable, so nothing is assumed about them.
 
     python -m unittest tests.test_investigation
     python -m evals.check_citation --offered R01
+
+## Phase 3: subgraphs and the four strategies
+
+| File | Purpose |
+| --- | --- |
+| `lcf/investigation/nodes.py` | The steps: issues, plan, search, findings, check, challenge, report |
+| `lcf/investigation/graphs.py` | Joins the steps into subgraphs and the four strategies |
+| `evals/research_run.py` | Runs one strategy on one research question |
+
+```mermaid
+flowchart TD
+  L[Load matter context] --> S{Strategy}
+  S -->|retrieve, verify| R1[One search] --> F[Findings]
+  S -->|plan and execute| P[Issues and plan] --> Q[Searches in parallel] --> I[Findings per issue]
+  S -->|react| A[Choose next action] --> A
+  A --> F
+  S -->|challenger| P2[Issues and plan] --> Q2[Searches in parallel] --> F2[Arjun's findings]
+  I --> V[Check each claim]
+  F --> V
+  F2 --> V2[Check each claim] --> K[Kavya searches and objects]
+  V --> D{Problem and budget left?}
+  K --> D
+  D -->|yes| O[Reopen with new searches]
+  D -->|important, needs a person| H[Pause and ask a lawyer]
+  D -->|no| W[Report from supported claims only] --> M[Update memory, if asked]
+```
+
+`O` returns to the searches (or, for react, to choosing actions), then to the findings and the check.
+
+Ideas to be able to explain:
+
+- **The model gives structured answers; code runs the loop.** Searches, checks, budgets and the
+  decision to stop are ordinary code.
+- **Subgraphs:** planning, research, checking and challenge are each a small graph used as one step.
+- **Parallel:** each planned search is its own branch.
+- **Cycles with limits:** at most 2 rounds of re-investigation, 30 model requests, 20 searches.
+- **Checkpoints:** state is saved after each step, and after each claim checked, so a quota stop
+  resumes without repeating work.
+- **Interrupt:** the graph can pause on a contradiction and continue with a lawyer's answer. The
+  answer is kept as a statement, not as proof.
+- **No forced answer:** with no supported claim, the report says the evidence establishes none.
+- **Independence:** Kavya plans her own searches and reads with her own permissions.
+
+Limits: "parallel" branches take turns on the local database. Memory is only written when asked,
+so benchmark runs leave it unchanged.
+
+### Try it
+
+    python -m unittest tests.test_graphs
+    python -m evals.research_run challenger R01

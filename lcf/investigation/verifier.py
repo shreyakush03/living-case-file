@@ -116,7 +116,9 @@ def verify_claim(claim: dict, *, retriever: Retriever, client, store: Store, max
             client, store, max_calls=max_calls, deadline=deadline, on_step=on_step, system=SYSTEM,
             messages=[{"role": "user", "text": prompt}], tools=[JUDGE], force_tool="judgement")
     except LLMError as error:
-        return stop("unresolved", f"The model could not be asked: {str(error)[:120]}")
+        if "limit reached" not in str(error):
+            raise  # quota or network: stop here so the run can resume, not guess
+        return stop("unresolved", f"The budget ran out before this was judged: {error}")
     verdict = next((c["args"] for c in reply.tool_calls if c["name"] == "judgement"), None)
     if not verdict or verdict.get("supports") not in ("yes", "partly", "no", "contradicts"):
         return stop("unresolved", "The model gave no usable judgement")

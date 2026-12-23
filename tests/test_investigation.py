@@ -136,8 +136,12 @@ class Verifier(Base):
         invented = Judge(contrary_passage=1, contrary_quote="certificates always end every claim")
         self.assertEqual(self.check(invented)["status"], "supported")
 
-    def test_a_model_failure_leaves_the_claim_unresolved(self):
-        self.assertEqual(self.check(Down())["status"], "unresolved")
+    def test_a_model_failure_stops_the_run_and_a_spent_budget_leaves_it_unresolved(self):
+        with self.assertRaises(LLMError):
+            self.check(Down())
+        for _ in range(9):
+            self.store.count_model_call("m", "ok", 1, 1, 0.1)
+        self.assertEqual(self.check()["status"], "unresolved")
 
 
 class Citations(Base):

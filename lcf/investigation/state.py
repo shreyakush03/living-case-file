@@ -5,7 +5,6 @@ matter memory is never edited here: a run works on its own copy of the database.
 """
 from __future__ import annotations
 
-import operator
 import sqlite3
 import uuid
 from pathlib import Path
@@ -21,6 +20,12 @@ BUDGET = {"model_calls": 30, "searches": 20, "rounds": 2}
 def merge(old: dict | None, new: dict | None) -> dict:
     """Combine what parallel branches found. A later value for the same key wins."""
     return {**(old or {}), **(new or {})}
+
+
+def append(old: list | None, new: list | None) -> list:
+    """Add new entries once. A subgraph hands back the whole list, not only its additions."""
+    old = list(old or [])
+    return old + [item for item in (new or []) if item not in old]
 
 
 class InvestigationState(TypedDict, total=False):
@@ -39,11 +44,16 @@ class InvestigationState(TypedDict, total=False):
     claims: list
     contradictions: list
     missing_facts: list
-    unavailable: Annotated[list, operator.add]
-    previous_findings: Annotated[list, operator.add]
+    unavailable: Annotated[list, append]
+    previous_findings: Annotated[list, append]
     findings: dict
+    enquiries: list                           # searches still to be run this round
+    actions: int                              # choices made by the ReAct strategy
+    objections: list                          # what the challenger raised
+    review_answer: str                        # what a person said when asked
+    report: dict
     rounds: int
-    history: Annotated[list, operator.add]    # one entry for each step, see step()
+    history: Annotated[list, append]          # one entry for each step, see step()
     stop_reason: str
 
 
@@ -64,6 +74,7 @@ def new_state(question: str, *, actor: Actor, matter: str, strategy: str, profil
         "matter_knowledge": matter_knowledge, "issues": [], "plan": [], "evidence": {},
         "citations": {}, "claims": [], "contradictions": [], "missing_facts": [],
         "unavailable": [], "previous_findings": [], "findings": {}, "rounds": 0,
+        "enquiries": [], "actions": 0, "objections": [], "review_answer": "", "report": {},
         "history": [], "stop_reason": "",
     }
 
@@ -73,7 +84,7 @@ def step(action: str, why: str, *, store: Store | None = None, **details) -> dic
 
     Details used: resource, found, claim, contradiction, change, next.
     """
-    entry = {"action": action, "why": why, **details}
+    entry = {"id": uuid.uuid4().hex[:12], "action": action, "why": why, **details}
     if store:
         entry["usage_so_far"] = store.usage()
         store.log("investigation_step", **entry)
