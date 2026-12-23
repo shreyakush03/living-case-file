@@ -3,7 +3,8 @@
 An agent for a law firm that keeps every fact and action tied to its source.
 
 **Status:** the single agent and the team patterns (Task 1) and the memory strategies (Task 2)
-are built. `docs/FINDINGS.md` says what has been measured with a real model and what has not.
+are built. New here? Read `docs/BEGINNER_GUIDE.pdf`.
+`docs/FINDINGS.md` says what has been measured with a real model and what has not.
 
 ## Frameworks
 
