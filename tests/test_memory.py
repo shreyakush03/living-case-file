@@ -164,10 +164,10 @@ class Memory(unittest.TestCase):
         self.store.add_document(doc_id="notice", org="O1", matter="A",
                                 text="The hearing is listed for 23 April 2026.")
         tools = Tools(self.store, LEAD, available=MATTER_TOOLS, matter="A", max_calls=10)
-        self.assertEqual(tools.call("write_memory", {"key": "hearing", "value": "2023-04-23",
-                                                     "source_id": "notice"})["status"], "error")
+        self.assertIn("2023", tools.call("write_memory", {"key": "hearing", "value": "2023-04-23",
+                                                          "source_id": "notice"})["error"])
         self.assertEqual(tools.call("write_memory", {"key": "hearing", "value": "2026-04-23",
-                                                     "source_id": "notice"})["status"], "ok")
+                                                     "source_id": "notice"})["status"], "saved")
 
     def test_hiding_a_corrected_detail_keeps_what_is_beside_it(self):
         text = "Paid Rs 4,80,000 on 28 March 2026 under TXN-1; 14,800,000 is another sum."
