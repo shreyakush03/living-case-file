@@ -13,7 +13,7 @@ from ..store import Store
 from ..story import DOCUMENT_KIND, load_actors, load_initial, make_actor
 from .evidence import Retriever
 from .graphs import deadline, run
-from .nodes import Deps
+from .nodes import MATTER_HEADING, Deps
 from .state import isolated_store, new_state
 
 CHALLENGER = "kavya"
@@ -53,7 +53,7 @@ def question_text(item: dict, store: Store, actor: Actor) -> str:
         documents = list(current.values())
     else:
         documents = [store.document(*name.split(":")) for name in names]
-    lines = [item["question"], "", "Matter documents:"]
+    lines = [item["question"] + MATTER_HEADING]
     for doc in documents:
         if doc and actor.can_read(doc):
             lines.append(f"--- {doc['doc_id']}:{doc['version']} ---\n{doc['text']}")

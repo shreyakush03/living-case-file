@@ -101,6 +101,24 @@ class Graphs(unittest.TestCase):
     def actions(self, result):
         return [h["action"] for h in result["state"]["history"]]
 
+    def test_the_single_search_leaves_out_the_matter_text(self):
+        searched = []
+
+        class Watching(Shelf):
+            def search(self, query, *args, **kwargs):
+                searched.append(query)
+                return super().search(query, *args, **kwargs)
+
+        store = isolated_store(self.folder / "q")
+        self.addCleanup(store.close)
+        retriever = Retriever(Watching(), store, actor())
+        state = new_state("Is a certificate final?\n\nMatter documents:\nSYNTHETIC petition",
+                          actor=actor(), matter="matter-a", strategy="retrieve_verify",
+                          profile="plain", investigation_id="q")
+        deps = Deps(store, retriever, Model(), time.time() + 60, update_memory=False)
+        run("retrieve_verify", state, deps, self.folder / "q")
+        self.assertEqual(searched[0], "Is a certificate final?")
+
     def test_every_strategy_checks_its_claims_and_reports(self):
         for strategy in STRATEGIES:
             result, store = self.start(strategy, Model(), name=strategy)

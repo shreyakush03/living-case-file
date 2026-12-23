@@ -149,6 +149,9 @@ def passage_for(evidence: dict, cited_as, quote: str) -> dict | None:
     return named[0] if named else None
 
 
+MATTER_HEADING = "\n\nMatter documents:"
+
+
 def brief(state: dict) -> str:
     knowledge = state.get("matter_knowledge") or "none saved"
     answer = state.get("review_answer")
@@ -225,7 +228,9 @@ def nodes(deps: Deps) -> dict:
                     found=sorted(found), claim=enquiry.get("issue", ""))]}
 
     def retrieve_once(state):
-        found, cited, missing = look_up(deps.retriever, {"query": state["question"][:400]}, 0)
+        # Search with the question alone: the matter text after it would swamp the search.
+        query = state["question"].split(MATTER_HEADING)[0][:400]
+        found, cited, missing = look_up(deps.retriever, {"query": query}, 0)
         return {"evidence": found, "citations": cited, "unavailable": missing,
                 "history": [deps.note("searched", "one search with the question itself",
                                       resource="judgments", searches=1, found=sorted(found))]}
