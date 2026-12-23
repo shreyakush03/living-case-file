@@ -137,3 +137,5 @@ version before the flow moved to LangGraph.
   it, 4 calls with none. Both answers were right and neither held matter A details.
 - The only lesson learned came from a name clash across matters, which has since been removed. The transfer test
   therefore says little about lessons in general.
+- **Forget, rerun after the fix:** 1 saved fact and 4 lines removed, no strategy still showed the date, no saved
+  fact still held it, 11 of 11 other facts kept. One research note is listed to check by hand.
