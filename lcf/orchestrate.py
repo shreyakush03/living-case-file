@@ -35,6 +35,7 @@ from .crew import run_specialist
 from .harness import Harness
 from .langchain_agent import ClientChatModel
 from .llm import LLMError
+from .memory import for_agent
 from .store import Store
 from .tools import Tools
 
@@ -407,6 +408,7 @@ class Run:
                           harness=Harness(harness.path, store) if harness else None,
                           library=self.tools.library)
             tools.names = [n for n in self.tools.names if n in item["tools"]]
+            tools.agent = item["agent"]
             talk = f"{self.run_id}:{item['id']}"
             if store.messages(talk):  # a restart: the unfinished step runs again
                 store.log("step_restarted", step=item["id"])
@@ -422,6 +424,7 @@ class Run:
                          + "; ".join(f"{n}: {about}" for n, about in UNIT_NOTES.items()))
             if "read_document" in item["tools"]:
                 text += f"\nDocuments you may open: {tools._list_documents()['documents']}"
+            text += for_agent(store, item["agent"])
             if inputs:
                 text += f"\nResults of earlier steps: {inputs}"
             # Model configuration is chosen per step: quick lookups can use the lighter model.

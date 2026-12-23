@@ -9,6 +9,7 @@ import re
 
 from .harness import Harness
 from .library import PROFILES, UNITS, Library, LibraryError
+from .memory import is_forgotten
 from .policy import Actor, held_back
 from .store import Store
 
@@ -121,6 +122,7 @@ class Tools:
         self.max_calls = max_calls
         self.harness = harness
         self.library = library
+        self.agent = ""  # which specialist holds these tools, for the trace
         self.last_chance = False  # set on the final model call, when nothing can be sent back
         names = [n for n in available if n in CATALOGUE]
         if "write_memory" in names:
@@ -134,7 +136,8 @@ class Tools:
 
     def call(self, name: str, args: dict) -> dict:
         used = self.store.usage()["tool_calls"]
-        self.store.log("tool_call", tool=name, input=args)
+        who = {"agent": self.agent} if self.agent else {}
+        self.store.log("tool_call", tool=name, input=args, **who)
         try:
             if used >= self.max_calls:
                 raise ToolError("Tool call limit reached. Call no more tools.")
@@ -149,7 +152,7 @@ class Tools:
             result, status = {"error": str(error)}, "error"
         except TypeError as error:
             result, status = {"error": f"Wrong arguments: {error}"}, "error"
-        self.store.log("tool_result", tool=name, status=status, output=result)
+        self.store.log("tool_result", tool=name, status=status, output=result, **who)
         return result
 
     # --- documents ----------------------------------------------------------
@@ -199,6 +202,7 @@ class Tools:
         # The model asked for private notes on nearly every request, which then kept all its
         # work from the team. So the person's own words decide, not the model.
         goal = next((e.get("goal", "") for e in self._this_request() if e["type"] == "started"), "")
+        goal = goal.split("\n\nEarlier work, for orientation")[0]  # not what memory says
         private = private and bool(re.search(r"\bprivate\b|\bstrategy\b", goal, re.I))
         records = self.store.records("memory", self.actor)
         shown = {k: r for k, r in records.items() if private or not held_back(r)}
@@ -225,6 +229,8 @@ class Tools:
 
     def _write_memory(self, key: str, value: str, source_id: str) -> dict:
         self._guard_record("memory", key)
+        if is_forgotten(self.store, self.matter, value):
+            raise ToolError("A person deleted that value from memory. Do not save it again.")
         docs = []
         current = self.store.records("memory", self.actor).get(key)
         if current and held_back(current):

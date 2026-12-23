@@ -2,9 +2,8 @@
 
 An agent for a law firm that keeps every fact and action tied to its source.
 
-**Status:** step 1 of the plan. The single-agent baseline works end to end. The
-planner, versioned memory, investigation, proactive work and evaluation layers
-are not built yet.
+**Status:** the single agent and the team patterns (Task 1) and the memory strategies (Task 2)
+are built. `docs/FINDINGS.md` says what has been measured with a real model and what has not.
 
 ## Frameworks
 
@@ -20,6 +19,23 @@ Install with `pip install -r requirements.txt` on Python 3.10 to 3.13, ideally i
 `lcf/orchestrate.py` (the flow runs as a LangGraph graph), with the agents and their tools in `lcf/agents.py`. Choose one on the Ask
 tab, or compare them: `python -m evals.patterns_eval` (see `docs/TASK1_PLAN.md`). Every run is added to
 `results/patterns/history.csv`; `--again` repeats a saved run. `--rescore` applies the checks again to saved runs without model calls.
+
+## Memory and learning (Task 2)
+
+Five strategies in `lcf/memory.py`: `casefile` (ours), `recent`, `full`, `search` and `summary`.
+`lcf/loop.py` recalls, works, records and learns as a LangGraph graph. SQLite holds the records.
+`lcf/vectors.py` finds similar passages with LanceDB and FastEmbed on this computer; the model
+(about 70 MB) is downloaded on first use. See `docs/TASK2_PLAN.md`.
+
+```powershell
+python -m evals.memory_eval casefile recent        # start with these two
+python -m evals.memory_eval                        # all five; finished requests are kept
+python -m evals.memory_eval forget                 # delete a fact, check it stays deleted
+python -m evals.memory_eval transfer               # lessons on an unfamiliar matter B request
+$env:LCF_MODEL="another-model"; python -m evals.memory_eval casefile   # second model
+```
+
+Results go to `results/task2/`: `summary.csv`, `requests.csv`, and each answer with its context.
 
 ## Folders
 

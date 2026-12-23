@@ -14,6 +14,7 @@ from lcf.llm import LLMError, make_client, make_quick_client
 from lcf import memory
 from lcf.investigate import STRATEGIES
 from lcf.library import read_jsonl
+from lcf.loop import run_with_memory
 from lcf.proof import highlighted, locate
 from evals.investigate_eval import OUT as RESEARCH, run_one
 from evals.story_eval import OUT as WORKFLOWS
@@ -35,7 +36,8 @@ def plain(text: str) -> str:
 
 
 MEMORY = {"casefile": "Case file (facts, sources, lessons)", "recent": "Recent history only",
-          "full": "Full history", "search": "Search past work"}
+          "full": "Full history", "search": "Search past work",
+          "summary": "Running summary"}
 WAYS = {
     "orchestrator": ("Orchestrator and workers", "An orchestrator hands out tasks, reads each "
                      "report and decides who works next. Best when the work is hard to predict."),
@@ -213,8 +215,6 @@ with ask:
                           matter=actor.allowed_matters[0], max_calls=used["tool_calls"] + 40)
             matter = actor.allowed_matters[0]
             tools.names = memory.tools_for(recall, tools.names)
-            earlier, used_memory = memory.context(store, actor, goal, recall)
-            store.set_value("carried_private", used_memory["private"])
             first = len(store.trace())
             arrival = None
             if news.strip() and way != "single":
@@ -233,13 +233,18 @@ with ask:
                     add_script_run_ctx(threading.current_thread(), page)
                     st.text(f"{time.time() - started:.0f}s: {text}")
 
-                result = run_system(way, store, tools, client, run_id=str(uuid.uuid4()),
-                                    goal=f"{goal}\n\n{earlier}" if earlier else goal, arrival=arrival,
-                                    quick_client=make_quick_client(Settings.from_env()), max_model_calls=used["model_calls"] + 30,
-                                    deadline=started + 420,
-                                    system_prompt=firm_system(person["name"], person["role"]),
-                                    on_step=progress)
-                memory.remember(store, actor, matter, goal, result, store.trace()[first:])
+                def work(whole_goal):
+                    return run_system(way, store, tools, client, run_id=str(uuid.uuid4()),
+                                      goal=whole_goal, arrival=arrival,
+                                      quick_client=make_quick_client(Settings.from_env()),
+                                      max_model_calls=used["model_calls"] + 30,
+                                      deadline=started + 420,
+                                      system_prompt=firm_system(person["name"], person["role"]),
+                                      on_step=progress)
+
+                turn = run_with_memory(store, actor, matter, goal, recall, work, client,
+                                       team=way != "single", on_step=progress)
+                result, earlier, used_memory = turn["result"], turn["block"], turn["stats"]
                 spent = {k: (v or 0) - (used[k] or 0) for k, v in store.usage().items()}
                 if matter == "A":
                     history.add(HISTORY, [{
@@ -253,7 +258,6 @@ with ask:
                         save_brief(tools, result, store.trace()[first:])
                     except ToolError as error:
                         st.error(str(error))
-                store.set_value("carried_private", False)
                 status.update(label=f"Finished in {time.time() - started:.0f} seconds",
                               expanded=False)
             # Kept per person, so switching person never shows someone else's answer.
@@ -354,6 +358,7 @@ with workspace:
             value = st.text_input("Value", placeholder="28 March 2026")
             source = st.selectbox("Proved by", current)
             if st.button("Save fact", disabled=not (name and value)):
+                memory.allow_again(store, actor.allowed_matters[0], value)
                 store.set_value("private_context", False)
                 writer = Tools(store, actor, available=MATTER_TOOLS, matter=actor.allowed_matters[0],
                                max_calls=store.usage()["tool_calls"] + 1)
@@ -371,6 +376,29 @@ with workspace:
             if st.button("Delete it"):
                 memory.delete(store, actor, chosen)
                 st.rerun()
+    if actor.can_see_actions(actor.org, actor.allowed_matters[0]):
+        with st.expander("Forget something everywhere"):
+            st.caption("Removes it from saved facts, earlier answers and summaries. The audit "
+                       "trace is kept. An agent cannot save it again.")
+            unwanted = st.text_input("Value to forget", placeholder="28 March 2026")
+            if st.button("Forget it", disabled=len(unwanted.strip()) < 4):
+                gone = memory.forget(store, actor, actor.allowed_matters[0], unwanted)
+                st.session_state["forgotten-note"] = (
+                    f"Removed {gone['facts']} facts and {gone['lines']} lines of earlier work."
+                    + (f" Check these work products by hand: {', '.join(gone['check'])}."
+                       if gone["check"] else ""))
+                st.rerun()
+        if note := st.session_state.pop("forgotten-note", None):
+            st.info(note)
+    st.subheader("Lessons learned")
+    if learned := memory.lessons(store):
+        st.dataframe([{"Rule": i["rule"], "Agent": i["agent"].replace("_", " ") or "any",
+                       "Mistake seen": i["seen"], "Given and avoided": i["helped"],
+                       "Given and repeated": i["hurt"],
+                       "Status": "retired" if memory.retired(i) else "in use"}
+                      for i in learned.values()], hide_index=True)
+    else:
+        st.caption("None yet. They come from mistakes in earlier runs and hold no case facts.")
     st.subheader("Proposed actions")
     if note := st.session_state.pop("approval-note", None):
         st.info(note)

@@ -1,3 +1,4 @@
+import os
 import sys
 import tempfile
 import unittest
@@ -5,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+os.environ["LCF_SEARCH"] = "keywords"  # tests do not download the search model
 
 from lcf.config import DATA_ROOT as DATA  # noqa: E402
 from lcf.workflow import Story  # noqa: E402

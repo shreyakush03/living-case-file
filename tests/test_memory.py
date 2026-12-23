@@ -1,12 +1,16 @@
 """Memory rules, checked without a model."""
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+os.environ["LCF_SEARCH"] = "keywords"  # tests do not download the search model
 from lcf import memory
+from lcf.loop import run_with_memory
 from lcf.policy import Actor
 from lcf.store import Store
 from lcf.tools import MATTER_TOOLS, Tools
@@ -60,7 +64,9 @@ class Memory(unittest.TestCase):
     def test_a_mistake_becomes_a_lesson_without_case_facts(self):
         events = [{"type": "evidence_dropped", "ids": ["reply"]}]
         memory.remember(self.store, LEAD, "A", "q", {"answer": "28 March"}, events)
-        self.assertEqual(self.store.get_value("lessons"), {"evidence_dropped": 1})
+        saved = memory.lessons(self.store)
+        self.assertEqual(list(saved), ["evidence_dropped"])
+        self.assertNotIn("28 March", str(saved))
 
     def test_private_facts_mark_the_request_private(self):
         self.fact("strategy", "settle", ["session"], "lawyer_private")
@@ -103,6 +109,99 @@ class Memory(unittest.TestCase):
         self.assertFalse(memory.delete(self.store, CLIENT, "paid_on"))
         self.assertTrue(memory.delete(self.store, LEAD, "paid_on"))
         self.assertEqual(list(self.store.records("memory", LEAD)), ["amount"])
+
+    def test_an_error_becomes_a_rule_for_the_agent_that_made_it(self):
+        events = [{"type": "tool_result", "tool": "write_memory", "status": "error",
+                   "agent": "records_clerk",
+                   "output": {"error": "reply:v1 was superseded by reply:v2. Use 480000 Aster"}}]
+        seen = []
+
+        def reflect(tool, agent, error):
+            seen.append((tool, agent, error))
+            return "If a source has been replaced, save facts from the current version."
+
+        memory.learn(self.store, "q", {"outcome": "success"}, events, reflect)
+        self.assertEqual(seen[0][:2], ("write_memory", "records_clerk"))
+        for secret in ("reply", "480000", "Aster"):
+            self.assertNotIn(secret, seen[0][2])
+        self.store.set_value("use_lessons", True)
+        self.assertIn("current version", memory.for_agent(self.store, "records_clerk"))
+        self.assertEqual(memory.for_agent(self.store, "drafter"), "")
+
+    def test_a_rule_with_names_or_numbers_is_replaced_by_a_plain_one(self):
+        events = [{"type": "tool_result", "tool": "read_unit", "status": "error",
+                   "output": {"error": "unit missing"}}]
+        memory.learn(self.store, "q", {"outcome": "success"}, events,
+                     lambda **_: "If Horizon paid 480000, check it.")
+        self.assertNotIn("Horizon", str(memory.lessons(self.store)))
+
+    def test_a_lesson_that_keeps_failing_is_retired(self):
+        mistake = {"type": "evidence_dropped", "ids": []}
+        memory.learn(self.store, "q", {"outcome": "success"}, [mistake])
+        given = {"type": "lessons_given", "ids": ["evidence_dropped"]}
+        self.assertIn("evidence_dropped", memory.pick_lessons(self.store))
+        for _ in range(2):
+            memory.learn(self.store, "q", {"outcome": "success"}, [given, mistake])
+        self.assertEqual(memory.pick_lessons(self.store), {})
+
+    def test_a_correction_drops_only_the_old_detail_from_earlier_answers(self):
+        self.store.add_document(doc_id="answer_source", org="O1", matter="A",
+                                text="Payment was on 28 March 2026. The amount is 480,000.")
+        answer = ("Horizon says it paid on 28 March.\nThe certificate dispute concerns pressure "
+                  "and whether it was voluntary.")
+        memory.remember(self.store, LEAD, "A", "payment", {"answer": answer,
+                        "outcome": "success", "evidence_ids": ["answer_source"]}, [])
+        self.store.add_document(doc_id="answer_source", version="v2", org="O1", matter="A",
+                                text="Payment was on 30 March 2026. The amount is 480,000.")
+        wrong = memory.corrected_details(self.store, LEAD, ["answer_source:v1"])
+        self.assertEqual(wrong, {"28 march"})
+        with mock.patch.object(memory, "PASSAGE", 40):
+            block, _ = memory.context(self.store, LEAD, "payment certificate pressure", "casefile")
+        self.assertNotIn("paid on 28 March", block)
+        self.assertIn("voluntary", block)
+
+    def test_forgetting_removes_the_value_everywhere_and_it_cannot_come_back(self):
+        self.fact("paid_on", "30 March", ["session"])
+        memory.remember(self.store, LEAD, "A", "payment",
+                        {"answer": "Paid on 30 March.\nThe amount is 480000."}, [])
+        memory.summarise(self.store, self.store.get_value("history")[-1],
+                         lambda system, text: "Paid on 30 March.\nAmount 480000.")
+        self.assertEqual(memory.forget(self.store, CLIENT, "A", "30 March")["facts"], 0)
+        self.assertEqual(memory.forget(self.store, LEAD, "A", "30 March")["facts"], 1)
+        for strategy in memory.STRATEGIES:
+            block, _ = memory.context(self.store, LEAD, "payment", strategy)
+            self.assertNotIn("30 March", block, strategy)
+        self.assertNotIn("28 March", str(self.store.records("memory")))  # history is gone too
+        self.assertIn("amount", self.store.records("memory", LEAD))
+        tools = Tools(self.store, LEAD, available=MATTER_TOOLS, max_calls=40, matter="A")
+        again = tools.call("write_memory", {"key": "when", "value": "30 March",
+                                            "source_id": "session"})
+        self.assertIn("deleted", again["error"])
+
+    def test_private_and_shared_work_are_summarised_apart(self):
+        for visibility in ("team_internal", "lawyer_private"):
+            item = {"org": "O1", "matter": "A", "visibility": visibility, "goal": "g",
+                    "answer": visibility}
+            memory.summarise(self.store, item, lambda system, text: f"about {item['visibility']}")
+        block, _ = memory.context(self.store, CLIENT, "g", "summary")
+        self.assertEqual(block, "")
+        self.assertEqual(len(self.store.get_value("summaries")), 2)
+
+    def test_the_loop_recalls_works_records_and_learns(self):
+        client = mock.Mock()
+        seen = []
+
+        def work(goal):
+            seen.append(goal)
+            self.store.log("tool_call", tool="search_judgments", input={})
+            self.store.log("evidence_dropped", ids=["x"])
+            return {"outcome": "success", "answer": "A long enough answer about the payment."}
+
+        for _ in range(2):
+            turn = run_with_memory(self.store, LEAD, "A", "payment?", "casefile", work, client)
+        self.assertIn("Lesson:", seen[1])
+        self.assertEqual(turn["stats"]["upkeep_calls"], 0)
+        self.assertEqual(memory.lessons(self.store)["evidence_dropped"]["hurt"], 1)
 
 
 if __name__ == "__main__":
