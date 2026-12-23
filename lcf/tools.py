@@ -241,6 +241,12 @@ class Tools:
             if replaced:
                 raise ToolError(f"{source_id} was superseded by {replaced}. Use the current source.")
             docs, source_id = [doc], f"{doc['doc_id']}:{doc['version']}"
+            # A real run saved "2023-04-23" from a notice that says 2026.
+            wrong = set(re.findall(r"\b(?:19|20)\d\d\b", str(value))) - set(
+                re.findall(r"\b(?:19|20)\d\d\b", doc["text"]))
+            if wrong and re.search(r"\b(?:19|20)\d\d\b", doc["text"]):
+                raise ToolError(f"{source_id} does not show the year {', '.join(sorted(wrong))}. "
+                                "Copy the value as the document gives it.")
         visibility = self._strictest(docs)
         existing = self.store.record_owner("memory", key)
         # What a private-access lawyer says stays private, and a record never loses privacy.

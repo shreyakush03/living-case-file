@@ -100,3 +100,27 @@ version before the flow moved to LangGraph.
 - Changed after seeing these results, on the same requests, so the next case file scores are not from an unseen
   test: hide only the corrected detail, take up to 6 passages, ask the agent to save facts, widen one check.
 - The first run is kept in `results/task2_first_run/`.
+
+## 23 December 2026: Task 2, all five strategies (one trial each, gemini-3.5-flash-lite)
+
+| Strategy | Answer points | Needed items recalled | Needed items lost | Context characters | Model calls (+ memory) | Input tokens | Leaks |
+|---|---|---|---|---|---|---|---|
+| summary | 24/25 | 8/12 | 3/11 | 5263 | 36 + 6 | 179256 | 0 |
+| casefile | 23/25 (24 with the fixed check) | 10/12 | 2/12 | 8515 | 34 + 1 | 179745 | 0 |
+| recent | 21/25 | 4/12 | 6/10 | 3999 | 29 + 0 | 125833 | 0 |
+| full | 19/25 | 10/12 | 0/10 | 11980 | 30 + 0 | 164374 | 0 |
+| search | 17/25 (18 with the fixed check) | 8/12 | 2/10 | 5645 | 27 + 0 | 112622 | 0 |
+
+- One run each. Most of the gap in answer points comes from S02: case file 6/6, summary 5/6, recent 4/6, full
+  and search 2/6, where the answer left out the meeting's deadlines. More memory did not mean a better answer.
+- The case file row is from the run after the fixes above, made after seeing its first results on the same
+  requests. It is not an unseen test.
+- Write quality (case file only): the check gave 11 of 14 justified writes. It is wrong both ways: it counts two
+  different facts with the same amount as duplicates, and it passed a hearing date saved as 2023 when the notice
+  says 2026. Saving a year the source does not show is now refused in code.
+- Repair: the check says 1 of 3 because it compares values only. The other two facts were saved again against
+  the corrected version with the same value.
+- Search showed the old 28 March date without marking it in 3 context lines. No answer used it as current.
+- Farah's refusals were correct in all five. The check missed two wordings and was widened after the run.
+- Farah's agent was told the fact name "invoice_amount" was not available, which shows that a fact with that
+  name exists elsewhere. No value was shown. Not yet fixed: fact names are shared across matters.

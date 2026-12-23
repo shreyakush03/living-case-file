@@ -160,6 +160,15 @@ class Memory(unittest.TestCase):
         self.assertNotIn("paid on 28 March", block)
         self.assertIn("voluntary", block)
 
+    def test_a_fact_with_a_year_its_source_does_not_show_is_refused(self):
+        self.store.add_document(doc_id="notice", org="O1", matter="A",
+                                text="The hearing is listed for 23 April 2026.")
+        tools = Tools(self.store, LEAD, available=MATTER_TOOLS, matter="A", max_calls=10)
+        self.assertEqual(tools.call("write_memory", {"key": "hearing", "value": "2023-04-23",
+                                                     "source_id": "notice"})["status"], "error")
+        self.assertEqual(tools.call("write_memory", {"key": "hearing", "value": "2026-04-23",
+                                                     "source_id": "notice"})["status"], "ok")
+
     def test_hiding_a_corrected_detail_keeps_what_is_beside_it(self):
         text = "Paid Rs 4,80,000 on 28 March 2026 under TXN-1; 14,800,000 is another sum."
         shown = memory._mask(text, {"28 march", "480000"})

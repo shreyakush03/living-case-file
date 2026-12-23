@@ -200,7 +200,19 @@ flowchart LR
 
 A lawyer can also make the app **forget** something. It is removed from saved facts, earlier answers and summaries, and an agent cannot save it again. The record of what was done is kept for audit.
 
-**Status:** Task 2 is built and runs with a stand-in model. It has not yet been run with Gemini, so there are no results to report.
+### What we measured with Gemini
+
+Six requests from the story, one run each, so treat small differences with care.
+
+| Strategy | Answer points | Earlier facts recalled | Model calls |
+|---|---|---|---|
+| Running summary | 24 of 25 | 8 of 12 | 42 |
+| Case file (ours) | 23 of 25 | 10 of 12 | 35 |
+| Recent history | 21 of 25 | 4 of 12 | 29 |
+| Full history | 19 of 25 | 10 of 12 | 30 |
+| Search past work | 17 of 25 | 8 of 12 | 27 |
+
+No strategy showed private material to the client or to the other case's lawyer. Giving the agent more memory did not always give a better answer. The case file was improved after its first run, on the same requests.
 
 ## 8. Where things are
 
