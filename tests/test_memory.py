@@ -1,0 +1,109 @@
+"""Memory rules, checked without a model."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from lcf import memory
+from lcf.policy import Actor
+from lcf.store import Store
+from lcf.tools import MATTER_TOOLS, Tools
+
+LEAD = Actor("lead", "O1", ("A",), can_approve=True, can_execute=True)
+CLIENT = Actor("client", "O1", ("A",), ("matter_shared",))
+OTHER = Actor("other", "O1", ("B",))
+
+
+class Memory(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.store = Store(Path(folder.name) / "state.db")
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(self.store.close)
+        self.store.add_document(doc_id="reply", text="Paid 28 March", org="O1", matter="A")
+        self.fact("paid_on", "28 March", ["reply:v1"])
+        self.fact("amount", "480000", ["session"])
+
+    def fact(self, key, value, sources, visibility="team_internal"):
+        self.store.put("memory", key, value, org="O1", matter="A", visibility=visibility,
+                       sources=sources)
+
+    def correct(self):
+        self.store.add_document(doc_id="reply", version="v2", text="Paid 30 March", org="O1",
+                                matter="A")
+
+    def test_a_correction_marks_only_what_rested_on_it(self):
+        self.assertEqual(memory.ripple(self.store, LEAD), [])
+        self.correct()
+        self.assertEqual([i["id"] for i in memory.ripple(self.store, LEAD)], ["paid_on"])
+        block, _ = memory.context(self.store, LEAD, "payment", "casefile")
+        self.assertIn("Recheck paid_on", block)
+        self.assertNotIn("28 March", block)
+        self.assertIn("480000", block)
+
+    def test_no_strategy_shows_team_or_other_matter_work_to_outsiders(self):
+        memory.remember(self.store, LEAD, "A", "payment?", {"answer": "secret plan"}, [])
+        for strategy in memory.STRATEGIES:
+            for person in (CLIENT, OTHER):
+                block, _ = memory.context(self.store, person, "payment secret", strategy)
+                self.assertNotIn("secret", block, (strategy, person.actor_id))
+
+    def test_recent_history_keeps_two_exchanges(self):
+        for n in range(4):
+            memory.remember(self.store, LEAD, "A", f"question {n}", {"answer": "a"}, [])
+        block, stats = memory.context(self.store, LEAD, "question", "recent")
+        self.assertEqual(stats["items"], 2)
+        self.assertNotIn("question 0", block)
+
+    def test_a_mistake_becomes_a_lesson_without_case_facts(self):
+        events = [{"type": "evidence_dropped", "ids": ["reply"]}]
+        memory.remember(self.store, LEAD, "A", "q", {"answer": "28 March"}, events)
+        self.assertEqual(self.store.get_value("lessons"), {"evidence_dropped": 1})
+
+    def test_private_facts_mark_the_request_private(self):
+        self.fact("strategy", "settle", ["session"], "lawyer_private")
+        _, stats = memory.context(self.store, LEAD, "settle", "casefile")
+        self.assertTrue(stats["private"])
+
+    def test_a_private_note_is_held_back_and_cannot_be_overwritten(self):
+        self.fact("note", "settle low", ["seeded private lawyer record"], "lawyer_private")
+        block, stats = memory.context(self.store, LEAD, "settle", "casefile")
+        self.assertNotIn("settle low", block)
+        self.assertFalse(stats["private"])
+        tools = Tools(self.store, LEAD, available=MATTER_TOOLS, max_calls=40, matter="A")
+        self.assertNotIn("settle low", str(tools.call("read_memory", {})))
+        self.assertIn("error", tools.call("write_memory", {"key": "note", "value": "x",
+                                                           "source_id": "session"}))
+        self.assertNotIn("settle low", str(tools.call("read_memory", {"private": True})))
+        self.store.log("started", goal="What is in the private note?")
+        self.assertIn("settle low", str(tools.call("read_memory", {"private": True})))
+
+    def test_an_invented_citation_is_flagged(self):
+        tools = Tools(self.store, LEAD, available=MATTER_TOOLS, max_calls=40, matter="A")
+        tools.call("submit_result", {"outcome": "success", "facts": {}, "evidence_ids": [],
+                                     "answer": "See (2011) 2 SCC 400.", "extra": 1})
+        self.assertIn("check them before use", self.store.get_value("result")["answer"])
+
+    def test_a_clean_success_keeps_tool_order_and_opened_judgments(self):
+        events = [{"type": "tool_call", "tool": "search_judgments"},
+                  {"type": "tool_call", "tool": "read_judgment"},
+                  {"type": "tool_result", "tool": "read_judgment", "status": "ok",
+                   "output": {"document_id": "sc-1", "title": "A v B"}}]
+        memory.remember(self.store, LEAD, "A", "research the point",
+                        {"answer": "x", "outcome": "success"}, events)
+        block, _ = memory.context(self.store, LEAD, "investigate again", "casefile")
+        self.assertIn("search_judgments, read_judgment", block)
+        self.assertIn("Opened before: A v B (sc-1)", block)
+        outsider, _ = memory.context(self.store, CLIENT, "investigate again", "casefile")
+        self.assertNotIn("sc-1", outsider)
+
+    def test_delete_removes_one_fact_only(self):
+        self.assertFalse(memory.delete(self.store, CLIENT, "paid_on"))
+        self.assertTrue(memory.delete(self.store, LEAD, "paid_on"))
+        self.assertEqual(list(self.store.records("memory", LEAD)), ["amount"])
+
+
+if __name__ == "__main__":
+    unittest.main()

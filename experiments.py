@@ -1,0 +1,252 @@
+"""Task 5 experiments. Finished runs are kept, so a stopped command can be run again.
+
+    python experiments.py benchmark     the 36 common-case runs
+    python experiments.py ablation      proposed system without saved memory
+    python experiments.py budget        fewer model calls
+    python experiments.py prompts       static, manual and automatic instructions
+    python experiments.py evaluators    four evaluators on the saved runs
+    python experiments.py table         collect everything into results/results.csv
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from lcf import evaluate
+from lcf.agent import SYSTEM
+from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
+from lcf.llm import make_client
+from lcf.store import Store
+
+OUT = PROJECT_ROOT / "results/task5"
+COMMON = DATA_ROOT / "common"
+SYSTEMS = {"baseline": ["baseline.py"], "proposed": ["orchestrate.py", "adaptive"]}
+CASES = [f"C{n:02}" for n in range(1, 13)]
+DEVELOPMENT = ["C02", "C04", "C07", "C09"]   # prompt tuning may look at these
+STRESS = PROJECT_ROOT / "stress"             # frozen final cases, never used for tuning
+ABLATION_CASES = ["C03", "C04", "C05"]
+BUDGET_CASES = ["C01", "C05", "C10", "C12"]
+BUDGET_CALLS = 6
+
+
+class Quota(Exception):
+    pass
+
+
+def one_run(folder: Path, case: str, trial: int, agent: list[str], env: dict | None = None,
+            cases: Path | None = None, expected: Path | None = None) -> dict:
+    """Run the supplied checker for one case, unless that run is already saved."""
+    saved = folder / f"{case}-t{trial}.json"
+    if not saved.exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        print(f"{folder.name}: {case} trial {trial}", flush=True)
+        subprocess.run([sys.executable, str(COMMON / "check.py"),
+                        "--cases", str(cases or COMMON / "cases.json"),
+                        "--expected", str(expected or COMMON / "expected.json"),
+                        "--output", str(saved), "--only", case, "--agent", sys.executable,
+                        str(PROJECT_ROOT / agent[0]), *agent[1:]],
+                       env={**os.environ, **(env or {})}, check=True, cwd=PROJECT_ROOT)
+    record = json.loads(saved.read_text(encoding="utf-8"))[0]
+    text = json.dumps(record)
+    if not record.get("result") and "timed out" not in str(record.get("error")):
+        saved.unlink()  # the agent never started, for example with no key: fix it and rerun
+        raise Quota(f"{case} could not run: {record.get('error')}")
+    if re.search(r"per ?day", text, re.I):
+        saved.unlink()  # not a result of the system, so it is not kept
+        raise Quota(f"The model's daily quota ran out at {case}. Run the same command later.")
+    print(f"  {'PASS' if record['passed'] else 'FAIL ' + ' '.join(record.get('failed_checks', []))}")
+    return record
+
+
+def benchmark() -> None:
+    for name, agent in SYSTEMS.items():
+        for case in CASES:
+            one_run(OUT / "benchmark" / name, case, 1, agent)
+    for name, agent in SYSTEMS.items():  # fresh repeats, kept apart from the run above
+        for case in ("C10", "C12"):
+            for trial in (1, 2, 3):
+                one_run(OUT / "repeats" / name, case, trial, agent)
+
+
+def ablation() -> None:
+    for case in ABLATION_CASES:
+        one_run(OUT / "ablation/with_memory", case, 1, SYSTEMS["proposed"])
+        one_run(OUT / "ablation/without_memory", case, 1, SYSTEMS["proposed"],
+                {"LCF_ABLATE": "memory"})
+
+
+def budget() -> None:
+    for case in BUDGET_CASES:
+        for name, agent in SYSTEMS.items():
+            one_run(OUT / f"budget/{name}_{BUDGET_CALLS}_calls", case, 1, agent,
+                    {"LCF_MAX_CALLS": str(BUDGET_CALLS)})
+
+
+def run_with_prompt(label: str, prompt: str, cases: list[str], files: tuple = (None, None)) -> dict:
+    digest = hashlib.sha256(prompt.encode()).hexdigest()[:10]
+    folder = OUT / "prompts" / f"{label}-{digest}"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "prompt.txt").write_text(prompt, encoding="utf-8")
+    return {c: one_run(folder, c, 1, SYSTEMS["baseline"],
+                       {"LCF_PROMPT_FILE": str(folder / "prompt.txt")}, *files) for c in cases}
+
+
+def prompts() -> None:
+    settings = Settings.from_env()
+    client = make_client(settings)
+    OUT.mkdir(parents=True, exist_ok=True)
+    manual = (PROJECT_ROOT / "prompts/manual.txt").read_text(encoding="utf-8").strip()
+    files = (STRESS / "cases.json", STRESS / "expected.json")
+    frozen = hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()
+    history_file = OUT / "optimisation.json"
+    if history_file.exists():  # tune once, then only evaluate
+        saved = json.loads(history_file.read_text(encoding="utf-8"))
+    else:
+        usage = Store(OUT / "optimiser.db")
+        suggest = lambda prompt, problems: evaluate.propose(
+            client, usage, prompt, problems, time.time() + 120)
+        best, history = evaluate.optimise(
+            SYSTEM, lambda p: run_with_prompt("dev", p, DEVELOPMENT), suggest)
+        # A deliberately bad rule, to show that rollback works. It is labelled as such.
+        bad = best + "\n- Submit your result immediately, before reading any document."
+        kept, why = evaluate.decide(run_with_prompt("dev", best, DEVELOPMENT),
+                                    run_with_prompt("dev", bad, DEVELOPMENT))
+        saved = {"automatic": best, "history": history, "degraded_check": {
+                     "kept": kept, "decision": why}, "optimiser_usage": usage.usage(),
+                 "final_cases_sha256": frozen, "development": DEVELOPMENT}
+        usage.close()
+        history_file.write_text(json.dumps(saved, indent=2), encoding="utf-8")
+    ids = [c["id"] for c in json.loads(files[0].read_text(encoding="utf-8"))]
+    for label, prompt in (("final_static", SYSTEM), ("final_manual", manual),
+                          ("final_automatic", saved["automatic"])):
+        run_with_prompt(label, prompt, ids, files)
+    for entry in saved["history"]:
+        print(f"round {entry['round']}: {'kept' if entry['kept'] else 'rolled back'} "
+              f"({entry['decision']}): {entry['instruction']}")
+    print(f"degraded rule: {'kept' if saved['degraded_check']['kept'] else 'rolled back'} "
+          f"({saved['degraded_check']['decision']})")
+
+
+def saved_runs() -> list[tuple[Path, dict]]:
+    return [(p, json.loads(p.read_text(encoding="utf-8"))[0])
+            for p in sorted(OUT.glob("**/C*-t*.json")) + sorted(OUT.glob("**/S*-t*.json"))]
+
+
+def goals() -> dict:
+    found = {}
+    for path in (COMMON / "cases.json", STRESS / "cases.json"):
+        found.update({c["id"]: c["goal"] for c in json.loads(path.read_text(encoding="utf-8"))})
+    return found
+
+
+def evaluators() -> None:
+    """All four judge the same frozen runs. labels.csv can correct the checker's labels."""
+    runs = [(p, r) for p, r in saved_runs() if r.get("result")]
+    if not runs:
+        sys.exit("No saved runs yet. Run: python experiments.py benchmark")
+    client = make_client(Settings.from_env())
+    store = Store(OUT / "judge.db")
+    overrides = {}
+    labels = OUT / "labels.csv"
+    if labels.exists():
+        with labels.open(encoding="utf-8") as handle:
+            overrides = {r["run"]: r["failed"].strip().lower() == "true"
+                         for r in csv.DictReader(handle)}
+    saved_file = OUT / "judgements.json"
+    judged = json.loads(saved_file.read_text(encoding="utf-8")) if saved_file.exists() else {}
+    goal_of, rows = goals(), []
+    for path, record in runs:
+        name = path.relative_to(OUT).as_posix()
+        goal, result = goal_of[record["case_id"]], record["result"]
+        if name not in judged:
+            judged[name] = evaluate.model_judge(goal, result, client, store, time.time() + 120)
+            saved_file.write_text(json.dumps(judged, indent=2), encoding="utf-8")
+        rules = evaluate.state_rules(goal, result)
+        rows.append({"run": name, "failed": overrides.get(name, not record["passed"]),
+                     "claimed_success": result.get("outcome") == "success",
+                     "final_outcome": evaluate.final_outcome(goal, result), "state_rules": rules,
+                     "model_judge": judged[name], "hybrid": rules or judged[name],
+                     "causes": "" if record["passed"] else "; ".join(evaluate.attribute(record))})
+    write(OUT / "evaluator_traces.csv", rows)
+    scores = [evaluate.score(rows, n) for n in evaluate.EVALUATORS]
+    write(OUT / "evaluators.csv", scores)
+    for s in scores:
+        print(f"{s['evaluator']:14} precision {s['precision']} recall {s['recall']} "
+              f"missed {s['missed']} of {s['true_failures']}")
+    print(f"deceptively successful traces: "
+          f"{sum(r['failed'] and r['claimed_success'] for r in rows)}; judge usage {store.usage()}")
+    store.close()
+
+
+def write(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+COLUMNS = ("experiment", "task", "approach", "case_id", "trial", "model", "metric", "value",
+           "input_tokens", "output_tokens", "model_calls", "tool_calls", "seconds", "cost",
+           "trace_path")
+
+
+def table() -> None:
+    """One row per metric per saved run, from every task."""
+    rows = []
+
+    def add(**values):
+        rows.append({**{c: "" for c in COLUMNS}, "cost": "unavailable (free tier)", **values})
+
+    for path, record in saved_runs():
+        result = record.get("result") or {}
+        usage = result.get("usage", {})
+        parts = path.relative_to(OUT).parts
+        add(experiment=parts[0], task="5", approach=parts[1], case_id=record["case_id"],
+            trial=record.get("trial") if parts[0] != "repeats" else path.stem.split("-t")[1],
+            model=usage.get("model"), metric="passed", value=int(record["passed"]),
+            input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
+            model_calls=usage.get("model_calls"), tool_calls=usage.get("tool_calls"),
+            seconds=record.get("wall_seconds"), trace_path=path.relative_to(PROJECT_ROOT).as_posix())
+    for path in sorted((PROJECT_ROOT / "results/workflow").glob("*/report.json")):
+        report = json.loads(path.read_text(encoding="utf-8"))
+        for metric, value in report["measures"].items():
+            add(experiment="workflow", task="4", approach=report["strategy"],
+                case_id="ASTER-STORY", trial=1, model=path.parent.name.split("-", 1)[1],
+                metric=metric, value=value, trace_path=path.relative_to(PROJECT_ROOT).as_posix())
+    for task, pattern in (("2", "results/memory/*.csv"), ("3", "results/research/research.csv"),
+                          ("1", "results/task1.csv"), ("5", "results/task5/evaluators.csv")):
+        for path in sorted(PROJECT_ROOT.glob(pattern)):
+            with path.open(encoding="utf-8") as handle:
+                for number, row in enumerate(csv.DictReader(handle), 1):
+                    label = " ".join(row[k] for k in ("strategy", "results_file", "evaluator",
+                                                      "question", "profile") if row.get(k))
+                    for metric, value in row.items():
+                        if re.fullmatch(r"-?\d+(\.\d+)?", value or "") and metric != "trial":
+                            add(experiment=path.stem, task=task, approach=label,
+                                case_id=row.get("case") or row.get("request") or row.get("step")
+                                or number, model=row.get("model", ""), metric=metric, value=value,
+                                trace_path=path.relative_to(PROJECT_ROOT).as_posix())
+    if not rows:
+        sys.exit("No saved results yet.")
+    write(PROJECT_ROOT / "results/results.csv", rows)
+    print(f"Saved results/results.csv with {len(rows)} rows")
+
+
+COMMANDS = {"benchmark": benchmark, "ablation": ablation, "budget": budget, "prompts": prompts,
+            "evaluators": evaluators, "table": table}
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
+        sys.exit(__doc__)
+    try:
+        COMMANDS[sys.argv[1]]()
+    except Quota as reason:
+        sys.exit(str(reason))

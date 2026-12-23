@@ -1,0 +1,90 @@
+# Living Case File
+
+An agent for a law firm that keeps every fact and action tied to its source.
+
+**Status:** step 1 of the plan. The single-agent baseline works end to end. The
+planner, versioned memory, investigation, proactive work and evaluation layers
+are not built yet.
+
+## Frameworks
+
+LangChain (`create_agent`) runs the single agent, the planner and the final writer
+(`lcf/langchain_agent.py`). CrewAI runs the specialist agents (`lcf/crew.py`). Model calls go
+through our own client and every tool call through `lcf/tools.py`, so permissions, call limits
+and the trace do not depend on either framework. CrewAI telemetry and trace upload are off.
+Install with `pip install -r requirements.txt` on Python 3.10 to 3.13, ideally in `.venv`.
+
+## The agent team (Task 1, `adaptive`)
+
+An orchestrator hands tasks to five agents (document analyst, records clerk, legal researcher,
+action officer, reviewer), reads their reports and decides who works next. Each agent has only
+its own tools, and can change records only when the orchestrator's task says so. See
+`lcf/orchestrate.py`.
+
+## Set up
+
+Python 3.10 or newer. In this folder, on Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Put your Gemini key in `.env`. For a local model, set `LCF_PROVIDER=ollama` there.
+Meaning-based search is optional: `pip install sentence-transformers`.
+
+## Run
+
+```powershell
+python -m unittest discover tests
+streamlit run app.py
+```
+
+Run the 12 common cases:
+
+```powershell
+cd VAIDH_Agentic_AI_Data_230\common
+python check.py --output ..\..\results\baseline.json --agent python ..\..\baseline.py
+```
+
+Try one case first by adding `--only C02` before `--agent`. Each run saves its
+state, trace and report in `results/runs`. Every case starts in a new folder. To
+reset the screen, press **Reset the matter**.
+
+## Task 4: the story replay
+
+    python story_eval.py              # reactive, proactive and adaptive
+    python story_eval.py adaptive     # one of them
+
+Results go to `results/workflow/` and show in the app's **Story runs** tab. Each turn runs in
+its own process, so the injected timeout stops a real worker, which is then restarted. The
+precision and recall labels in `lcf/workflow.py` (`EXPECTED`) are our own, not the assignment's,
+and the agent never sees them.
+
+## How it fits together
+
+| File | Job |
+| --- | --- |
+| `lcf/policy.py` | Who may read what; which source outranks which |
+| `lcf/store.py` | Saved state, history, approvals and the ledger of actions |
+| `lcf/tools.py` | The only door between the model and the case file |
+| `lcf/agent.py` | The single-agent loop and its instructions |
+| `lcf/llm.py` | Gemini and Ollama, with counted retries |
+| `lcf/library.py` | 230 judgments, two search indexes, eight units |
+| `lcf/harness.py` | Test faults and information that has not arrived yet |
+| `lcf/benchmark.py`, `lcf/worker.py` | Plays case events and restarts real workers |
+| `lcf/story.py` | Loads the Aster matter |
+
+## Design choices to know
+
+- **Permissions and approvals are code.** An action runs only if its approval
+  matches exactly and the source is still current. This is checked at each write.
+- **A crash cannot duplicate an action.** The effect and its ledger row are saved
+  in one transaction, and a repeat finds the row.
+- **Answer fields are named, not answered.** `submit_result` lists the field names
+  the checker looks for, taken from `common/expected.json`. No expected value is
+  in the code or prompts, and the agent never opens that file.
+- **Tests use invented cases and a scripted model.** They check the machinery, not
+  how well a real model does.

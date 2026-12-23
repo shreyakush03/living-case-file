@@ -1,0 +1,50 @@
+# Findings log
+
+Observed results, kept for the report. Checked by reading the cited passages.
+
+## 23 December 2026: first court research question (single-agent baseline)
+
+- **Question:** Which judgments discuss a no-dues certificate signed under pressure?
+- **Person / model:** Nisha, gemini-3.5-flash-lite
+- **Cost:** 9 model calls, about 65,000 input and 750 output tokens, about 13 seconds of model time
+- **Good:** it found four relevant judgments (Boghara Polyfab, NTPC v Reshmi, R.L. Kalathia, BSNL v Nortel).
+- **Never opened a judgment.** It answered from short search extracts.
+- **Party claim shown as the situation.** The "budge to the coercion" words in Reshmi are from the
+  contractor's own letter, not a court finding.
+- **Missed qualification.** Nortel says the line of cases including Boghara, on what a court decides
+  when appointing an arbitrator, was legislatively overruled. The answer left this out.
+- **Missed holding.** Kalathia states that a no-due certificate alone does not bar a genuine claim.
+  The answer described the situation and not this conclusion.
+- **Wasted work.** Five of eight searches hunted for Master Construction, which the answer only needed in passing.
+- **Idea for Task 3:** require reading the passage, label party argument apart from court holding,
+  and have a second agent look for later cases that limit a finding.
+
+## 23 December 2026: replanning with new information (adaptive planner)
+
+- **Request:** prepare matter A for review, with a client email arriving after the first step.
+- **Worked:** the planner replanned and added a step to read the email. 2 model calls were refused as busy and retried.
+- **Overstated:** the client email ("our bank now says ... 2 April") was described as confirmed by the bank.
+- **Weak citations:** R.L. Kalathia was cited from a note saved by an earlier request and not opened again.
+  Boghara was opened only at its start, not at the passage stating the point.
+- **Lost sources:** evidence written as name:v1 was dropped from the answer (fixed afterwards).
+
+## 23 December 2026: first memory run (case file strategy, gemini-3.5-flash-lite)
+
+- **Access:** the client and the matter B lawyer got no private or cross-matter content (marker check, 0 leaks).
+- **Privacy blocked teamwork:** the lead's brief read a private note, so all of it was saved as private and the
+  researcher inherited nothing but one lesson. Fixed: private notes are now read only when asked for.
+- **Overwrite:** the model replaced the seeded private note with its own text. Now blocked in code.
+- **Citations:** Kalathia was cited with two different law report numbers across runs, and was not opened in
+  the Gamdoor Singh request. Citations not found in opened text are now flagged.
+- **Offered evidence:** correctly rejected Gamdoor Singh as unrelated to no-dues certificates.
+- Raw results: results/memory/casefile-before-private-fix/
+
+## 23 December 2026: four memory strategies, one trial each (incomplete)
+
+- **Quota:** the free tier allows 500 requests a day for gemini-3.5-flash-lite. It ran out during "full" S03.
+- **No marker leaks** to the client or the matter B lawyer in any completed case.
+- **Case file strategy gave the researcher nothing (S02):** the model set read_memory private=true on almost
+  every request, so the lead's work stayed private. The request's own words now decide (not yet rerun).
+- **Valid results so far:** casefile, recent, search complete; full only S01 and S02 in the second run.
+  Copies in results/memory_saved_0231/.
+- **Annotations:** read_unit was never called in any checked run before this date.

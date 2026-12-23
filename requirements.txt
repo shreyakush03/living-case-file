@@ -1,0 +1,5 @@
+numpy>=1.26
+streamlit>=1.40
+# Task 1 orchestration. CrewAI needs Python 3.10 to 3.13.
+langchain>=1.7,<2
+crewai>=1.15,<2

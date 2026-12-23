@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.db*
+results/rate.json
+results/runs/
+results/ui/
+# The assignment data is not ours to publish.
+VAIDH_Agentic_AI_Data_230/
