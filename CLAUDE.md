@@ -1,6 +1,6 @@
 # CLAUDE.md: Living Case File (VAIDH Agentic AI assignment)
 
-Read this first in every session. Then read `LIVING_CASE_FILE_PLAN.md` (concept and schedule) and `README.md` (setup and run).
+Read this first in every session. Then read `docs/LIVING_CASE_FILE_PLAN.md` (concept and schedule) and `README.md` (setup and run).
 Deadline: **28 December 2026, 11:00 AM IST**. Owner: Shreya, individual project.
 
 ## Hard rules (never break)
@@ -9,7 +9,7 @@ Deadline: **28 December 2026, 11:00 AM IST**. Owner: Shreya, individual project.
 2. **The agent we build must never read `common/expected.json` or `research/reference_evidence.json`.** That covers the agent, its tools, memory, prompts and the prompt optimiser. Only the evaluator (`common/check.py`) reads `expected.json`. Do not copy expected values into code, prompts, tests or memory.
 3. **Permissions, approvals and duplicate checks run in ordinary code**, not in the model. The model cannot grant itself access.
 4. **Do not read or print `.env`.** It holds the API key. Use `.env.example` for the variable names.
-5. **Keep the "Traps and clues" in `LIVING_CASE_FILE_PLAN.md` out of agent prompts.** They are notes for the owner, and putting them in prompts would make the tests meaningless.
+5. **Keep the "Traps and clues" in `docs/LIVING_CASE_FILE_PLAN.md` out of agent prompts.** They are notes for the owner, and putting them in prompts would make the tests meaningless.
 6. Reset all state between cases and trials. Keep one model per comparison. Report failures and incomplete work honestly.
 7. The report must be handwritten and the video in the owner's own voice. Do not draft either for submission. Explain code to the owner at the end of each day.
 
@@ -28,6 +28,9 @@ Deadline: **28 December 2026, 11:00 AM IST**. Owner: Shreya, individual project.
 | `lcf/benchmark.py`, `lcf/worker.py` | Replays case events; restarts real workers |
 | `lcf/story.py` | Loads the Aster matter |
 | `baseline.py` | CLI adapter for the single-agent baseline |
+| `orchestrate.py` | CLI adapter for the multi-agent patterns |
+| `evals/` | Experiments and comparisons (`python -m evals.NAME`) |
+| `docs/` | Plan, findings, reviews and the assignment sheet |
 | `app.py` | Streamlit UI (same implementation as the adapter) |
 | `check_model.py` | Model connectivity check |
 | `tests/` | Machinery tests with invented cases and a scripted model |

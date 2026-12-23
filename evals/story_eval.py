@@ -1,7 +1,7 @@
 """Task 4: replay the story once per workflow and compare them.
 
-    python story_eval.py                 all three
-    python story_eval.py adaptive        one of them
+    python -m evals.story_eval                 all three
+    python -m evals.story_eval adaptive        one of them
 """
 from __future__ import annotations
 

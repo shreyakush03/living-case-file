@@ -18,8 +18,20 @@ Install with `pip install -r requirements.txt` on Python 3.10 to 3.13, ideally i
 
 `single`, `sequential`, `parallel`, `router`, `evaluator`, `hierarchical` and `orchestrator`, all in
 `lcf/orchestrate.py` (the flow runs as a LangGraph graph), with the agents and their tools in `lcf/agents.py`. Choose one on the Ask
-tab, or compare them: `python patterns_eval.py` (see `TASK1_PLAN.md`). Every run is added to
+tab, or compare them: `python -m evals.patterns_eval` (see `docs/TASK1_PLAN.md`). Every run is added to
 `results/patterns/history.csv`; `--again` repeats a saved run. `--rescore` applies the checks again to saved runs without model calls.
+
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| root | The app (`app.py`), the two checker adapters (`baseline.py`, `orchestrate.py`), `check_model.py` and setup files |
+| `lcf/` | The agents, orchestration, permissions, state and search |
+| `evals/` | Experiments and comparisons, run from the root as `python -m evals.NAME` |
+| `tests/` | Machinery tests with a scripted model |
+| `docs/` | Plan, findings, brief review, and the assignment sheet in `docs/assignment/` |
+| `prompts/`, `stress/` | Inputs for the Task 5 experiments |
+| `results/` | Run outputs |
 
 ## Set up
 
@@ -55,8 +67,8 @@ reset the screen, press **Reset the matter**.
 
 ## Task 4: the story replay
 
-    python story_eval.py              # reactive, proactive and adaptive
-    python story_eval.py adaptive     # one of them
+    python -m evals.story_eval              # reactive, proactive and adaptive
+    python -m evals.story_eval adaptive     # one of them
 
 Results go to `results/workflow/` and show in the app's **Story runs** tab. Each turn runs in
 its own process, so the injected timeout stops a real worker, which is then restarted. The

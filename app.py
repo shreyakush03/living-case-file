@@ -15,16 +15,16 @@ from lcf import memory
 from lcf.investigate import STRATEGIES
 from lcf.library import read_jsonl
 from lcf.proof import highlighted, locate
-from investigate_eval import OUT as RESEARCH, run_one
-from story_eval import OUT as WORKFLOWS
+from evals.investigate_eval import OUT as RESEARCH, run_one
+from evals.story_eval import OUT as WORKFLOWS
 from lcf.agents import team_for
 from lcf.orchestrate import run_system, save_brief
 from lcf.prompts import firm_system
 from lcf.store import AREAS, Store
 from lcf.story import load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
-from memory_eval import deliver
-from patterns_eval import HISTORY, table as pattern_table
+from evals.memory_eval import deliver
+from evals.patterns_eval import HISTORY, table as pattern_table
 
 def plain(text: str) -> str:
     """Stop text written by a model from loading images or hiding links.
@@ -273,7 +273,7 @@ with ask:
         with st.expander(f"Trace ({len(steps)} steps)"):
             st.json(steps, expanded=False)
     if actor.can_see_actions(actor.org, "A") and (compared := pattern_table()):
-        with st.expander("Pattern comparison (saved runs of python patterns_eval.py)"):
+        with st.expander("Pattern comparison (saved runs of python -m evals.patterns_eval)"):
             st.dataframe(compared, hide_index=True)
     if actor.can_see_actions(actor.org, "A") and (runs := history.read(HISTORY)):
         with st.expander(f"Every run so far ({len(runs)})"):
@@ -307,7 +307,7 @@ with story:
     if not actor.can_see_actions(actor.org, "A") or "lawyer_private" not in actor.allowed_visibility:
         st.caption("Only a matter A lawyer with full access can see these runs.")
     elif not saved:
-        st.caption("No runs yet. In a terminal: python story_eval.py")
+        st.caption("No runs yet. In a terminal: python -m evals.story_eval")
     else:
         reports = {p.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in saved}
         st.subheader("Comparison")

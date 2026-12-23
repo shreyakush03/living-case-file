@@ -1,6 +1,6 @@
 """Task 1 measurements from saved benchmark runs.
 
-Usage: python task1_metrics.py results/baseline_all.json results/adaptive.json ...
+Usage: python -m evals.task1_metrics results/baseline_all.json results/adaptive.json ...
 Writes results/task1.csv, one row per case and results file.
 """
 import csv

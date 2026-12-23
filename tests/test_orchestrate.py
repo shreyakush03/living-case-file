@@ -202,7 +202,7 @@ class Orchestration(unittest.TestCase):
 
 class Harder(unittest.TestCase):
     def test_hard_checks_want_the_clash_and_the_certificate(self):
-        import patterns_eval as e
+        from evals import patterns_eval as e
         weak = "Certificate: evidence of pressure is missing. Next steps: the lead reviews."
         strong = ("Horizon says it paid on 28 March, before the certificate of 29 March: these "
                   "conflict. Ask for a copy of the signed certificate. Next steps: Arjun, today.")
@@ -216,7 +216,7 @@ class Harder(unittest.TestCase):
     def test_the_new_document_arrives_once_and_only_after_the_reply_is_read(self):
         import threading
 
-        import patterns_eval as e
+        from evals import patterns_eval as e
 
         class Client:
             model = "x"

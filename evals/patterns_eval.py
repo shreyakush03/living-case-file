@@ -1,9 +1,9 @@
 """Task 1: run the same requests through each way of organising the agents.
 
-    python patterns_eval.py                       every pattern, every case
-    python patterns_eval.py --rescore             apply the checks again, no model calls
-    python patterns_eval.py router single         only these
-    python patterns_eval.py --only lookup router  one case
+    python -m evals.patterns_eval                       every pattern, every case
+    python -m evals.patterns_eval --rescore             apply the checks again, no model calls
+    python -m evals.patterns_eval router single         only these
+    python -m evals.patterns_eval --only lookup router  one case
 
 Cases: brief (prepare matter A for review), lookup (one fact), and arrival (the brief,
 with Horizon's corrected reply arriving after the first reply has been read).
@@ -30,7 +30,7 @@ from lcf.prompts import firm_system
 from lcf.store import Store
 from lcf.story import load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
-from memory_eval import deliver
+from evals.memory_eval import deliver
 
 OUT = PROJECT_ROOT / "results/patterns"
 HISTORY = OUT / "history.csv"

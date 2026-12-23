@@ -1,11 +1,11 @@
 """Task 5 experiments. Finished runs are kept, so a stopped command can be run again.
 
-    python experiments.py benchmark     the 36 common-case runs
-    python experiments.py ablation      proposed system without saved memory
-    python experiments.py budget        fewer model calls
-    python experiments.py prompts       static, manual and automatic instructions
-    python experiments.py evaluators    four evaluators on the saved runs
-    python experiments.py table         collect everything into results/results.csv
+    python -m evals.experiments benchmark     the 36 common-case runs
+    python -m evals.experiments ablation      proposed system without saved memory
+    python -m evals.experiments budget        fewer model calls
+    python -m evals.experiments prompts       static, manual and automatic instructions
+    python -m evals.experiments evaluators    four evaluators on the saved runs
+    python -m evals.experiments table         collect everything into results/results.csv
 """
 from __future__ import annotations
 
@@ -150,7 +150,7 @@ def evaluators() -> None:
     """All four judge the same frozen runs. labels.csv can correct the checker's labels."""
     runs = [(p, r) for p, r in saved_runs() if r.get("result")]
     if not runs:
-        sys.exit("No saved runs yet. Run: python experiments.py benchmark")
+        sys.exit("No saved runs yet. Run: python -m evals.experiments benchmark")
     client = make_client(Settings.from_env())
     store = Store(OUT / "judge.db")
     overrides = {}

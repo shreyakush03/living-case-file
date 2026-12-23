@@ -1,8 +1,8 @@
 """Task 3: run the investigation strategies on the research questions.
 
-Usage: python investigate_eval.py                       all strategies on R01 and R02
-       python investigate_eval.py challenged R01        only what you name
-       python investigate_eval.py challenged metadata   the other retrieval profile
+Usage: python -m evals.investigate_eval                       all strategies on R01 and R02
+       python -m evals.investigate_eval challenged R01        only what you name
+       python -m evals.investigate_eval challenged metadata   the other retrieval profile
 
 Results go to results/research/. Nothing here reads the reference evidence.
 """
@@ -19,7 +19,7 @@ from lcf.llm import LLMError, make_client
 from lcf.store import Store
 from lcf.story import load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, Tools
-from memory_eval import deliver
+from evals.memory_eval import deliver
 
 OUT = PROJECT_ROOT / "results/research"
 

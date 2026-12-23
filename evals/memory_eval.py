@@ -1,8 +1,8 @@
 """Task 2: run the same story requests under each memory strategy.
 
-Usage: python memory_eval.py                 all four strategies
-       python memory_eval.py casefile recent  only these
-       LCF_MODEL=... python memory_eval.py casefile   the second model configuration
+Usage: python -m evals.memory_eval                 all four strategies
+       python -m evals.memory_eval casefile recent  only these
+       LCF_MODEL=... python -m evals.memory_eval casefile   the second model configuration
 
 Every request runs in its own process, so memory has to survive a real restart.
 Answers are saved for you to judge; nothing here reads the evaluation files.
@@ -115,7 +115,7 @@ def run_strategy(strategy: str) -> list[dict]:
         deliver(store, arrivals)
         store.close()
         print(f"{strategy}: {request_id} ...", flush=True)
-        subprocess.run([sys.executable, __file__, "--step", strategy, request_id, str(folder)],
+        subprocess.run([sys.executable, "-m", "evals.memory_eval", "--step", strategy, request_id, str(folder)],
                        cwd=PROJECT_ROOT, check=True)
         row = json.loads((folder / f"{request_id}.json").read_text(encoding="utf-8"))
         rows.append({k: v for k, v in row.items()
