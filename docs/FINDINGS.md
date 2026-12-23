@@ -139,3 +139,11 @@ version before the flow moved to LangGraph.
   therefore says little about lessons in general.
 - **Forget, rerun after the fix:** 1 saved fact and 4 lines removed, no strategy still showed the date, no saved
   fact still held it, 11 of 11 other facts kept. One research note is listed to check by hand.
+
+## 23 December 2026: Task 2, second model (case file, one run)
+
+- gemini-3.1-flash-lite: 21/25 answer points, 10/12 facts recalled, 10/10 justified writes, 32 calls, 116498
+  input tokens, 249 seconds, no leaks. gemini-3.5-flash-lite: 24/25, 10/12, 11/14, 34 + 1, 179745, 136.
+- 3.1 missed the first payment date, the certificate copy (twice) and that a passage was only the result.
+- One 3.1 request stopped once with a model error and finished on a rerun.
+- Full tables and the lifecycle diagram: `docs/TASK2_RESULTS.md`.

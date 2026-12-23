@@ -207,12 +207,12 @@ Six requests from the story, one run each, so treat small differences with care.
 | Strategy | Answer points | Earlier facts recalled | Model calls |
 |---|---|---|---|
 | Running summary | 24 of 25 | 8 of 12 | 42 |
-| Case file (ours) | 23 of 25 | 10 of 12 | 35 |
+| Case file (ours) | 24 of 25 | 10 of 12 | 35 |
 | Recent history | 21 of 25 | 4 of 12 | 29 |
 | Full history | 19 of 25 | 10 of 12 | 30 |
-| Search past work | 17 of 25 | 8 of 12 | 27 |
+| Search past work | 18 of 25 | 8 of 12 | 27 |
 
-No strategy showed private material to the client or to the other case's lawyer. Giving the agent more memory did not always give a better answer. The case file was improved after its first run, on the same requests.
+No strategy showed private material to the client or to the other case's lawyer. Giving the agent more memory did not always give a better answer. The case file was improved after its first run, on the same requests. On a second model (gemini-3.1-flash-lite) it scored 21 of 25.
 
 ## 8. Where things are
 
