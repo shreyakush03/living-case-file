@@ -205,6 +205,18 @@ class Memory(unittest.TestCase):
             self.assertEqual(store.record_owner("memory", "k", "O1", "A")["value"], '"new"')
             store.close()
 
+    def test_forgetting_a_date_catches_every_way_of_writing_it(self):
+        for n, written in enumerate(("2026-03-30", "March 30, 2026", "30th Mar 2026")):
+            self.fact(f"d{n}", written, ["session"])
+        self.fact("other", "2026-03-31", ["session"])
+        self.assertEqual(memory.forget(self.store, LEAD, "A", "30 March")["facts"], 3)
+        self.assertIn("other", self.store.records("memory", LEAD))
+        for again in ("2026-03-30", "Paid on 30 March.", "30th March 2026"):
+            self.assertTrue(memory.is_forgotten(self.store, "A", again), again)
+        self.assertFalse(memory.is_forgotten(self.store, "A", "31 March"))
+        memory.allow_again(self.store, "A", "2026-03-30")
+        self.assertFalse(memory.is_forgotten(self.store, "A", "30 March"))
+
     def test_hiding_a_corrected_detail_keeps_what_is_beside_it(self):
         text = "Paid Rs 4,80,000 on 28 March 2026 under TXN-1; 14,800,000 is another sum."
         shown = memory._mask(text, {"28 march", "480000"})

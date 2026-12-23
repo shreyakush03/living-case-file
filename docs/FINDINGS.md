@@ -125,3 +125,15 @@ version before the flow moved to LangGraph.
 - Farah's agent was told the fact name "invoice_amount" was not available, which shows that a fact with that
   name exists elsewhere. No value was shown. Fixed afterwards: each matter
   now has its own names, and older saved data is upgraded when opened.
+
+## 23 December 2026: Task 2, forget and lesson transfer (one run each)
+
+- **Forget, first run: a false pass.** It removed 0 saved facts and reported that nothing still showed the date,
+  but the fact was saved as `2026-03-30` and both the delete and its check only looked for "30 March". Fixed:
+  dates are compared in one spelling, and the test now uses a second, separate matcher. Rerun needed.
+- Work products are not edited by forgetting. They are listed for a person to check, and an agent can still open
+  them. The source document also keeps the date: forgetting is about memory, not the record.
+- **Lesson transfer: the lesson did not help.** With it, Farah's request took 5 calls with 1 tool error; without
+  it, 4 calls with none. Both answers were right and neither held matter A details.
+- The only lesson learned came from a name clash across matters, which has since been removed. The transfer test
+  therefore says little about lessons in general.

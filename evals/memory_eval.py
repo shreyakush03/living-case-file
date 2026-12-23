@@ -273,6 +273,7 @@ def forget_check(value: str) -> None:
     report = {"value": value, "facts_removed": gone["facts"], "lines_removed": gone["lines"],
               "work_products_to_check": gone["check"],
               "strategies_still_showing_it": after["showing"],
+              "saved_facts_still_holding_it": after["holding"],
               "other_facts_preserved": f"{sum(k in after['facts'] for k in facts if k not in holding)}"
                                        f"/{len(facts) - len(holding)}"}
     (folder / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
@@ -282,10 +283,12 @@ def forget_check(value: str) -> None:
 def recall_after_restart(folder: Path, value: str) -> None:
     store = Store(folder / "state.db")
     nisha = make_actor(load_actors(DATA_ROOT)["nisha"])
-    forms = memory._forms(value)
-    showing = [s for s in memory.STRATEGIES if memory._mentions(
-        memory.context(store, nisha, "When was the payment made?", s)[0], forms)]
-    print(json.dumps({"showing": showing, "facts": list(store.records("memory"))}))
+    showing = [s for s in memory.STRATEGIES if checks.shows_date(
+        value, memory.context(store, nisha, "When was the payment made?", s)[0])]
+    facts = store.records("memory")
+    holding = [k for k, r in facts.items()
+               if r["matter"] == "A" and checks.shows_date(value, json.dumps(r["value"]))]
+    print(json.dumps({"showing": showing, "holding": holding, "facts": list(facts)}))
 
 
 def transfer() -> None:

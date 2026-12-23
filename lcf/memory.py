@@ -240,7 +240,10 @@ def _mask(text: str, wrong: set[str]) -> str:
     for detail in wrong:
         if " " in detail:  # a date such as "28 march", with or without the year
             day, month = detail.split(" ", 1)
-            pattern = rf"(?<!\d){day} {month[:3]}[a-z]*( \d{{4}})?"
+            number = next(i for i, m in enumerate(MONTHS, 1) if m.startswith(month[:3]))
+            pattern = (rf"(?<!\d){day}(?:st|nd|rd|th)? {month[:3]}[a-z]*( \d{{4}})?"
+                       rf"|\b{month[:3]}[a-z]* {day}(?!\d)(?:st|nd|rd|th)?(,? \d{{4}})?"
+                       rf"|\d{{4}}-{number:02d}-{int(day):02d}")
         else:  # an amount, with or without commas
             pattern = r"(?<![\d,])" + ",?".join(map(re.escape, detail)) + r"(?![\d,]*\d)"
         text = re.sub(pattern, "[since corrected]", text, flags=re.IGNORECASE)
@@ -267,37 +270,66 @@ def corrected_details(store: Store, actor: Actor, sources: list) -> set[str]:
 
 
 # --- forgetting ----------------------------------------------------------------
+MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september",
+          "october", "november", "december")
+_MONTH = "|".join(MONTHS + tuple(m[:3] for m in MONTHS) + ("sept",))
+
+
+def _plain(text: str) -> str:
+    """One spelling for comparison: 2026-03-30, March 30 2026 and 30th Mar 2026 all read
+    "30 march 2026", and 4,80,000 reads 480000."""
+    def iso(match):
+        year, month, day = (int(g) for g in match.groups())
+        return f"{day} {MONTHS[month - 1]} {year}" if 1 <= month <= 12 else match.group()
+
+    def month(word: str) -> str:
+        return next(m for m in MONTHS if m.startswith(word[:3]))
+
+    text = " ".join(str(text).lower().replace(",", "").split())
+    text = re.sub(r"(?<!\d)(\d{4})-(\d\d)-(\d\d)(?!\d)", iso, text)
+    text = re.sub(r"\b(\d{1,2})(?:st|nd|rd|th)\b", r"\1", text)
+    text = re.sub(rf"\b({_MONTH})\.? (\d{{1,2}})\b",
+                  lambda m: f"{int(m[2])} {month(m[1])}", text)
+    return re.sub(rf"\b(\d{{1,2}})(?: of)? ({_MONTH})\b\.?",
+                  lambda m: f"{int(m[1])} {month(m[2])}", text)
+
+
 def _forms(value) -> list[str]:
-    """The ways a value may be written: 480,000 or 480000, 2026-04-10 or 10 April."""
+    """What to look for. A date with a year is also looked for without it."""
     if isinstance(value, dict):
         return [f for v in value.values() for f in _forms(v)]
-    text = " ".join(str(value).lower().replace(",", "").split())
+    text = _plain(value)
     forms = [text]
-    try:
-        day = date.fromisoformat(text)
-        forms.append(f"{day.day} {day.strftime('%B').lower()}")
-    except ValueError:
-        pass
+    if day := re.fullmatch(rf"(\d{{1,2}} (?:{'|'.join(MONTHS)})) \d{{4}}", text):
+        forms.append(day[1])
     return [f for f in forms if len(f) >= 4]
 
 
 def _mentions(text: str, forms: list[str]) -> bool:
-    plain = " ".join(text.lower().replace(",", "").split())
+    plain = _plain(text)
     return any(re.search(rf"(?<!\w){re.escape(f)}(?!\w)", plain) for f in forms)
 
 
-def _hash(value) -> str:
-    return hashlib.sha256(" ".join(_forms(value)).encode()).hexdigest()
+def _hash(form: str) -> str:
+    return hashlib.sha256(form.encode()).hexdigest()
+
+
+def _keys(value) -> set[str]:
+    """The whole value and every date in it, so a rewording of a forgotten date is caught."""
+    whole = _forms(value)
+    days = re.findall(rf"\b\d{{1,2}} (?:{'|'.join(MONTHS)})\b", " ".join(whole))
+    return {*whole, *days}
 
 
 def is_forgotten(store: Store, matter: str, value) -> bool:
-    return [matter, _hash(value)] in store.get_value("forgotten", [])
+    gone = store.get_value("forgotten", [])
+    return any([matter, _hash(k)] in gone for k in _keys(value))
 
 
 def allow_again(store: Store, matter: str, value) -> None:
     """A person may save a value again. An agent may not."""
     store.set_value("forgotten", [f for f in store.get_value("forgotten", [])
-                                  if f != [matter, _hash(value)]])
+                                  if f[0] != matter or f[1] not in map(_hash, _keys(value))])
 
 
 def forget(store: Store, actor: Actor, matter: str, value) -> dict:
@@ -333,7 +365,9 @@ def forget(store: Store, actor: Actor, matter: str, value) -> dict:
         for h in store.get_value("history", [])])
     store.set_value("summaries", [{**s, "text": scrub(s["text"])} if mine(s) else s
                                   for s in store.get_value("summaries", [])])
-    store.set_value("forgotten", store.get_value("forgotten", []) + [[matter, _hash(value)]])
+    # The shortest form of a date (no year) stands for all of them.
+    store.set_value("forgotten", store.get_value("forgotten", [])
+                    + [[matter, _hash(min(forms, key=len))]])
     check = [k for k, r in store.records("artifacts", actor).items()
              if r["matter"] == matter and _mentions(json.dumps(r["value"]), forms)]
     store.log("memory_forgotten", facts=facts, lines=removed, actor=actor.actor_id)

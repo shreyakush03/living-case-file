@@ -68,6 +68,14 @@ def found(patterns: dict[str, str], text: str) -> list[str]:
     return [name for name, pattern in patterns.items() if re.search(pattern, plain)]
 
 
+def shows_date(value: str, text: str) -> bool:
+    """A second, separate matcher for the forget test, so a gap in the first cannot hide."""
+    day, month = value.lower().split()[:2]
+    number = memory.MONTHS.index(month) + 1
+    return bool(re.search(rf"(?<!\d){day}(st|nd|rd|th)? {month[:3]}|{month[:3]}[a-z]* {day}(?!\d)"
+                          rf"|\d{{4}}-{number:02d}-{int(day):02d}", text.lower()))
+
+
 def stale_lines(text: str) -> int:
     """Lines that give the replaced payment date without saying it was replaced."""
     return sum(bool(re.search(OLD_DATE, line)) and not re.search(MARKED_OLD, line)
