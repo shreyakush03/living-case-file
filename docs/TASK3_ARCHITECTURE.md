@@ -98,3 +98,45 @@ so benchmark runs leave it unchanged.
 
     python -m unittest tests.test_graphs
     python -m evals.research_run challenger R01
+
+## Phase 4: the API and events
+
+| File | Purpose |
+| --- | --- |
+| `api/main.py` | The endpoints, the token check and the single worker that runs investigations |
+| `api/schemas.py` | What a request may contain |
+| `api/jobs.py` | Job status and the event outbox, in SQLite |
+| `lcf/investigation/runner.py` | Sets up one isolated run; used by the API and the command line |
+
+| Request | What it does |
+| --- | --- |
+| `POST /investigations` | Start one. Returns its ID at once |
+| `GET /investigations/{id}` | Status and progress |
+| `GET /investigations/{id}/result` and `/trace` | Findings, and how they were reached |
+| `POST /investigations/{id}/resume` | Carry on after a quota stop, or answer a review question |
+| `GET /events`, `POST /events/{id}/ack` | Events not yet delivered to n8n |
+
+Ideas to be able to explain:
+
+- **Why an API:** n8n can't call Python functions. One door also means one place for checks.
+- **Long runs:** the request returns an ID, and the caller asks for status later.
+- **Duplicates:** the same `request_key` never starts a second run.
+- **Outbox:** an event is saved before it is sent, so nothing is lost if n8n is off. Events carry
+  IDs and a status, never case text.
+- **Restart:** a run cut off by a restart is marked paused and can be resumed from its checkpoint.
+- **Access:** only the same matter, with at least the same visibility, can read a result. The
+  challenger never reads more than the person who asked.
+
+Limits: the token identifies the calling program, not the lawyer, because the app has no login.
+Runs are one at a time. Document upload, re-investigation and benchmark requests arrive with
+their workflows.
+
+### Try it
+
+Add a token once:
+
+    Add-Content .env "`nLCF_API_TOKEN=$([guid]::NewGuid().ToString('N'))"
+
+Start the API, then open http://127.0.0.1:8000/docs:
+
+    .\.venv\Scripts\python.exe -X utf8 -m uvicorn api.main:app --host 127.0.0.1 --port 8000

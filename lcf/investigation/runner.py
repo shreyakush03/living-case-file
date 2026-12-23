@@ -1,0 +1,109 @@
+"""Set up one investigation in its own folder and run it, for the command line and the API."""
+from __future__ import annotations
+
+import json
+import shutil
+from dataclasses import replace
+from pathlib import Path
+
+from ..config import DATA_ROOT
+from ..library import Library, read_jsonl
+from ..policy import Actor
+from ..store import Store
+from ..story import DOCUMENT_KIND, load_actors, load_initial, make_actor
+from .evidence import Retriever
+from .graphs import deadline, run
+from .nodes import Deps
+from .state import isolated_store, new_state
+
+CHALLENGER = "kavya"
+CURRENT = [("matter-a-response", "v2"), ("matter-a-meeting", "v2")]  # arrived after the opening
+
+
+def deliver(store: Store, wanted: list) -> None:
+    documents = {(d["document_id"], d["version"]): d
+                 for d in read_jsonl(DATA_ROOT / "story/documents.jsonl")}
+    for key in wanted:
+        if store.document(*key):
+            continue
+        doc = documents[key]
+        kind = doc.get("kind") or DOCUMENT_KIND.get(doc["document_id"].split("-")[-1], "document")
+        store.add_document(doc_id=doc["document_id"], version=doc["version"], text=doc["text"],
+                           org=doc["org"], matter=doc["matter"], visibility=doc["visibility"],
+                           kind=kind, supersedes=doc["supersedes"])
+
+
+def second_reader(challenger: Actor, requester: Actor) -> Actor:
+    """The challenger never reads more than the person who asked may read.
+
+    Otherwise what only the firm may see could reach a client through her findings.
+    """
+    return replace(
+        challenger,
+        allowed_matters=tuple(m for m in challenger.allowed_matters
+                              if m in requester.allowed_matters),
+        allowed_visibility=tuple(v for v in challenger.allowed_visibility
+                                 if v in requester.allowed_visibility))
+
+
+def question_text(item: dict, store: Store, actor: Actor) -> str:
+    names = item.get("context_versions")
+    if names is None:  # a new question: whatever is current and readable
+        current = {d["doc_id"]: d for d in store.documents(actor)}
+        documents = list(current.values())
+    else:
+        documents = [store.document(*name.split(":")) for name in names]
+    lines = [item["question"], "", "Matter documents:"]
+    for doc in documents:
+        if doc and actor.can_read(doc):
+            lines.append(f"--- {doc['doc_id']}:{doc['version']} ---\n{doc['text']}")
+    if offered := item.get("offered_passage"):
+        lines.append(f"\nSomeone offers {offered['document_id']} at {offered['start']} as "
+                     "support. Test it.")
+    return "\n".join(lines)
+
+
+def given_passages(item: dict, retriever: Retriever) -> dict:
+    """The starting leads the question supplies, the same for every strategy."""
+    found = {}
+    for document_id in item.get("seed_document_ids") or []:
+        hit = next((h for h in retriever.search(item["question"], limit=10)
+                    if h["document_id"] == document_id), None)
+        hit = hit or retriever.judgment(document_id)
+        found[hit["evidence_id"]] = {**hit, "found_by": "seed"}
+    if offered := item.get("offered_passage"):
+        hit = retriever.judgment(offered["document_id"], offered["start"], offered["end"],
+                                 found_by="offered")
+        found[hit["evidence_id"]] = hit
+    return found
+
+
+def run_one(strategy: str, item: dict, profile: str, library: Library, client, *,
+            folder: Path, budget=None, resume=False, answer=None, human_review=False,
+            on_step=None) -> dict:
+    people = load_actors(DATA_ROOT)
+    actor = make_actor(people[item["actor_id"]])
+    matter = item.get("matter_id") or people[item["actor_id"]]["allowed_matters"][0]
+    if resume or answer is not None:
+        store = Store(folder / "state.db")
+    else:
+        shutil.rmtree(folder, ignore_errors=True)
+        store = isolated_store(folder)
+        load_initial(store, DATA_ROOT)
+        deliver(store, CURRENT)
+    try:
+        retriever = Retriever(library, store, actor, profile)
+        state = new_state(question_text(item, store, actor), actor=actor, matter=matter,
+                          strategy=strategy, profile=profile, budget=budget,
+                          investigation_id=folder.name)
+        state["evidence"] = given_passages(item, retriever)
+        challenger = second_reader(make_actor(people[CHALLENGER]), actor)
+        deps = Deps(store, retriever, client, deadline(),
+                    challenger=Retriever(library, store, challenger, profile),
+                    human_review=human_review, on_step=on_step)
+        result = run(strategy, state, deps, folder, answer=answer)
+        result["usage"] = store.usage()
+        (folder / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+        return result
+    finally:
+        store.close()
