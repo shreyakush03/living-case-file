@@ -122,8 +122,7 @@ def run_specialist(store, tools, client, *, name: str, instructions: str, task: 
         return handler
 
     def finish(arguments):
-        report.update(status=arguments.get("status", "done"),
-                      findings=arguments.get("findings", ""))
+        report.update({"status": "done", "findings": "", **arguments})
         return report["findings"] or "noted"
 
     llm = CaseLLM(model=client.model, case_client=client, case_store=store, talk=talk,

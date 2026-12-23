@@ -14,12 +14,11 @@ through our own client and every tool call through `lcf/tools.py`, so permission
 and the trace do not depend on either framework. CrewAI telemetry and trace upload are off.
 Install with `pip install -r requirements.txt` on Python 3.10 to 3.13, ideally in `.venv`.
 
-## The agent team (Task 1, `adaptive`)
+## Ways of organising the agents (Task 1)
 
-An orchestrator hands tasks to five agents (document analyst, records clerk, legal researcher,
-action officer, reviewer), reads their reports and decides who works next. Each agent has only
-its own tools, and can change records only when the orchestrator's task says so. See
-`lcf/orchestrate.py`.
+`single`, `sequential`, `parallel`, `router`, `evaluator`, `hierarchical` and `orchestrator`, all in
+`lcf/orchestrate.py`, with the agents and their tools in `lcf/agents.py`. Choose one on the Ask
+tab, or compare them: `python patterns_eval.py` (see `TASK1_PLAN.md`).
 
 ## Set up
 

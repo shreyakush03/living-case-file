@@ -27,7 +27,7 @@ from lcf.store import Store
 
 OUT = PROJECT_ROOT / "results/task5"
 COMMON = DATA_ROOT / "common"
-SYSTEMS = {"baseline": ["baseline.py"], "proposed": ["orchestrate.py", "adaptive"]}
+SYSTEMS = {"baseline": ["baseline.py"], "proposed": ["orchestrate.py", "orchestrator"]}
 CASES = [f"C{n:02}" for n in range(1, 13)]
 DEVELOPMENT = ["C02", "C04", "C07", "C09"]   # prompt tuning may look at these
 STRESS = PROJECT_ROOT / "stress"             # frozen final cases, never used for tuning
@@ -222,11 +222,11 @@ def table() -> None:
                 case_id="ASTER-STORY", trial=1, model=path.parent.name.split("-", 1)[1],
                 metric=metric, value=value, trace_path=path.relative_to(PROJECT_ROOT).as_posix())
     for task, pattern in (("2", "results/memory/*.csv"), ("3", "results/research/research.csv"),
-                          ("1", "results/task1.csv"), ("5", "results/task5/evaluators.csv")):
+                          ("1", "results/task1.csv"), ("1", "results/patterns/patterns.csv"), ("5", "results/task5/evaluators.csv")):
         for path in sorted(PROJECT_ROOT.glob(pattern)):
             with path.open(encoding="utf-8") as handle:
                 for number, row in enumerate(csv.DictReader(handle), 1):
-                    label = " ".join(row[k] for k in ("strategy", "results_file", "evaluator",
+                    label = " ".join(row[k] for k in ("strategy", "pattern", "results_file", "evaluator",
                                                       "question", "profile") if row.get(k))
                     for metric, value in row.items():
                         if re.fullmatch(r"-?\d+(\.\d+)?", value or "") and metric != "trial":

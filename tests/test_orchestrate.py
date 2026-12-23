@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lcf.llm import Reply
+from lcf.agents import AGENTS, narrowed, team_for
 from lcf.orchestrate import SYSTEMS, check_assignments, next_wave, run_system, step
 from lcf.policy import Actor
 from lcf.store import Store
@@ -22,16 +23,21 @@ class Planner:
     """Calls two agents, then the reviewer only if news arrived, then stops."""
     model = "scripted-test"
 
-    def __init__(self, on_first_step=None, depth="thorough"):
+    def __init__(self, on_first_step=None, depth="thorough", revise=0):
         self.on_first_step = on_first_step
         self.depth = depth
+        self.revise, self.verdicts = revise, 0
         self.lock = threading.Lock()
 
     def generate(self, system, messages, tools, force_tool, **_):
         names = [t["name"] for t in tools]
+        if "choose_route" in names:
+            return call("choose_route", {"route": "file_update", "reason": "test"})
         if "delegate" in names:
             text = messages[0]["text"]
-            if "Reports so far" not in text:
+            if "- facts_team" in text:
+                team = ["facts_team"]
+            elif "Reports so far" not in text:
                 team = ["document_analyst", "records_clerk", "made_up_agent"]
             elif "New information" in text and "reviewer" not in text.split("Reports so far")[1]:
                 team = ["reviewer"]
@@ -39,6 +45,11 @@ class Planner:
                 team = []
             return call("delegate", {"reason": "test", "assignments": [
                 {"agent": a, "task": a, "depth": self.depth} for a in team]})
+        report = next((t for t in tools if t["name"] == "report_step"), None)
+        if report and "verdict" in report["parameters"]["properties"]:
+            self.verdicts += 1
+            return call("report_step", {"findings": "cite the order", "status": "done",
+                                        "verdict": "accept" if self.verdicts > self.revise else "revise"})
         if "report_step" in names:
             with self.lock:
                 if self.on_first_step:
@@ -80,14 +91,14 @@ class Orchestration(unittest.TestCase):
             self.assertEqual(self.go(system, Planner())["outcome"], "success", system)
 
     def test_agents_run_together_with_only_their_own_tools(self):
-        self.go("adaptive", Planner())
+        self.go("orchestrator", Planner())
         self.assertEqual(self.events("wave")[0]["steps"], ["document_analyst", "records_clerk"])
         analyst = self.events("plan")[0]["steps"][0]
         self.assertEqual(analyst["tools"], ["list_documents", "search_documents", "read_document"])
 
     def test_new_information_brings_in_another_agent(self):
         client = Planner(on_first_step=lambda: self.notify())
-        self.go("adaptive", client)
+        self.go("orchestrator", client)
         self.assertEqual(len(self.events("replanned")), 1)
         self.assertIn("reviewer", [e["step"] for e in self.events("step_finished")])
 
@@ -98,7 +109,7 @@ class Orchestration(unittest.TestCase):
 
     def test_information_given_during_the_run_replans(self):
         tools = Tools(self.store, ACTOR, available=MATTER_TOOLS, max_calls=40, matter="A")
-        run_system("adaptive", self.store, tools, Planner(), run_id="r", goal="g",
+        run_system("orchestrator", self.store, tools, Planner(), run_id="r", goal="g",
                    max_model_calls=20, deadline=time.time() + 120,
                    arrival=lambda store: store.notify("A new document has arrived."))
         self.assertEqual(len(self.events("replanned")), 1)
@@ -122,12 +133,12 @@ class Orchestration(unittest.TestCase):
                 return call("report_step", {"findings": "f", "status": "done"})
 
         tools = Tools(self.store, ACTOR, available=MATTER_TOOLS, max_calls=40, matter="A")
-        run_system("adaptive", self.store, tools, Planner(depth="quick"), run_id="r", goal="g",
+        run_system("orchestrator", self.store, tools, Planner(depth="quick"), run_id="r", goal="g",
                    max_model_calls=20, deadline=time.time() + 120, quick_client=Quick())
         self.assertEqual({e["model"] for e in self.events("model_chosen")}, {"light"})
 
     def test_a_small_budget_falls_back_to_one_agent(self):
-        self.go("adaptive", Planner(), calls=5)
+        self.go("orchestrator", Planner(), calls=5)
         self.assertEqual(len(self.events("system_changed")), 1)
 
     def test_a_step_that_writes_runs_alone(self):
@@ -135,9 +146,57 @@ class Orchestration(unittest.TestCase):
         self.assertEqual([s["id"] for s in next_wave(steps, set())], ["w"])
 
     def test_a_repeated_agent_gets_its_own_name_and_the_limit_holds(self):
-        steps = check_assignments([{"agent": "reviewer", "task": "t"}] * 20, [], ["reviewer"])
+        steps = check_assignments([{"agent": "reviewer", "task": "t"}] * 20, AGENTS, ["reviewer"])
         self.assertEqual(steps[0]["id"], "reviewer_again1")
         self.assertEqual(len(steps), 7)
+
+    def order(self, system, client):
+        self.go(system, client)
+        return [e["step"] for e in self.events("step_finished")]
+
+    def test_sequential_agents_run_one_at_a_time(self):
+        self.go("sequential", Planner())
+        self.assertFalse(any(e["together"] for e in self.events("wave")))
+
+    def test_parallel_agents_run_together(self):
+        self.go("parallel", Planner())
+        self.assertEqual(self.events("wave")[0]["steps"],
+                         ["document_analyst", "records_clerk", "client_coordinator"])
+
+    def test_router_calls_only_the_agents_of_its_route(self):
+        self.assertEqual(self.order("router", Planner()), ["document_analyst", "records_clerk"])
+        self.assertEqual(self.events("plan")[0]["route"], "file_update")
+
+    def test_evaluator_sends_the_draft_back_until_accepted(self):
+        self.assertEqual(self.order("evaluator", Planner(revise=1)),
+                         ["drafter", "reviewer", "drafter_again1", "reviewer_again1"])
+
+    def test_evaluator_stops_revising_at_its_limit(self):
+        steps = self.order("evaluator", Planner(revise=99))
+        self.assertLessEqual(sum(n.startswith("drafter") for n in steps), 3)
+
+    def test_team_lead_sums_up_its_own_agents(self):
+        self.assertEqual(self.order("hierarchical", Planner()),
+                         ["document_analyst", "records_clerk"])
+        self.assertEqual(self.events("team_summary")[0]["team"], "facts_team")
+
+    def test_a_client_gets_no_agent_that_acts_or_saves(self):
+        client = Actor("meera", "O1", ("A",), ("matter_shared",))
+        team = team_for(client, MATTER_TOOLS + ("write_artifact",))
+        self.assertNotIn("action_officer", team)
+        self.assertFalse({"write_memory", "write_artifact", "prepare_action", "apply_action"}
+                         & {t for a in team.values() for t in a["tools"]})
+
+    def test_client_coordinator_never_sees_internal_material(self):
+        self.store.add_document(doc_id="memo", text="Internal view", org="O1", matter="A",
+                                visibility="team_internal")
+        actor = narrowed(ACTOR, "client_coordinator")
+        self.assertEqual([d["doc_id"] for d in self.store.documents(actor)], ["order"])
+        self.assertEqual(narrowed(ACTOR, "reviewer"), ACTOR)
+        self.go("parallel", Planner())
+        shown = json.dumps(self.store.messages("r:client_coordinator"))
+        self.assertIn("order", shown)
+        self.assertNotIn("memo", shown)
 
 
 if __name__ == "__main__":

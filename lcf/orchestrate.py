@@ -1,16 +1,22 @@
-"""Task 1: named agents, and four ways of coordinating them.
+"""Task 1: one agent, and six ways of organising several agents.
 
-single    one agent with every tool (the baseline in agent.py)
-fixed     file reader, record keeper and researcher, one after another
-parallel  the same three at once
-adaptive  an orchestrator hands tasks to the agents, reads their reports and
-          decides who works next, until it has enough
+single         one agent with every tool (the baseline in agent.py)
+sequential     a fixed line of agents, each building on the reports before it
+parallel       independent agents at the same time, then one writer
+router         one decision picks the kind of request, which sets the agents
+evaluator      a drafter writes, a reviewer checks it against the sources, and the
+               draft is revised until accepted (evaluator-optimizer)
+hierarchical   a manager briefs team leads, who brief and sum up their own agents
+orchestrator   an orchestrator hands out tasks, reads the reports and decides who
+               works next, also when new information arrives (orchestrator-workers)
 
-Every approach ends with a writer that answers and carries out approved actions.
-Agents never talk to each other directly: reports pass through shared state.
-LangChain runs the single agent, the orchestrator and the writer. CrewAI runs the
-specialist agents. Permissions and approvals stay in tools.py for all of them.
-Reports are saved, so a restarted worker does not repeat finished work.
+All six share one executor and differ only in next_steps(). Every one ends with a
+writer that answers and carries out approved actions. Agents never talk to each
+other directly: reports pass through shared state, which is saved, so a restarted
+worker does not repeat finished work.
+
+LangChain runs the single agent, the deciding calls and the writer. CrewAI runs
+the agents in agents.py. Permissions and approvals stay in tools.py for all.
 """
 from __future__ import annotations
 
@@ -21,106 +27,104 @@ from pathlib import Path
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from .agent import SYSTEM, run_agent
+from .agents import AGENTS, TEAMS, UNIT_NOTES, WRITES, narrowed, team_for
 from .crew import run_specialist
 from .harness import Harness
 from .langchain_agent import ClientChatModel
 from .llm import LLMError
 from .store import Store
-from .tools import CATALOGUE, Tools
+from .tools import Tools
 
-SYSTEMS = ("single", "fixed", "parallel", "adaptive")
-
-# Steps that change something never run beside another step.
-WRITES = {"write_memory", "write_artifact", "prepare_action", "apply_action"}
-
-FILE_TOOLS = ["list_documents", "search_documents", "read_document"]
-NOTE_TOOLS = ["read_memory", "list_tasks", "read_artifacts"]
-COURT_TOOLS = ["search_judgments", "read_judgment", "read_unit"]
-
-# What each of the eight supplied analyses is useful for (from units/manifest.json).
-UNIT_NOTES = {
-    "metadata": "case name, court, date, parties",
-    "document_type": "whether it is a judgment or an order",
-    "ner": "people, organisations, courts, dates and provisions named in it",
-    "citations": "other cases it refers to, to follow a line of authority",
-    "rhetorical_roles": "which passages are facts, arguments, analysis or ruling",
-    "extractive_summaries": "key passages copied from the judgment",
-    "abstractive_summaries": "a rewritten summary with links to its claims",
-    "conclusions": "the outcome and the passages supporting it",
-}
+PATTERNS = ("sequential", "parallel", "router", "evaluator", "hierarchical", "orchestrator")
+SYSTEMS = ("single", *PATTERNS)
+OLD_NAMES = {"fixed": "sequential", "adaptive": "orchestrator"}  # used by earlier results
 
 MAX_STEPS = 8      # agent tasks in one request
 MAX_ROUNDS = 5     # times the orchestrator may hand out work
+MAX_REVISIONS = 2  # times the drafter may be sent back
 FINAL_CALLS = 4    # model calls kept back to write the answer and act
 FINAL_SECONDS = 30
-STEP_CALLS = {"quick": 2, "thorough": 5}
-
-# The team. Each agent has one job and only the tools for it.
-AGENTS = {
-    "document_analyst": {
-        "job": "Reads this matter's documents, finds the current versions and points out "
-               "contradictions.", "tools": FILE_TOOLS},
-    "records_clerk": {
-        "job": "Checks saved facts, tasks, approvals and work products, and updates notes "
-               "when asked.", "tools": NOTE_TOOLS + ["read_document", "write_memory",
-                                                     "write_artifact"]},
-    "legal_researcher": {
-        "job": "Searches the court library and opens the passages that matter.",
-        "tools": COURT_TOOLS},
-    "action_officer": {
-        "job": "Prepares reminders, tasks and messages, and applies only what is approved.",
-        "tools": ["list_tasks", "read_document", "prepare_action", "apply_action"]},
-    "reviewer": {
-        "job": "Checks another agent's findings against the sources and reports anything "
-               "unsupported or missing.",
-        "tools": ["list_documents", "read_document", "read_judgment"]},
-}
+STEP_CALLS = {"quick": 2, "thorough": 5, "deep": 8}
 
 
-def step(step_id: str, goal: str, tools: list[str], depends_on=(), depth="thorough",
-         agent: str = "") -> dict:
-    return {"id": step_id, "agent": agent or step_id, "goal": goal, "tools": tools,
+def step(step_id: str, goal: str, tools: list[str] | None = None, depends_on=(),
+         depth="thorough", agent: str = "") -> dict:
+    agent = agent or step_id
+    if tools is None:  # read-only unless the caller says otherwise
+        tools = [t for t in AGENTS[agent]["tools"] if t not in WRITES]
+    return {"id": step_id, "agent": agent, "goal": goal, "tools": tools,
             "depends_on": list(depends_on), "depth": depth}
 
 
-FIXED = [
-    step("document_analyst", "Find and read the current documents that bear on the goal.",
-         FILE_TOOLS),
-    step("records_clerk", "Compare saved facts, tasks and approvals with those documents.",
-         NOTE_TOOLS + ["read_document"], ["document_analyst"]),
-    step("legal_researcher", "If the goal needs legal authority, search the court library and "
-         "open the passages. Otherwise report that no research is needed.", COURT_TOOLS,
-         ["records_clerk"]),
+READ_FILE = "Find and read the current documents that bear on the goal. Set out each side's account."
+READ_RECORDS = "Report the saved facts, tasks and approvals that bear on the goal."
+RESEARCH = ("If the goal needs legal authority, search the court library and open the passages. "
+            "Otherwise report that no research is needed.")
+ASK_CLIENT = "List what is still missing from the client's side and word a question for each item."
+CHECK = "Check the findings that the answer will rely on against their sources."
+
+SEQUENTIAL = [
+    step("document_analyst", READ_FILE),
+    step("records_clerk", READ_RECORDS, None, ["document_analyst"], "quick"),
+    step("legal_researcher", RESEARCH, None, ["document_analyst", "records_clerk"]),
+    step("reviewer", CHECK, None, ["document_analyst", "records_clerk", "legal_researcher"]),
 ]
 PARALLEL = [
-    step("document_analyst", "Find and read the current documents that bear on the goal.",
-         FILE_TOOLS),
-    step("records_clerk", "Report the saved facts, tasks and approvals that bear on the goal.",
-         NOTE_TOOLS),
-    step("legal_researcher", "If the goal needs legal authority, search the court library and "
-         "open the passages. Otherwise report that no research is needed.", COURT_TOOLS),
+    step("document_analyst", READ_FILE),
+    step("records_clerk", READ_RECORDS, None, (), "quick"),
+    step("legal_researcher", RESEARCH),
+    step("client_coordinator", ASK_CLIENT, None, (), "quick"),
 ]
+ROUTES = {
+    "lookup": ("One fact or a short answer from the file. The writer can do it alone.", []),
+    "matter_review": ("A brief or preparation of the whole matter.", [
+        step("document_analyst", READ_FILE),
+        step("client_coordinator", ASK_CLIENT, None, (), "quick"),
+        step("legal_researcher", RESEARCH, None, ["document_analyst"]),
+        step("reviewer", CHECK, None, ["document_analyst", "legal_researcher"])]),
+    "legal_research": ("A question of law or whether an authority supports a point.", [
+        step("legal_researcher", RESEARCH),
+        step("reviewer", CHECK, None, ["legal_researcher"])]),
+    "client_update": ("Something to ask or tell the client.", [
+        step("client_coordinator", ASK_CLIENT)]),
+    "pending_work": ("Reminders, tasks, messages, approvals, or checking what was saved.", [
+        step("records_clerk", READ_RECORDS),
+        step("document_analyst", READ_FILE)]),
+    "file_update": ("New or corrected documents, dates or facts.", [
+        step("document_analyst", READ_FILE),
+        step("records_clerk", READ_RECORDS)]),
+}
 
 TEXT = {"type": "string"}
-LIST = {"type": "array", "items": TEXT}
 
-DELEGATE = {
-    "name": "delegate",
-    "description": "Hand the next tasks to agents, or give none to finish.",
+
+def delegate_schema(names, what: str = "agent") -> dict:
+    return {
+        "name": "delegate",
+        "description": f"Hand the next tasks to {what}s, or give none to finish.",
+        "parameters": {"type": "object", "properties": {
+            "assignments": {"type": "array", "description": "Tasks to run now. Those in one call "
+                            "run at the same time. Empty when nothing more is needed.",
+                            "items": {"type": "object", "properties": {
+                                "agent": {**TEXT, "enum": list(names)},
+                                "task": {**TEXT, "description": f"What this {what} must find out "
+                                                                "or do"},
+                                "depth": {**TEXT, "enum": ["quick", "thorough"]},
+                                "may_save": {"type": "boolean", "description": "True only if this "
+                                             "task must change saved notes, work products or "
+                                             "actions"},
+                            }, "required": ["agent", "task"]}},
+            "reason": {**TEXT, "description": "Why these now, or why the work is complete"},
+            "question": {**TEXT, "description": "A question for the user, only if work cannot "
+                                                "proceed without the answer"},
+        }, "required": ["assignments", "reason"]},
+    }
+
+
+CHOOSE_ROUTE = {
+    "name": "choose_route", "description": "Say what kind of request this is.",
     "parameters": {"type": "object", "properties": {
-        "assignments": {"type": "array", "description": "Tasks to run now. Those in one call "
-                        "run at the same time. Empty when nothing more is needed.",
-                        "items": {"type": "object", "properties": {
-                            "agent": {**TEXT, "enum": list(AGENTS)},
-                            "task": {**TEXT, "description": "What this agent must find out or do"},
-                            "depth": {**TEXT, "enum": list(STEP_CALLS)},
-                            "may_save": {"type": "boolean", "description": "True only if this "
-                                         "task must change saved notes, work products or actions"},
-                        }, "required": ["agent", "task"]}},
-        "reason": {**TEXT, "description": "Why these agents now, or why the work is complete"},
-        "question": {**TEXT, "description": "A question for the user, only if work cannot "
-                                            "proceed without the answer"},
-    }, "required": ["assignments", "reason"]},
+        "route": {**TEXT, "enum": list(ROUTES)}, "reason": TEXT}, "required": ["route", "reason"]},
 }
 
 REPORT_STEP = {
@@ -133,6 +137,16 @@ REPORT_STEP = {
     }, "required": ["findings", "status"]},
 }
 
+VERDICT = {
+    **REPORT_STEP, "description": "Give your verdict on the draft.",
+    "parameters": {"type": "object", "properties": {
+        **REPORT_STEP["parameters"]["properties"],
+        "findings": {**TEXT, "description": "What must change, each with its source, or why the "
+                                            "draft can be accepted."},
+        "verdict": {**TEXT, "enum": ["accept", "revise"]},
+    }, "required": ["findings", "status", "verdict"]},
+}
+
 ORCHESTRATOR = """You lead a team of agents at a law firm. You do not do the work yourself.
 
 - Hand out only the work that is needed now. You will see each report and can hand out more.
@@ -143,29 +157,42 @@ ORCHESTRATOR = """You lead a team of agents at a law firm. You do not do the wor
 - Give quick depth for a lookup and thorough for reading or research.
 - Assign nothing once the reports answer the goal. A writer then answers and carries out approved actions.
 - Ask a question only if no useful work can be done without the answer."""
+MANAGER = """You manage a law firm's teams. Give each team that is needed one clear objective.
+Leave out teams the goal does not need. For a simple lookup assign no team."""
+LEAD = """You lead one team at a law firm. Turn your objective into tasks for your own agents.
+Use only the agents you need. They work at the same time, so do not make one task wait for another."""
+LEAD_SUMMARY = """You lead one team at a law firm. Sum up your agents' reports for the manager.
+Keep every document ID, uncertainty and disagreement. Add nothing that is not in the reports."""
+ROUTER = """You sort requests for a law firm assistant. Choose the one route that fits best."""
 
 WORKER = SYSTEM.replace("Always finish by calling submit_result.",
                         "Do only the step you are given, then call report_step.")
 
 
-def check_assignments(raw: list, available: list[str], done: list[str]) -> list[dict]:
-    """Keep the orchestrator inside the rules: known agents, their own tools, a step limit."""
+def check_assignments(raw: list, team: dict[str, dict], done: list[str],
+                      depends_on: list[str] | None = None) -> list[dict]:
+    """Keep a leader inside the rules: known agents, their own tools, a step limit."""
     steps, names = [], list(done)
     for item in raw or []:
         if len(names) >= MAX_STEPS:
             break
-        if not isinstance(item, dict) or item.get("agent") not in AGENTS:
+        if not isinstance(item, dict) or item.get("agent") not in team:
             continue
         agent = item["agent"]
-        times = sum(n == agent or n.startswith(f"{agent}_again") for n in names)
-        step_id = agent if not times else f"{agent}_again{times}"
+        step_id = numbered(agent, names)
         names.append(step_id)
-        tools = [t for t in AGENTS[agent]["tools"] if t in available
-                 and (item.get("may_save") or t not in WRITES)]
+        tools = [t for t in team[agent]["tools"] if item.get("may_save") or t not in WRITES]
         steps.append(step(
-            step_id, str(item.get("task", "")), tools, done,
-            item.get("depth") if item.get("depth") in STEP_CALLS else "thorough", agent))
+            step_id, str(item.get("task", "")), tools,
+            done if depends_on is None else depends_on,
+            item.get("depth") if item.get("depth") in ("quick", "thorough") else "thorough",
+            agent))
     return steps
+
+
+def numbered(agent: str, names: list[str]) -> str:
+    times = sum(n == agent or n.startswith(f"{agent}_again") for n in names)
+    return agent if not times else f"{agent}_again{times}"
 
 
 def next_wave(pending: list[dict], done: set[str]) -> list[dict]:
@@ -189,19 +216,140 @@ class Run:
         self.system, self.run_id, self.goal = system, run_id, goal
         self.max_calls, self.deadline, self.on_step = max_model_calls, deadline, on_step
         self.key = f"plan:{run_id}"
+        self.team = team_for(tools.actor, tools.names)
 
     def say(self, text: str) -> None:
         if self.on_step:
             self.on_step(text)
 
-    def delegate(self, state: dict, news: list[str]) -> dict:
-        """One orchestrator turn: read the reports so far and hand out the next tasks."""
-        available = [n for n in self.tools.names if n != "submit_result"]
-        lines = [f"Goal: {self.goal}",
-                 f"Documents: {self.tools._list_documents()['documents']}", "Your agents:"]
-        lines += [f"- {name}: {about['job']}" for name, about in AGENTS.items()
-                  if set(about["tools"]) & set(available)]
-        if "read_unit" in available:
+    # --- deciding calls ------------------------------------------------------
+    def decide(self, instructions: str, lines: list[str], schema: dict, quick=False) -> dict:
+        """One model call that must answer through the given schema."""
+        client = (quick and self.quick_client) or self.client
+        model = ClientChatModel(client=client, store=self.store, max_calls=self.max_calls,
+                                deadline=self.deadline, on_step=self.on_step)
+        reply = model.bind_tools([schema], tool_choice=schema["name"]).invoke(
+            [SystemMessage(instructions), HumanMessage("\n".join(lines))])
+        return next((c["args"] for c in reply.tool_calls if c["name"] == schema["name"]), {})
+
+    def situation(self) -> list[str]:
+        return [f"Goal: {self.goal}",
+                f"Documents: {self.tools._list_documents()['documents']}"]
+
+    def can_afford(self, calls: int = 1) -> bool:
+        return (self.max_calls - self.store.usage()["model_calls"] >= FINAL_CALLS + 1 + calls
+                and time_left(self.deadline) > FINAL_SECONDS)
+
+    def fit(self, preset: list[dict]) -> list[dict]:
+        """A preset line-up without the agents and tools this person or case does not have."""
+        steps = []
+        for item in preset:
+            tools = [t for t in item["tools"] if t in self.team.get(item["agent"], {}).get("tools", [])]
+            if tools:
+                steps.append({**item, "tools": tools})
+        names = {s["id"] for s in steps}
+        return [{**s, "depends_on": [d for d in s["depends_on"] if d in names]} for s in steps]
+
+    # --- the six patterns ------------------------------------------------------
+    def next_steps(self, state: dict) -> dict | None:
+        """More work for the agents, or None when it is time to write the answer."""
+        first = state["rounds"] == 0
+        if self.system in ("sequential", "parallel"):
+            if not first:
+                return None
+            why = ("each agent needs the reports before it" if self.system == "sequential"
+                   else "these agents do not need each other's results")
+            return {"steps": self.fit(SEQUENTIAL if self.system == "sequential" else PARALLEL),
+                    "reason": f"Fixed line-up: {why}."}
+        return getattr(self, f"_{self.system}")(state, first)
+
+    def _router(self, state: dict, first: bool) -> dict | None:
+        if not first:
+            return None
+        self.say("Deciding what kind of request this is")
+        choice = self.decide(ROUTER, self.situation() + [
+            f"- {name}: {about}" for name, (about, _) in ROUTES.items()], CHOOSE_ROUTE, quick=True)
+        route = choice.get("route") if choice.get("route") in ROUTES else "lookup"
+        return {"steps": self.fit(ROUTES[route][1]), "route": route,
+                "reason": f"Route {route}: {choice.get('reason', '')}"}
+
+    def _evaluator(self, state: dict, first: bool) -> dict | None:
+        done = state["done"]
+        if first:
+            return {"steps": self.fit([step(
+                        "drafter", "Draft the complete answer to the goal, with the document ID "
+                        "behind each point.", None, (), "deep")]),
+                    "reason": "A drafter works first, so the reviewer has something to check."}
+        if not done:
+            return None
+        last = list(done)[-1]
+        drafts = [n for n in done if n.startswith("drafter")]
+        if done[last]["status"] == "blocked":
+            return None
+        if last.startswith("drafter"):
+            tools = [t for t in self.team.get("reviewer", {}).get("tools", []) if t not in WRITES]
+            return {"steps": [step(numbered("reviewer", list(done)),
+                                   "Evaluate the latest draft: is every point supported by its "
+                                   "source, are both sides covered, is anything missing or "
+                                   "overstated?", tools, [last], agent="reviewer")],
+                    "reason": "The reviewer checks the draft against the sources."}
+        if done[last].get("verdict") != "revise" or len(drafts) > MAX_REVISIONS:
+            return None
+        return {"steps": [step(numbered("drafter", list(done)),
+                               "Revise the draft to deal with every comment. Keep what was "
+                               "accepted.", self.fit([step("drafter", "")])[0]["tools"],
+                               [drafts[-1], last], agent="drafter")],
+                "reason": "The reviewer asked for changes."}
+
+    def _hierarchical(self, state: dict, first: bool) -> dict | None:
+        if first:
+            teams = {name: [m for m in about["members"] if m in self.team]
+                     for name, about in TEAMS.items()}
+            teams = {name: members for name, members in teams.items() if members}
+            self.say("The manager is briefing the team leads")
+            orders = self.decide(MANAGER, self.situation() + ["Teams:"] + [
+                f"- {name}: {TEAMS[name]['job']}" for name in teams],
+                delegate_schema(teams, "team"))
+            steps, state["teams"] = [], {}
+            for order in orders.get("assignments") or []:
+                name = order.get("agent") if isinstance(order, dict) else None
+                if name not in teams or name in state["teams"] or not self.can_afford(2):
+                    continue
+                self.say(f"The {name.replace('_', ' ')} lead is handing out tasks")
+                mine = self.decide(LEAD, self.situation() + [
+                    f"Your objective: {order.get('task', '')}", "Your agents:"] + [
+                    f"- {m}: {self.team[m]['job']}" for m in teams[name]],
+                    delegate_schema(teams[name]))
+                given = check_assignments(mine.get("assignments"),
+                                          {m: self.team[m] for m in teams[name]},
+                                          [s["id"] for s in steps], [])
+                state["teams"][name] = [s["id"] for s in given]
+                steps += [{**s, "team": name} for s in given]
+            return {"steps": steps, "reason": orders.get("reason", ""),
+                    "question": orders.get("question", "")}
+        if not state.get("summed_up"):
+            state["summed_up"] = True
+            for name, members in state.get("teams", {}).items():
+                reports = [f"- {m} ({state['done'][m]['status']}): {state['done'][m]['findings']}"
+                           for m in members if m in state["done"]]
+                if len(reports) < 2 or not self.can_afford():
+                    continue  # one report needs no summing up
+                self.say(f"The {name.replace('_', ' ')} lead is summing up")
+                summary = self.decide(LEAD_SUMMARY, [f"Goal: {self.goal}", *reports], REPORT_STEP)
+                if summary.get("findings"):
+                    state.setdefault("summaries", {})[name] = summary["findings"]
+                    self.store.log("team_summary", team=name, members=members,
+                                   findings=summary["findings"])
+        return None
+
+    def _orchestrator(self, state: dict, first: bool) -> dict | None:
+        if state["rounds"] >= MAX_ROUNDS or len(state["done"]) >= MAX_STEPS:
+            return None
+        news = self.store.take_notifications()
+        lines = self.situation() + ["Your agents:"]
+        lines += [f"- {name}: {about['job']}" for name, about in self.team.items()
+                  if name != "drafter"]
+        if "read_unit" in self.tools.names:
             lines.append("The legal researcher can open saved analyses with read_unit "
                          "(machine-made, may be wrong):")
             lines += [f"- {name}: {about}" for name, about in UNIT_NOTES.items()]
@@ -212,30 +360,27 @@ class Run:
         if news:
             lines.append(f"New information has arrived: {news}")
         self.say("The orchestrator is deciding who works next")
-        model = ClientChatModel(client=self.client, store=self.store, max_calls=self.max_calls,
-                                deadline=self.deadline, on_step=self.on_step)
-        reply = model.bind_tools([DELEGATE], tool_choice="delegate").invoke(
-            [SystemMessage(ORCHESTRATOR), HumanMessage("\n".join(lines))])
-        args = next((c["args"] for c in reply.tool_calls if c["name"] == "delegate"), {})
-        steps = check_assignments(args.get("assignments"), available, list(state["done"]))
-        return {"steps": steps, "reason": args.get("reason", ""),
-                "question": args.get("question", "")}
+        team = {n: a for n, a in self.team.items() if n != "drafter"}
+        turn = self.decide(ORCHESTRATOR, lines, delegate_schema(team))
+        return {"steps": check_assignments(turn.get("assignments"), team, list(state["done"])),
+                "reason": turn.get("reason", ""), "question": turn.get("question", ""),
+                **({"because": news} if news else {})}
 
     def hand_out(self, state: dict) -> bool:
-        """Ask the orchestrator for more work. False when there is none to give."""
-        if (state["rounds"] >= MAX_ROUNDS or len(state["done"]) >= MAX_STEPS
-                or self.max_calls - self.store.usage()["model_calls"] <= FINAL_CALLS + 1
-                or time_left(self.deadline) <= FINAL_SECONDS):
+        """Get the next steps from the pattern. False when there are none."""
+        if state["rounds"] and not self.can_afford():
             return False
-        news = self.store.take_notifications()
-        turn = self.delegate(state, news)
-        first = state["rounds"] == 0
+        turn = self.next_steps(state)
+        if turn is None:
+            self.save(state)
+            return False
+        turn = {"question": "", **turn}
+        kind = "plan" if not state["rounds"] else "replanned" if turn.get("because") else "delegated"
         state["rounds"] += 1
         state["plan"] = {"steps": state["plan"]["steps"] + turn["steps"],
                          "reason": turn["reason"], "question": turn["question"]}
         self.save(state)
-        kind = "plan" if first else "replanned" if news else "delegated"
-        self.store.log(kind, **turn, **({"because": news} if news else {}))
+        self.store.log(kind, pattern=self.system, **turn)
         return bool(turn["steps"])
 
     def work_step(self, item: dict, inputs: dict, quota: int, database: str) -> dict:
@@ -243,7 +388,8 @@ class Run:
         store = Store(Path(database))
         try:
             harness = self.tools.harness
-            tools = Tools(store, self.tools.actor, available=self.tools.names,
+            actor = narrowed(self.tools.actor, item["agent"])
+            tools = Tools(store, actor, available=self.tools.names,
                           max_calls=self.tools.max_calls, matter=self.tools.matter,
                           harness=Harness(harness.path, store) if harness else None,
                           library=self.tools.library)
@@ -252,8 +398,16 @@ class Run:
             if store.messages(talk):  # a restart: the unfinished step runs again
                 store.log("step_restarted", step=item["id"])
                 talk += f":{len(store.messages(talk))}"
-            text = f"Overall goal: {self.goal}\nYour step: {item['goal']}"
-            if set(item["tools"]) - {"search_judgments", "read_judgment", "read_unit"}:
+            goal = self.goal
+            if actor != self.tools.actor:
+                # Lower clearance: leave out other agents' reports and the matter's memory.
+                goal, inputs = goal.split("\n\nEarlier work, for orientation")[0], {}
+            text = f"Overall goal: {goal}\nYour step: {item['goal']}"
+            if "read_unit" in item["tools"]:
+                text += ("\nSaved analyses you can open with read_unit (machine-made, may be "
+                         "wrong). Use one only if it saves reading, and say which and why: "
+                         + "; ".join(f"{n}: {about}" for n, about in UNIT_NOTES.items()))
+            if "read_document" in item["tools"]:
                 text += f"\nDocuments you may open: {tools._list_documents()['documents']}"
             if inputs:
                 text += f"\nResults of earlier steps: {inputs}"
@@ -263,8 +417,9 @@ class Run:
             job = AGENTS[item["agent"]]["job"]
             return run_specialist(
                 store, tools, client, name=item["agent"], instructions=f"{job}\n\n{WORKER}",
-                task=text,
-                talk=talk, report_schema=REPORT_STEP, quota=quota,
+                task=text, talk=talk, quota=quota,
+                report_schema=VERDICT if self.system == "evaluator"
+                and item["agent"] == "reviewer" else REPORT_STEP,
                 max_calls=self.max_calls - FINAL_CALLS, deadline=self.deadline - FINAL_SECONDS)
         except LLMError as error:
             return {"status": "blocked", "findings": f"Stopped: {error}"}
@@ -277,19 +432,9 @@ class Run:
             self.store.log("started", run_id=self.run_id, goal=self.goal, system=self.system)
             self.store.set_value("private_context",
                                  bool(self.store.get_value("carried_private")))
-            if self.system == "adaptive":
-                state = {"plan": {"steps": [], "reason": "", "question": ""}, "done": {},
-                         "rounds": 0, "postponed": []}
-                self.hand_out(state)
-            else:
-                preset = FIXED if self.system == "fixed" else PARALLEL
-                steps = [{**s, "tools": [t for t in s["tools"] if t in self.tools.names]}
-                         for s in preset]
-                plan = {"steps": [s for s in steps if s["tools"]], "reason": "preset order",
-                        "question": ""}
-                state = {"plan": plan, "done": {}, "rounds": 0, "postponed": []}
-                self.store.log("plan", **plan)
-            self.save(state)
+            state = {"plan": {"steps": [], "reason": "", "question": ""}, "done": {},
+                     "rounds": 0, "postponed": []}
+            self.hand_out(state)
         else:
             self.store.log("resumed", run_id=self.run_id)
 
@@ -299,7 +444,7 @@ class Run:
                        if s["id"] not in state["done"] and s["id"] not in state["postponed"]]
             wave = next_wave(pending, set(state["done"]))
             if not wave:
-                if self.system == "adaptive" and not state["postponed"] and self.hand_out(state):
+                if not state["postponed"] and self.hand_out(state):
                     continue
                 break
             spare = self.max_calls - FINAL_CALLS - self.store.usage()["model_calls"]
@@ -321,9 +466,8 @@ class Run:
                     {d: state["done"][d]["findings"] for d in s["depends_on"] if d in state["done"]},
                     min(share, STEP_CALLS[s["depth"]]), database) for s in wave]
                 for item, job in zip(wave, jobs):
-                    state["done"][item["id"]] = job.result()
-                    self.store.log("step_finished", step=item["id"], agent=item["agent"],
-                                   tools=item["tools"],
+                    state["done"][item["id"]] = {**job.result(), "agent": item["agent"]}
+                    self.store.log("step_finished", step=item["id"], tools=item["tools"],
                                    **state["done"][item["id"]])
             self.save(state)
             if self.arrival:
@@ -334,7 +478,14 @@ class Run:
     def finish(self, state: dict) -> dict:
         notes = [f"Goal: {self.goal}",
                  "You are the writer. Reports from the agents (check anything doubtful):"]
-        notes += [f"- {k} ({v['status']}): {v['findings']}" for k, v in state["done"].items()]
+        summaries = state.get("summaries", {})
+        covered = {m for name in summaries for m in state["teams"][name]}
+        reports = {k: v for k, v in state["done"].items() if k not in covered}
+        if self.system == "evaluator":  # only the last draft and the last verdict matter
+            latest = {v["agent"]: k for k, v in reports.items()}
+            reports = {k: v for k, v in reports.items() if k in latest.values()}
+        notes += [f"- {k} ({v['status']}): {v['findings']}" for k, v in reports.items()]
+        notes += [f"- {name} lead: {text}" for name, text in summaries.items()]
         if state["postponed"]:
             notes.append(f"Not done, say so: {', '.join(state['postponed'])}")
         if state["plan"]["question"]:
@@ -349,6 +500,14 @@ class Run:
         self.store.set_value(self.key, state)
 
 
+def save_brief(tools, result: dict, events: list[dict]) -> dict:
+    """Keep the brief and its plan as a work product that later requests can build on."""
+    plan = [f"{s['id']}: {s['goal']}" for e in events
+            if e["type"] in ("plan", "delegated", "replanned") for s in e["steps"]]
+    return tools._write_artifact("preliminary_brief", {"text": result["answer"], "items": plan},
+                                 result["evidence_ids"])
+
+
 def time_left(deadline: float) -> float:
     return deadline - time.time()
 
@@ -356,6 +515,7 @@ def time_left(deadline: float) -> float:
 def run_system(system: str, store, tools, client, *, run_id, goal, max_model_calls, deadline,
         on_step=None, system_prompt: str = SYSTEM, arrival=None, quick_client=None) -> dict:
     """Run one request with the chosen organisation."""
+    system = OLD_NAMES.get(system, system)
     if system not in SYSTEMS:
         raise ValueError(f"Unknown system {system}")
     spare = max_model_calls - store.usage()["model_calls"]

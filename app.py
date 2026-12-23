@@ -1,9 +1,11 @@
 """Start with: streamlit run app.py"""
 import json
+import threading
 import time
 import uuid
 
 import streamlit as st
+from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
 from lcf.library import PROFILES, UNITS, Library, LibraryError
@@ -14,12 +16,14 @@ from lcf.library import read_jsonl
 from lcf.proof import highlighted, locate
 from investigate_eval import OUT as RESEARCH, run_one
 from story_eval import OUT as WORKFLOWS
-from lcf.orchestrate import run_system
+from lcf.agents import team_for
+from lcf.orchestrate import run_system, save_brief
 from lcf.prompts import firm_system
 from lcf.store import AREAS, Store
 from lcf.story import load_actors, load_initial, make_actor
-from lcf.tools import MATTER_TOOLS, Tools
+from lcf.tools import MATTER_TOOLS, ToolError, Tools
 from memory_eval import deliver
+from patterns_eval import table as pattern_table
 
 def plain(text: str) -> str:
     """Stop text written by a model from loading images or hiding links.
@@ -31,8 +35,20 @@ def plain(text: str) -> str:
 
 MEMORY = {"casefile": "Case file (facts, sources, lessons)", "recent": "Recent history only",
           "full": "Full history", "search": "Search past work"}
-WAYS = {"adaptive": "Agent team with orchestrator", "single": "Single agent",
-        "fixed": "Fixed steps", "parallel": "Parallel specialists"}
+WAYS = {
+    "orchestrator": ("Orchestrator and workers", "An orchestrator hands out tasks, reads each "
+                     "report and decides who works next. Best when the work is hard to predict."),
+    "sequential": ("Sequential", "Agents work one after another, each using the reports before "
+                   "it. Best when every step depends on the last."),
+    "parallel": ("Parallel", "Independent agents work at the same time. Best for speed."),
+    "router": ("Router", "One decision sorts the request, then only the agents for that kind of "
+               "request run. Best for keeping simple requests cheap."),
+    "evaluator": ("Evaluator and optimizer", "A drafter writes, a reviewer checks it against the "
+                  "sources, and the draft is revised until accepted. Best for quality."),
+    "hierarchical": ("Hierarchical", "A manager briefs team leads, who run and sum up their own "
+                     "agents. Best for large requests with separate parts."),
+    "single": ("Single agent", "One agent with every tool. The baseline for comparison."),
+}
 
 
 def show_plan(events: list[dict]) -> None:
@@ -45,6 +61,7 @@ def show_plan(events: list[dict]) -> None:
     postponed = {s for e in events if e["type"] == "postponed" for s in e["steps"]}
     steps = {s["id"]: s for p in plans for s in p["steps"]}
     st.subheader("Agents")
+    leads = [e for e in events if e["type"] == "team_summary"]
     for number, plan in enumerate(plans, 1):
         called = ", ".join(s["agent"] for s in plan["steps"]) or "no one else"
         news = " after new information" if plan["type"] == "replanned" else ""
@@ -58,7 +75,12 @@ def show_plan(events: list[dict]) -> None:
     } for i, s in steps.items()], hide_index=True)
     for name, event in finished.items():
         with st.expander(f"Report from {name}"):
+            if event.get("verdict"):
+                st.caption(f"Verdict: {event['verdict']}")
             st.text(event["findings"])
+    for lead in leads:
+        with st.expander(f"Summary from the {lead['team'].replace('_', ' ')} lead"):
+            st.text(lead["findings"])
 
 
 st.set_page_config(page_title="Living Case File", layout="wide")
@@ -150,10 +172,30 @@ def show_report(folder) -> None:
             st.text("\n".join(f"- {v}" for v in value) if isinstance(value, list) else value)
 
 with ask:
-    goal = st.text_area("What do you need?", placeholder="Compare both sides' accounts of the payment.")
-    way = st.selectbox("How to work", list(WAYS), format_func=WAYS.get)
+    if actor.can_see_actions(actor.org, "A") and st.button("Use Nisha's request: prepare matter A for review"):
+        st.session_state["goal"] = next(
+            r["text"] for r in read_jsonl(DATA_ROOT / "story/requests.jsonl")
+            if r["request_id"] == "S01")
+    goal = st.text_area("What do you need?", key="goal",
+                        placeholder="Compare both sides' accounts of the payment.")
+    way = st.selectbox("How the agents work together", list(WAYS), format_func=lambda w: WAYS[w][0])
+    st.caption(WAYS[way][1])
+    keep = st.checkbox("Save the answer as the preliminary brief", disabled=not
+                       actor.can_see_actions(actor.org, actor.allowed_matters[0]))
+    with st.expander("Who can do what"):
+        st.table([{"Person": p["name"], "Role": p["role"], "Matter": ", ".join(p["allowed_matters"]),
+                   "Can read": ", ".join(v.replace("_", " ") for v in p["allowed_visibility"]),
+                   "Approves": "yes" if p["may_approve_story_sandbox_actions"] else "no",
+                   "Carries out approved actions":
+                       "yes" if p["may_execute_approved_story_actions"] else "no"}
+                  for p in people.values()])
+        mine = team_for(actor, [*MATTER_TOOLS, "read_artifacts", "write_artifact",
+                                "search_judgments", "read_judgment", "read_unit"])
+        st.caption(f"Agents that can work for {person['name']}")
+        st.table([{"Agent": n.replace("_", " "), "Job": a["job"], "Tools": ", ".join(a["tools"])}
+                  for n, a in mine.items()])
     recall = st.selectbox("Memory of earlier work", list(MEMORY), format_func=MEMORY.get)
-    with st.expander("New information arriving while it works (planner only)"):
+    with st.expander("New information arriving while it works (only the orchestrator replans)"):
         news = st.text_area("Text of a new client email",
                             placeholder="Our bank now says the payment reached us on 2 April.")
     if st.button("Run", type="primary", disabled=not goal.strip()):
@@ -183,14 +225,25 @@ with ask:
                     target.notify(f"A new document has arrived: {document_id} (client email).")
             started = time.time()
             with st.status("Working", expanded=True) as status:
+                page = get_script_run_ctx()
+
+                def progress(text):
+                    # LangChain runs tools on its own threads, which Streamlit must be told about.
+                    add_script_run_ctx(threading.current_thread(), page)
+                    st.text(f"{time.time() - started:.0f}s: {text}")
+
                 result = run_system(way, store, tools, client, run_id=str(uuid.uuid4()),
                                     goal=f"{goal}\n\n{earlier}" if earlier else goal, arrival=arrival,
-                                    quick_client=make_quick_client(Settings.from_env()), max_model_calls=used["model_calls"] + 20,
-                                    deadline=started + 300,
+                                    quick_client=make_quick_client(Settings.from_env()), max_model_calls=used["model_calls"] + 30,
+                                    deadline=started + 420,
                                     system_prompt=firm_system(person["name"], person["role"]),
-                                    on_step=lambda text: st.text(
-                                        f"{time.time() - started:.0f}s: {text}"))
+                                    on_step=progress)
                 memory.remember(store, actor, matter, goal, result, store.trace()[first:])
+                if keep and result["outcome"] != "failed":
+                    try:
+                        save_brief(tools, result, store.trace()[first:])
+                    except ToolError as error:
+                        st.error(str(error))
                 store.set_value("carried_private", False)
                 status.update(label=f"Finished in {time.time() - started:.0f} seconds",
                               expanded=False)
@@ -210,6 +263,9 @@ with ask:
             st.caption("Sources: " + ", ".join(result["evidence_ids"]))
         with st.expander(f"Trace ({len(steps)} steps)"):
             st.json(steps, expanded=False)
+    if actor.can_see_actions(actor.org, "A") and (compared := pattern_table()):
+        with st.expander("Pattern comparison (saved runs of python patterns_eval.py)"):
+            st.dataframe(compared, hide_index=True)
 
 with investigation:
     # The research questions belong to matter A's team, so others see nothing here.
