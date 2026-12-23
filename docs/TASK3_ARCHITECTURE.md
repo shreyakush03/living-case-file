@@ -176,3 +176,37 @@ Restart the API, then open http://127.0.0.1:5678 to see the workflows. Ask a que
 
     $token = (Select-String -Path .env -Pattern '^LCF_API_TOKEN=(.+)$').Matches[0].Groups[1].Value
     Invoke-RestMethod -Method Post http://127.0.0.1:5678/webhook/research -Headers @{ 'X-API-Token' = $token } -ContentType 'application/json' -Body '{"actor_id":"arjun","question_id":"R02","strategy":"retrieve_verify"}' | ConvertTo-Json -Depth 5
+
+## Phase 6: the scorer and the benchmark
+
+| File | Job |
+| --- | --- |
+| `evals/research_evaluator.py` | The only Task 3 code that opens the reference evidence. Defines and calculates every measure |
+| `evals/research_benchmark.py` | Runs 4 strategies x R01, R02 x 2 retrieval profiles, scores each, writes the tables |
+| `n8n/workflows/7_benchmark.json` | Runs the same 16 from n8n, one at a time, and shows the table |
+
+Ideas to be able to explain:
+
+- **The agents never see the answers.** Scoring starts after a run has ended, in a separate model
+  call. The API returns numbers only. A test checks that the investigation code never names the file.
+- **Two different tests of false acceptance.** Per strategy: does its final output assert a
+  reference claim that is labelled unsupported? For the verifier: given each reference claim and its
+  passage, does it accept it? All strategies share the verifier, so that is measured once per
+  question and profile.
+- **Fair comparison:** same model, budget, starting case file and passages to search. Each run has
+  its own folder and saves no memory.
+- **Stops:** a pause (quota or network) ends the loop and the next start continues from the
+  checkpoint. A failed run is listed and the others go ahead.
+- **Orchestration time** is the time n8n saw minus the engine's own time. n8n asks every 15
+  seconds, so most of it is waiting to ask.
+
+Limits: the reference has 3 checked claims per question, one run per configuration is not a
+reliability test, and the scorer uses the same model as the agents, so check some scores by hand.
+Latency includes waiting for the free tier's requests-per-minute limit.
+
+Run it (it stops at the daily quota and carries on when run again):
+
+    .\.venv\Scripts\python.exe -X utf8 -m evals.research_benchmark
+
+For n8n, run `n8n\setup.py` again to import the new workflow, then open *LCF 7: benchmark* and
+press *Execute workflow*. Use one or the other at a time, not both.

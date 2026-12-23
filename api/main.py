@@ -22,6 +22,8 @@ from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 
+from evals import research_benchmark as benchmark
+
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, load_env
 from lcf.investigation.runner import run_one
 from lcf.library import Library, read_jsonl
@@ -29,7 +31,7 @@ from lcf.llm import make_client
 from lcf.story import load_actors
 
 from .jobs import Jobs
-from .schemas import Resume, Start
+from .schemas import BenchmarkRun, Resume, Start, WorkflowTime
 
 MAX_RESUMES = 5
 
@@ -66,8 +68,10 @@ def post_event(event: dict) -> bool:
 class Engine:
     """Runs investigations one at a time, which also keeps the model's rate limit."""
 
-    def __init__(self, folder: Path, client_factory, notify):
+    def __init__(self, folder: Path, client_factory, notify, benchmark_root: Path):
         self.folder, self.client_factory, self.notify = folder, client_factory, notify
+        self.benchmark_root = benchmark_root
+        self.benchmarks: dict[str, dict] = {}  # this process only; scores are on disk
         self.jobs = Jobs(folder / "jobs.db")
         self.queue: queue.Queue = queue.Queue()
         self.library = None
@@ -83,6 +87,9 @@ class Engine:
 
     def _work(self) -> None:
         while (item := self.queue.get()) is not None:
+            if item[0] == "benchmark":
+                self._benchmark(*item[1:])
+                continue
             investigation_id, resume, answer = item
             job = self.jobs.get(investigation_id)
             if not self.jobs.claim(investigation_id, ("queued",), "running"):
@@ -111,13 +118,32 @@ class Engine:
                                         for c in result["state"].get("claims", [])):
             self._event("investigation.contradiction", job, status)
 
+    def _benchmark(self, key: str, body: dict) -> None:
+        self.benchmarks[key] = {"status": "running"}
+        try:
+            self.library = self.library or Library(DATA_ROOT)
+            client = self.client_factory()
+            row = benchmark.run_config(
+                body["strategy"], body["question_id"], body["profile"], self.library, client,
+                root=self.benchmark_root, again=body["again"])
+            if row["status"] == "finished":
+                benchmark.verifier_test(client.model, body["question_id"], body["profile"],
+                                        self.library, client, self.benchmark_root)
+            status = row["status"] if row["status"] in ("finished", "failed") else "paused"
+            self.benchmarks[key] = {
+                "status": status, "model": client.model, "metrics": row,
+                "reason": reason_for(row.get("error", "")) if status == "paused" else ""}
+        except Exception as error:  # the worker must survive any one run
+            self.benchmarks[key] = {"status": "failed", "error": f"{type(error).__name__}: {error}"}
+
     def stop(self) -> None:
         self.queue.put(None)
         self.thread.join(timeout=10)
         self.jobs.close()
 
 
-def create_app(folder: Path | None = None, client_factory=None, notify=post_event) -> FastAPI:
+def create_app(folder: Path | None = None, client_factory=None, notify=post_event,
+               benchmark_root: Path | None = None) -> FastAPI:
     load_env()
 
     @asynccontextmanager
@@ -126,7 +152,8 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
             raise RuntimeError("Set LCF_API_TOKEN to at least 16 characters in .env")
         app.state.engine = Engine(
             folder or PROJECT_ROOT / "results/api",
-            client_factory or (lambda: make_client(Settings.from_env())), notify)
+            client_factory or (lambda: make_client(Settings.from_env())), notify,
+            benchmark_root or (folder / "benchmark" if folder else benchmark.OUT))
         yield
         app.state.engine.stop()
 
@@ -235,6 +262,40 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         running.jobs.resumed(investigation_id)
         running.queue.put((investigation_id, True, answer))
         return {"investigation_id": investigation_id, "status": "queued"}
+
+    # --- the comparison: numbers only, never the reference wording ------------
+    @app.post("/benchmarks/runs", status_code=202, dependencies=guard)
+    def benchmark_start(body: BenchmarkRun, running: Engine = Depends(engine)) -> dict:
+        key = f"{body.question_id}-{body.strategy}-{body.profile}"
+        if running.benchmarks.get(key, {}).get("status") not in ("queued", "running"):
+            running.benchmarks[key] = {"status": "queued"}
+            running.queue.put(("benchmark", key, body.model_dump()))
+        return {"key": key, "status": running.benchmarks[key]["status"]}
+
+    @app.get("/benchmarks/runs/{key}", dependencies=guard)
+    def benchmark_status(key: str, running: Engine = Depends(engine)) -> dict:
+        if key not in running.benchmarks:
+            raise HTTPException(404, "That run was not started since the API last restarted")
+        return {"key": key, **running.benchmarks[key]}
+
+    @app.post("/benchmarks/runs/{key}/time", dependencies=guard)
+    def benchmark_time(key: str, body: WorkflowTime, running: Engine = Depends(engine)) -> dict:
+        """What the workflow added on top of the engine's own time."""
+        run = running.benchmarks.get(key, {})
+        if run.get("status") != "finished":
+            raise HTTPException(409, "Only a finished run can be timed")
+        path = benchmark.folder_for(run["model"], run["metrics"]["strategy"],
+                                    run["metrics"]["question_id"], run["metrics"]["profile"],
+                                    running.benchmark_root) / "score.json"
+        row = benchmark.read(path)
+        if "orchestration_seconds" not in row and body.seconds >= row["seconds"]:
+            row["orchestration_seconds"] = round(body.seconds - row["seconds"], 1)
+            benchmark.write(path, row)
+        return {"orchestration_seconds": row.get("orchestration_seconds")}
+
+    @app.get("/benchmarks/summary", dependencies=guard)
+    def benchmark_summary(running: Engine = Depends(engine)) -> dict:
+        return benchmark.summarise(running.client_factory().model, running.benchmark_root)
 
     @app.get("/events", dependencies=guard)
     def events(running: Engine = Depends(engine)) -> dict:

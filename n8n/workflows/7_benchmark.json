@@ -1,0 +1,588 @@
+{
+  "id": "lcfBenchmark0001",
+  "name": "LCF 7: benchmark",
+  "active": false,
+  "nodes": [
+    {
+      "id": "fc2eedc7-4981-58a5-b12c-cc785e598cfb",
+      "name": "About 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -360
+      ],
+      "parameters": {
+        "content": "**Trigger:** *Execute workflow* here, or `POST /webhook/benchmark`.\n**Action:** run the 16 configurations one at a time. The engine runs and scores each; finished ones are skipped, and one that fails is listed.\n**Result:** the comparison table. If a run pauses (usually the daily quota), the loop ends; start it again later to carry on.",
+        "width": 560,
+        "height": 220
+      }
+    },
+    {
+      "id": "b18dc276-5d18-52d9-986f-9e30b603b7fb",
+      "name": "Start from n8n",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -80
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9d547620-820a-5b49-b8fd-28a4992551e8",
+      "name": "Start from outside",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "benchmark",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcfApiToken00001",
+          "name": "LCF API token"
+        }
+      },
+      "webhookId": "77af2ad1-2840-58da-a132-2a33c6dea0cd"
+    },
+    {
+      "id": "95ac366b-81d9-5dbb-b1c7-2647ac834790",
+      "name": "List the runs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nconst all = ['retrieve_verify', 'plan_execute', 'react', 'challenger'];\nconst chosen = Array.isArray(b.strategies) ? all.filter(s => b.strategies.includes(s)) : all;\nconst runs = [];\nfor (const question_id of ['R01', 'R02'])\n  for (const profile of ['plain', 'metadata'])\n    for (const strategy of chosen)\n      runs.push({json: {strategy, question_id, profile, again: b.again === true}});\nreturn runs;"
+      }
+    },
+    {
+      "id": "610868ba-5f86-5aa1-8070-bc4aa095414d",
+      "name": "One run at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "a70f3341-c33e-58b0-84b6-de076a562f32",
+      "name": "Ask to run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        80
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'POST', path: '/benchmarks/runs', body: $json, started: Date.now()}}];"
+      }
+    },
+    {
+      "id": "9781c973-2705-50b7-9989-ff45218670d2",
+      "name": "Start run",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        940,
+        80
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "a574f7b1-e7dc-5eaa-b922-9efd6f0cd43b",
+      "name": "Remember run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        80
+      ],
+      "parameters": {
+        "jsCode": "const asked = $('Ask to run').first().json;\nconst b = asked.body;\nreturn [{json: {key: `${b.question_id}-${b.strategy}-${b.profile}`, started: asked.started}}];"
+      }
+    },
+    {
+      "id": "d8cd7230-776a-5987-815f-945212cb5ab5",
+      "name": "Wait 15 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1380,
+        80
+      ],
+      "parameters": {
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "webhookId": "3d66d22f-1140-5f19-9944-496426acd908"
+    },
+    {
+      "id": "3261165d-b3d4-5823-ac50-4a3eb27e6513",
+      "name": "Ask about the run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        80
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'GET', path: `/benchmarks/runs/${$('Remember run').first().json.key}`}}];"
+      }
+    },
+    {
+      "id": "3b9b7696-34fb-5971-8a56-529b3d46095e",
+      "name": "Get run",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1820,
+        80
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "ad37041e-2eaf-53de-8cf3-aa150698e7f1",
+      "name": "Read run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        80
+      ],
+      "parameters": {
+        "jsCode": "const run = $('Remember run').first().json;\nlet status = $json.statusCode === 200 ? $json.body.status\n  : $json.statusCode === 404 ? 'failed' : 'unreachable';\nif (['queued', 'running', 'unreachable'].includes(status))\n  status = Date.now() - run.started > 30 * 60000 ? 'stuck' : 'waiting';\nreturn [{json: {...run, status, error: $json.body?.error || $json.body?.reason || ''}}];"
+      }
+    },
+    {
+      "id": "59acde73-c11b-5e8b-bf84-c984187706df",
+      "name": "Run state?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2260,
+        80
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fa90a121-e53f-5462-9a98-87e1bae7ab9f",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "waiting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "waiting"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7715e257-cfc7-5699-8e7c-7d77cc41e296",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "finished",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "finished"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2b7d85d4-fc37-57ff-bb54-92c732a9cf03",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "c5c9d22f-1747-5689-882a-d8746268b72b",
+      "name": "Report the time",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        80
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'POST', path: `/benchmarks/runs/${$json.key}/time`,\n  body: {seconds: (Date.now() - $json.started) / 1000}}}];"
+      }
+    },
+    {
+      "id": "53649d31-1696-59e2-b009-48e01a3ecc0e",
+      "name": "Save the time",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2700,
+        80
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "09b1883a-60c5-5435-8d8e-eb7c3f7057b4",
+      "name": "Ask for the table",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'GET', path: '/benchmarks/summary'}}];"
+      }
+    },
+    {
+      "id": "5fbcc6f7-3319-587e-9d63-756321d720a0",
+      "name": "Get the table",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        940,
+        -120
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "f3ebe275-e2d3-5f24-a56a-6b387b24cee2",
+      "name": "Comparison table",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "const s = $json.body || {};\nreturn [{json: {finished: s.finished, expected: s.expected, model: s.model,\n  strategies: s.strategies, verifier: s.verifier, still_to_do: s.missing}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start from n8n": {
+      "main": [
+        [
+          {
+            "node": "List the runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List the runs": {
+      "main": [
+        [
+          {
+            "node": "One run at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start from outside": {
+      "main": [
+        [
+          {
+            "node": "List the runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One run at a time": {
+      "main": [
+        [
+          {
+            "node": "Ask for the table",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask to run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask to run": {
+      "main": [
+        [
+          {
+            "node": "Start run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start run": {
+      "main": [
+        [
+          {
+            "node": "Remember run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remember run": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 seconds": {
+      "main": [
+        [
+          {
+            "node": "Ask about the run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask about the run": {
+      "main": [
+        [
+          {
+            "node": "Get run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get run": {
+      "main": [
+        [
+          {
+            "node": "Read run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read run": {
+      "main": [
+        [
+          {
+            "node": "Run state?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run state?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report the time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "One run at a time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask for the table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report the time": {
+      "main": [
+        [
+          {
+            "node": "Save the time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the time": {
+      "main": [
+        [
+          {
+            "node": "One run at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for the table": {
+      "main": [
+        [
+          {
+            "node": "Get the table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the table": {
+      "main": [
+        [
+          {
+            "node": "Comparison table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lcfErrors0000001"
+  },
+  "pinData": {}
+}

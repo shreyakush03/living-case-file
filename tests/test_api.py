@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -131,6 +132,37 @@ class Api(unittest.TestCase):
         self.assertEqual(self.client.post(url, json={"actor_id": "arjun"}).status_code, 202)
         self.assertEqual(self.wait(investigation_id)["status"], "finished")
         self.assertEqual(self.client.post(url, json={"actor_id": "arjun"}).status_code, 409)
+
+
+@unittest.skipUnless(TestClient and (DATA_ROOT / "research/reference_evidence.json").exists(),
+                     "needs fastapi and the assignment data")
+class Benchmarking(unittest.TestCase):
+    def test_a_run_is_scored_through_the_api_without_exposing_the_reference(self):
+        from test_evaluator import Scripted
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder, \
+                mock.patch.dict(os.environ, {"LCF_API_TOKEN": TOKEN}):
+            app = create_app(Path(folder), Scripted, lambda event: True)
+            with TestClient(app, headers={"X-API-Token": TOKEN}) as client:
+                body = {"strategy": "retrieve_verify", "question_id": "R01", "profile": "plain"}
+                self.assertEqual(client.post("/benchmarks/runs", json=body,
+                                             headers={"X-API-Token": "no"}).status_code, 401)
+                self.assertEqual(client.post("/benchmarks/runs",
+                                             json={**body, "question_id": "R03"}).status_code, 422)
+                key = client.post("/benchmarks/runs", json=body).json()["key"]
+                for _ in range(200):
+                    run = client.get(f"/benchmarks/runs/{key}").json()
+                    if run["status"] not in ("queued", "running"):
+                        break
+                    time.sleep(0.05)
+                self.assertEqual(run["status"], "finished", run)
+                timed = client.post(f"/benchmarks/runs/{key}/time", json={"seconds": 100}).json()
+                self.assertGreater(timed["orchestration_seconds"], 0)
+                summary = client.get("/benchmarks/summary")
+                self.assertEqual(summary.json()["finished"], 1)
+                reference = json.loads((DATA_ROOT / "research/reference_evidence.json")
+                                       .read_text(encoding="utf-8"))
+                for item in reference["questions"][0]["checked_claims"]:
+                    self.assertNotIn(item["claim"], summary.text)
 
 
 @unittest.skipUnless(TestClient, "needs fastapi")

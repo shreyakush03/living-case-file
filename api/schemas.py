@@ -35,6 +35,17 @@ class Start(Strict):
         return self
 
 
+class BenchmarkRun(Strict):
+    strategy: Strategy
+    question_id: Literal["R01", "R02"]
+    profile: Literal["plain", "metadata"]
+    again: bool = False
+
+
+class WorkflowTime(Strict):
+    seconds: float = Field(ge=0, le=86400)
+
+
 class Resume(Strict):
     actor_id: str = Field(min_length=1, max_length=60)
     answer: str | None = Field(None, min_length=1, max_length=2000)
