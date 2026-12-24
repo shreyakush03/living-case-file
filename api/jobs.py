@@ -85,7 +85,9 @@ class Jobs:
                 (status, now(), investigation_id, *expected)).rowcount == 1
 
     def set(self, investigation_id: str, status: str, error: str = "") -> None:
-        self._write("UPDATE jobs SET status=?, error=?, updated=? WHERE id=?",
+        """A run someone stopped stays stopped."""
+        self._write("UPDATE jobs SET status=?, error=?, updated=? WHERE id=? "
+                    "AND status<>'stopped'",
                     status, error[:300], now(), investigation_id)
 
     def resumed(self, investigation_id: str) -> None:

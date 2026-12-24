@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Strategy = Literal["retrieve_verify", "plan_execute", "react", "challenger"]
+Way = Literal["auto", "retrieve_verify", "plan_execute", "react", "challenger"]
 
 
 class Strict(BaseModel):
@@ -20,7 +21,7 @@ class Budget(Strict):
 
 class Start(Strict):
     actor_id: str = Field(min_length=1, max_length=60)
-    strategy: Strategy = "challenger"
+    strategy: Way = "auto"  # the investigator decides for itself
     profile: Literal["plain", "metadata"] = "plain"
     question_id: str | None = Field(None, max_length=20)
     question: str | None = Field(None, min_length=10, max_length=4000)
@@ -81,6 +82,10 @@ class BenchmarkRun(Strict):
 
 class WorkflowTime(Strict):
     seconds: float = Field(ge=0, le=86400)
+
+
+class Stop(Strict):
+    actor_id: str = Field(min_length=1, max_length=60)
 
 
 class Resume(Strict):

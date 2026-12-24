@@ -14,18 +14,24 @@ from lcf.library import read_jsonl
 from . import client
 
 STRATEGIES = {
+    "auto": "Let the investigator decide",
     "challenger": "Investigator and challenger (Arjun and Kavya)",
     "react": "Iterative (decides each next step)",
     "plan_execute": "Plan, then investigate each issue",
     "retrieve_verify": "Search once, answer, verify (baseline)",
 }
+ROUTES = {
+    "record": "It decided the matter documents answer this, and checked that answer.",
+    "research": "It decided this needs research in the judgments, one step at a time.",
+    "contested": "It decided this is disputed, so Kavya challenges what Arjun finds.",
+    "outside": "It decided this is not about the matter or the supplied judgments."}
 PROFILES = {"plain": "Plain text", "metadata": "Enriched with metadata"}
 STATUS = {"supported": ("Verified", "green"), "contradicted": ("Contradicted", "red"),
           "unsupported": ("Not supported", "orange"), "unresolved": ("Unresolved", "gray")}
 RUN = {"queued": "Waiting to start", "running": "Investigating",
        "paused": "Paused: quota or network. It can carry on from here",
        "needs_review": "Waiting for a lawyer's answer", "finished": "Finished",
-       "failed": "Failed"}
+       "failed": "Failed", "stopped": "Stopped"}
 BUSY = ("queued", "running")
 START_API = (r".\.venv\Scripts\python.exe -X utf8 -m uvicorn api.main:app "
              "--host 127.0.0.1 --port 8000")
@@ -166,6 +172,10 @@ def show_run(run_id: str, actor_id: str) -> None:
         st.caption(safe(status["error"]))
     if status["status"] in BUSY and status["progress"]:
         st.text("\n".join(status["progress"][-6:]))
+    if status["status"] in (*BUSY, "paused", "needs_review") and st.button(
+            "Stop", key=f"stop-{run_id}", help="Ends it for good, after the current request"):
+        client.call("POST", f"/investigations/{run_id}/stop", {"actor_id": actor_id})
+        st.rerun()
     if status["status"] == "paused" and st.button("Carry on", key=f"resume-{run_id}"):
         client.call("POST", f"/investigations/{run_id}/resume", {"actor_id": actor_id})
         st.rerun()
@@ -182,6 +192,8 @@ def show_run(run_id: str, actor_id: str) -> None:
                             {"actor_id": actor_id, "answer": answer.strip()})
                 st.rerun()
     work = client.call("GET", f"/investigations/{run_id}/workings", actor_id=actor_id)
+    if work.get("route"):
+        st.caption(ROUTES[work["route"]])
     if status["status"] == "finished":
         show_report(client.call("GET", f"/investigations/{run_id}/result", actor_id=actor_id))
     if any(h["action"] == "challenged" for h in work.get("history") or []):
@@ -204,22 +216,27 @@ def new_investigation(actor) -> None:
     questions = {q["question_id"]: q["question"]
                  for q in read_jsonl(DATA_ROOT / "research/questions.jsonl")
                  if q["matter"] in actor.allowed_matters}
-    chosen = st.selectbox("Research question", [*questions, "own"], key="ai-question",
+    chosen = st.selectbox("What to investigate", ["own", *questions], key="ai-question",
                           format_func=lambda q: "My own question" if q == "own"
                           else f"{q}: {questions[q][:110]}")
-    own = st.text_area("Your question", key="ai-own") if chosen == "own" else ""
-    if chosen != "own":
-        st.caption(safe(questions[chosen]))
+    own = ""
+    if chosen == "own":
+        own = st.text_area("Your question", key="ai-own",
+                           placeholder="Who is leading this matter? Can Aster still claim after "
+                                       "signing the certificate?")
+        st.caption("It decides how much work the question needs. It can only use this matter's "
+                   "documents and the supplied judgments.")
     else:
-        st.caption("Best for legal questions. For a simple question about the matter, the Ask tab "
-                   "is quicker and uses fewer model requests.")
-    left, right = st.columns(2)
-    strategy = left.selectbox("Strategy", STRATEGIES, format_func=STRATEGIES.get, key="ai-way")
-    profile = right.selectbox("Search text", PROFILES, format_func=PROFILES.get, key="ai-profile")
-    one, two, three = st.columns(3)
-    budget = {"model_calls": one.number_input("Most model calls", 1, 60, 30),
-              "searches": two.number_input("Most searches", 1, 40, 20),
-              "rounds": three.number_input("Most rounds of re-investigation", 0, 3, 2)}
+        st.caption(safe(questions[chosen]))
+    with st.expander("Choose the way of working yourself"):
+        left, right = st.columns(2)
+        strategy = left.selectbox("Strategy", STRATEGIES, format_func=STRATEGIES.get, key="ai-way")
+        profile = right.selectbox("Search text", PROFILES, format_func=PROFILES.get,
+                                  key="ai-profile")
+        one, two, three = st.columns(3)
+        budget = {"model_calls": one.number_input("Most model calls", 1, 60, 30),
+                  "searches": two.number_input("Most searches", 1, 40, 20),
+                  "rounds": three.number_input("Most rounds of re-investigation", 0, 3, 2)}
     st.caption(f"Matter {actor.allowed_matters[0]}, as {actor.actor_id.capitalize()}, "
                f"using {client.engine_model()}")
     remember = st.checkbox("Save the verified findings to the matter file", value=False)

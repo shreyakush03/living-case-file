@@ -189,3 +189,11 @@ version before the flow moved to LangGraph.
 - **Fix:** for a person's own question, the current documents they may read are now evidence from
   the start, in all four strategies. A test with a stand-in model fails without the change.
 - R01 and R02 are unchanged, so the benchmark is not affected. Not yet run on a real model.
+
+## A fixed strategy wastes work on simple questions (24 December)
+
+Asked "how many people are working on this case?", the investigator and challenger strategy planned
+searches about the certificate and the date of Horizon's response. With the local model
+(qwen3.5:4b) its first two requests took 57 and 82 seconds. The strategy had been chosen by hand
+and nothing in it could notice that the question was simple. The "auto" way now decides that first.
+It has been tested with a scripted model only, so how well a real model chooses is not yet known.

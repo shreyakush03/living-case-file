@@ -122,6 +122,39 @@ class Api(unittest.TestCase):
         self.assertTrue(second["duplicate"])
         self.assertEqual(self.start(request_key="k1", strategy="react").status_code, 409)
 
+    def test_a_stopped_run_ends_and_never_comes_back(self):
+        self.model.fail = 1
+        investigation_id = self.start().json()["investigation_id"]
+        self.assertEqual(self.wait(investigation_id)["status"], "paused")
+        url = f"/investigations/{investigation_id}"
+        self.assertEqual(self.client.post(url + "/stop", json={"actor_id": "farah"}).status_code,
+                         404)
+        self.assertEqual(self.client.post(url + "/stop", json={"actor_id": "arjun"}).status_code,
+                         200)
+        self.assertEqual(self.client.post(url + "/resume", json={"actor_id": "arjun"})
+                         .status_code, 409)
+        self.assertEqual(self.wait(investigation_id)["status"], "stopped")
+
+    def test_stopping_while_the_model_is_answering_ends_the_run(self):
+        answer, seen = self.model.generate, []
+
+        def stop_first(tools, messages, **more):
+            if not seen:
+                seen.append(self.client.post(f"/investigations/{self.run_id()}/stop",
+                                             json={"actor_id": "arjun"}).status_code)
+            return answer(tools, messages, **more)
+
+        self.model.generate = stop_first
+        investigation_id = self.start().json()["investigation_id"]
+        self.assertEqual(self.wait(investigation_id)["status"], "stopped")
+        time.sleep(0.5)
+        self.assertEqual(seen, [200])
+        self.assertEqual(self.events, [])
+
+    def run_id(self):
+        return self.client.get("/investigations", params={"actor_id": "arjun"}).json()[
+            "investigations"][0]["investigation_id"]
+
     def test_a_quota_stop_is_reported_and_resumed(self):
         self.model.fail = 1
         investigation_id = self.start().json()["investigation_id"]

@@ -20,7 +20,17 @@ def saved_state(folder: Path | str, investigation_id: str) -> dict:
     saver = open_checkpointer(folder)
     try:
         saved = saver.get_tuple(thread(investigation_id))
-        return dict(saved.checkpoint["channel_values"]) if saved else {}
+        state = dict(saved.checkpoint["channel_values"]) if saved else {}
+        if state.get("strategy") == "auto" and not state.get("report"):
+            # The part it chose keeps its own checkpoints until it ends.
+            row = saver.conn.execute(
+                "SELECT checkpoint_ns FROM checkpoints WHERE thread_id=? AND checkpoint_ns "
+                "NOT LIKE '%|%' AND (checkpoint_ns LIKE 'research:%' OR checkpoint_ns LIKE "
+                "'contested:%') ORDER BY checkpoint_id DESC LIMIT 1", (investigation_id,)).fetchone()
+            inner = saver.get_tuple({"configurable": {"thread_id": investigation_id,
+                                                      "checkpoint_ns": row[0]}}) if row else None
+            state.update(inner.checkpoint["channel_values"] if inner else {})
+        return state
     finally:
         saver.conn.close()
 

@@ -17,6 +17,7 @@ from test_api import TOKEN, Model, TestClient, create_app
 
 if TestClient:
     from lcf.investigation import living
+    from lcf.investigation.checkpoints import saved_state
     from lcf.investigation.runner import run_one
     from lcf.story import load_actors, make_actor
 
@@ -331,6 +332,85 @@ class OwnQuestions(unittest.TestCase):
             self.assertIn("Nisha: Lawyer leading matter A", asked)
             self.assertNotIn("Farah", asked)
             self.assertIn("the text is given with the question", asked)
+
+    def auto(self, folder, replies, model=None, **extra):
+        """Run "auto" with a model that gives these answers. Returns (result, tools it used)."""
+        class Scripted:
+            model = "scripted-test"
+            used, broken = [], ""
+
+            def generate(self, tools, messages, **_):
+                name = tools[0]["name"]
+                if name == self.broken:
+                    raise LLMError("HTTP 429: per day", False)
+                self.used.append(name)
+                answer = replies.get(name, {})
+                if isinstance(answer, list):
+                    answer = answer.pop(0) if len(answer) > 1 else answer[0]
+                return Reply("", [{"id": name, "name": name, "args": answer}], None, 1, 1)
+
+        model = model or Scripted()
+        result = run_one("auto", {"question": "Who is leading matter A?", "actor_id": "nisha",
+                                  "matter_id": "A"}, "plain", Shelf(), model, folder=folder,
+                         **extra)
+        return result, model
+
+    YES = {"supports": "yes", "context_changes_it": False, "reason": "r", "goes_too_far": False,
+           "contrary_passage": 0}
+    LEADER = {"route": "record", "why": "the team list says so", "answer": "Nisha leads matter A.",
+              "document_id": "matter-a-team", "quote": "Nisha: Lawyer leading matter A"}
+    CLAIM = {"conclusion": "c", "claims": [{
+        "claim": "Aster claims payment", "kind": "party_assertion",
+        "evidence_id": "matter-a-petition",
+        "quote": "Aster Components claims payment from Horizon Assemblies"}]}
+
+    def test_auto_answers_a_simple_question_from_the_record_in_two_requests(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            result, model = self.auto(Path(folder) / "r",
+                                      {"triage": self.LEADER, "judgement": self.YES})
+        self.assertEqual(result["state"]["report"]["conclusion"], "Nisha leads matter A.")
+        self.assertEqual(model.used, ["triage", "judgement"])
+        self.assertEqual(result["state"]["claims"][0]["document_id"], "matter-a-team")
+
+    def test_auto_researches_when_its_own_answer_fails_the_check(self):
+        for bad in ({"quote": "Farah: Lawyer leading matter A"}, {"document_id": "", "answer": ""}):
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+                result, model = self.auto(Path(folder) / "r", {
+                    "triage": {**self.LEADER, **bad}, "judgement": self.YES,
+                    "next_action": {"action": "finish"}, "findings": self.CLAIM,
+                    "report": {"conclusion": "researched"}})
+            self.assertEqual(result["state"]["report"]["conclusion"], "researched")
+            self.assertEqual(result["state"]["route"], "research")
+            self.assertIn("next_action", model.used)
+
+    def test_auto_says_when_a_question_is_outside_and_challenges_a_disputed_one(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            result, model = self.auto(Path(folder) / "r", {"triage": {"route": "outside"}})
+            self.assertIn("cannot be answered", result["state"]["report"]["conclusion"])
+            self.assertEqual(model.used, ["triage"])
+            result, model = self.auto(Path(folder) / "s", {
+                "triage": {"route": "contested"}, "judgement": self.YES, "findings": self.CLAIM,
+                "issues": {"legal_issues": ["x"], "factual_issues": []},
+                "report": {"conclusion": "done"}})
+            self.assertIn("challenge", model.used)
+            self.assertEqual(result["status"], "finished")
+
+    def test_auto_carries_on_inside_the_part_it_chose(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            run = Path(folder) / "r"
+            replies = {"triage": {"route": "research"}, "judgement": self.YES,
+                       "next_action": {"action": "finish"}, "findings": self.CLAIM,
+                       "report": {"conclusion": "done"}}
+            _, model = self.auto(Path(folder) / "probe", replies)  # to get a model object
+            model.used, model.broken = [], "judgement"
+            result, _ = self.auto(run, replies, model)
+            self.assertEqual(result["status"], "paused")
+            self.assertEqual(len(result["state"]["claims"]), 1)
+            self.assertEqual(len(saved_state(run, "r")["claims"]), 1)
+            model.used, model.broken = [], ""
+            result, _ = self.auto(run, replies, model, resume=True)
+            self.assertEqual(result["status"], "finished")
+            self.assertEqual(model.used, ["judgement", "report"])
 
 
 if __name__ == "__main__":

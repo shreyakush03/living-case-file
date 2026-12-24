@@ -34,12 +34,12 @@ from lcf.llm import make_client
 from lcf.story import load_actors, make_actor
 
 from .jobs import Jobs
-from .schemas import BenchmarkRun, Citation, Evidence, Resume, ReviewLink, Start, WorkflowTime
+from .schemas import BenchmarkRun, Citation, Evidence, Resume, ReviewLink, Start, Stop, WorkflowTime
 
 MAX_RESUMES = 5
 WORKINGS = ("issues", "plan", "claims", "findings", "objections", "previous_findings",
-            "contradictions", "missing_facts", "unavailable", "rounds", "budget", "history",
-            "stop_reason")
+            "contradictions", "missing_facts", "unavailable", "route", "rounds", "budget",
+            "history", "stop_reason")
 
 
 def reason_for(error: str) -> str:
@@ -69,6 +69,10 @@ def post_event(event: dict) -> bool:
             return True
     except (OSError, ValueError):
         return False  # it stays in the outbox for n8n to collect
+
+
+class Stopped(Exception):
+    """Someone asked for this run to stop."""
 
 
 class Engine:
@@ -108,9 +112,16 @@ class Engine:
                 continue
             try:
                 self._run(job, resume, answer)
+            except Stopped:
+                pass
             except Exception as error:  # the worker must survive any one run
                 self.jobs.set(investigation_id, "failed", f"{type(error).__name__}: {error}")
                 self._event("investigation.failed", job, "failed")
+
+    def _step(self, investigation_id: str, text: str) -> None:
+        if self.jobs.get(investigation_id)["status"] == "stopped":
+            raise Stopped
+        self.jobs.progress(investigation_id, text)
 
     def _run(self, job: dict, resume: bool, answer: str | None) -> None:
         params = json.loads(job["params"])
@@ -119,7 +130,7 @@ class Engine:
         follow_up = params.get("kind") == "follow_up"
         shared = {"folder": folder, "answer": answer, "human_review": params["human_review"],
                   "resume": resume and (folder / "state.db").exists(),
-                  "on_step": lambda text: self.jobs.progress(job["id"], text)}
+                  "on_step": lambda text: self._step(job["id"], text)}
         if params.get("kind") == "citation":
             living.open_matter(self.matter_root).close()
             result = check_one(params["citation"], job["actor_id"], self.library,
@@ -136,9 +147,12 @@ class Engine:
                 shared["matter_file"] = self.matter_root / "state.db"
             result = run_one(params["strategy"], params["item"], params["profile"], self.library,
                              self.client_factory(), budget=params["budget"], **shared)
-            if params.get("remember") and result["status"] == "finished":
+            if (params.get("remember") and result["status"] == "finished"
+                    and self.jobs.get(job["id"])["status"] != "stopped"):
                 self._remember(job, params, result)
         status = result["status"]
+        if self.jobs.get(job["id"])["status"] == "stopped":
+            return
         self.jobs.set(job["id"], status, result.get("error", ""))
         self._event(f"investigation.{status}", job, status,
                     reason_for(result.get("error", "")) if status == "paused" else "")
@@ -368,6 +382,17 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         running.jobs.resumed(investigation_id)
         running.queue.put((investigation_id, True, answer))
         return {"investigation_id": investigation_id, "status": "queued"}
+
+    @app.post("/investigations/{investigation_id}/stop", dependencies=guard)
+    def stop(investigation_id: str, body: Stop, running: Engine = Depends(engine)) -> dict:
+        """End a run for good. One already asking the model ends after that request."""
+        job = readable(investigation_id, body.actor_id, running)
+        if "team_internal" not in person(body.actor_id)["allowed_visibility"]:
+            raise HTTPException(403, "Only the firm's team may stop an investigation")
+        if not running.jobs.claim(investigation_id,
+                                  ("queued", "running", "paused", "needs_review"), "stopped"):
+            raise HTTPException(409, f"Nothing to stop. Status: {job['status']}")
+        return {"investigation_id": investigation_id, "status": "stopped"}
 
     # --- the lasting matter file ----------------------------------------------
     def member(actor_id: str, matter: str):

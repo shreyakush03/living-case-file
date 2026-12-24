@@ -6,6 +6,9 @@ react            the model picks each next action until it stops, then check
 challenger       Arjun investigates, Kavya challenges on her own searches, Arjun looks again
 
 All four end in the same check and the same report step.
+
+auto             the model reads the question and picks: answer from the matter documents,
+                 react, challenger, or say it is outside. It is not one of the four compared.
 """
 from __future__ import annotations
 
@@ -26,6 +29,7 @@ from .nodes import Deps, nodes, searches_used
 from .state import InvestigationState
 
 STRATEGIES = ("retrieve_verify", "plan_execute", "react", "challenger")
+AUTO = "auto"
 
 
 def _chain(names_and_nodes: list) -> object:
@@ -65,13 +69,43 @@ def _verify(n: dict):
     return graph.compile()
 
 
-def build(strategy: str, deps: Deps, checkpointer=None):
+def _auto(deps: Deps, checkpointer=None):
+    """Decide first, then do only as much as the question needs.
+
+    An answer from the record that fails the check is not given: the graph researches instead.
+    """
+    n = nodes(deps)
+    graph = StateGraph(InvestigationState)
+    for name in ("load_context", "triage", "look_further", "short_report"):
+        graph.add_node(name, n[name])
+    graph.add_node("check_answer", _verify(n))
+    graph.add_node("research", build("react", deps, part=True))
+    graph.add_node("contested", build("challenger", deps, part=True))
+    graph.add_edge(START, "load_context")
+    graph.add_edge("load_context", "triage")
+    graph.add_conditional_edges(
+        "triage", lambda s: s["route"],
+        {"record": "check_answer", "research": "research", "contested": "contested",
+         "outside": "short_report"})
+    graph.add_conditional_edges(
+        "check_answer", lambda s: "short_report" if n["settled"](s) else "look_further",
+        ["short_report", "look_further"])
+    graph.add_edge("look_further", "research")
+    for name in ("research", "contested", "short_report"):
+        graph.add_edge(name, END)
+    return graph.compile(checkpointer=checkpointer)
+
+
+def build(strategy: str, deps: Deps, checkpointer=None, part: bool = False):
+    """part means the graph runs inside "auto", which has loaded the context already."""
+    if strategy == AUTO:
+        return _auto(deps, checkpointer)
     if strategy not in STRATEGIES:
         raise ValueError(f"Unknown strategy {strategy}")
     n = nodes(deps)
     graph = StateGraph(InvestigationState)
     for name in ("load_context", "report", "update_memory"):
-        graph.add_node(name, n[name])
+        graph.add_node(name, n[name] if not (part and name == "load_context") else lambda s: {})
     graph.add_node("verify", _verify(n))
     graph.add_edge(START, "load_context")
     graph.add_edge("report", "update_memory")
@@ -131,6 +165,16 @@ def build(strategy: str, deps: Deps, checkpointer=None):
     return graph.compile(checkpointer=checkpointer)
 
 
+def latest(graph, config: dict) -> dict:
+    """The newest saved state. Inside "auto" that is the state of the part still at work."""
+    snapshot = graph.get_state(config, subgraphs=True)
+    values = snapshot.values
+    while inner := next((t.state for t in snapshot.tasks if t.name in ("research", "contested")
+                         and getattr(t.state, "values", None)), None):
+        snapshot, values = inner, inner.values
+    return values
+
+
 def run(strategy: str, state: dict, deps: Deps, folder: Path | str, *,
         answer: str | None = None) -> dict:
     """Start an investigation, or carry on the one with the same ID.
@@ -153,11 +197,13 @@ def run(strategy: str, state: dict, deps: Deps, folder: Path | str, *,
                 graph.invoke(payload, config)
         except LLMError as error:
             return {"status": "paused", "error": str(error),
-                    "state": graph.get_state(config).values}
+                    "state": latest(graph, config) if strategy == AUTO
+                    else graph.get_state(config).values}
         after = graph.get_state(config)
         interrupts = [i.value for task in after.tasks for i in task.interrupts]
         if interrupts:
-            return {"status": "needs_review", "review": interrupts[0], "state": after.values}
+            return {"status": "needs_review", "review": interrupts[0],
+                    "state": latest(graph, config) if strategy == AUTO else after.values}
         return {"status": "finished", "state": after.values}
     finally:
         saver.conn.close()

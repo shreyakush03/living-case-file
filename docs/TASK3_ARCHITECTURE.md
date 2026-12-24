@@ -289,3 +289,19 @@ Check one citation (one Gemini request):
     $token = (Select-String -Path .env -Pattern '^LCF_API_TOKEN=(.+)$').Matches[0].Groups[1].Value
     $body = @{ actor_id = "arjun"; document_id = "sc-efbf193a24e75f12"; claim = "A no-dues certificate alone does not defeat a genuine claim."; quote = "Merely because the contractor has issued No Due Certificate, if there is acceptable claim, the court cannot reject the same" } | ConvertTo-Json
     Invoke-RestMethod -Method Post http://127.0.0.1:5678/webhook/citation -Headers @{ 'X-API-Token' = $token } -ContentType 'application/json' -Body $body | ConvertTo-Json -Depth 5
+
+## How it handles any question ("auto")
+
+Until 24 December a person had to choose the strategy, so "how many people are working on this
+case?" went through a full certificate investigation. Now the investigator decides, in this order:
+
+1. **Triage** (one model call). It reads the question and the matter documents and picks a route.
+2. **Record:** the documents already state the answer. It gives the answer with a quotation, and the
+   usual claim check tests it. If the check fails, the answer is dropped and it researches instead.
+3. **Research:** the ReAct graph, for questions that need judgments.
+4. **Contested:** the investigator and challenger graph, for disputed points.
+5. **Outside:** it says it has no material for the question and gives no answer.
+
+The four strategies in the comparison are unchanged, and "auto" is not one of them. A person can
+still choose a strategy by hand. A run can be ended with **Stop**
+(`POST /investigations/{id}/stop`).
