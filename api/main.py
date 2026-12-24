@@ -26,15 +26,20 @@ from evals import research_benchmark as benchmark
 
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, load_env
 from lcf.investigation import living
-from lcf.investigation.runner import run_one
-from lcf.library import Library, read_jsonl
+from lcf.investigation.checkpoints import saved_state
+from lcf.investigation.graphs import STRATEGIES
+from lcf.investigation.runner import check_one, run_one
+from lcf.library import PROFILES, Library, read_jsonl
 from lcf.llm import make_client
 from lcf.story import load_actors, make_actor
 
 from .jobs import Jobs
-from .schemas import BenchmarkRun, Evidence, Resume, ReviewLink, Start, WorkflowTime
+from .schemas import BenchmarkRun, Citation, Evidence, Resume, ReviewLink, Start, WorkflowTime
 
 MAX_RESUMES = 5
+WORKINGS = ("issues", "plan", "claims", "findings", "objections", "previous_findings",
+            "contradictions", "missing_facts", "unavailable", "rounds", "budget", "history",
+            "stop_reason")
 
 
 def reason_for(error: str) -> str:
@@ -76,7 +81,7 @@ class Engine:
         self.benchmarks: dict[str, dict] = {}  # this process only; scores are on disk
         self.jobs = Jobs(folder / "jobs.db")
         self.queue: queue.Queue = queue.Queue()
-        self.library = None
+        self.library, self.stopping = None, False
         for job in self.jobs.stopped_by_restart():
             self._event("investigation.paused", job, "paused", "restart")
         self.thread = threading.Thread(target=self._work, daemon=True)
@@ -93,6 +98,9 @@ class Engine:
         while (item := self.queue.get()) is not None:
             if item[0] == "benchmark":
                 self._benchmark(*item[1:])
+                continue
+            if item[0] == "all benchmarks":
+                self._all_benchmarks()
                 continue
             investigation_id, resume, answer = item
             job = self.jobs.get(investigation_id)
@@ -112,7 +120,12 @@ class Engine:
         shared = {"folder": folder, "answer": answer, "human_review": params["human_review"],
                   "resume": resume and (folder / "state.db").exists(),
                   "on_step": lambda text: self.jobs.progress(job["id"], text)}
-        if follow_up:
+        if params.get("kind") == "citation":
+            living.open_matter(self.matter_root).close()
+            result = check_one(params["citation"], job["actor_id"], self.library,
+                               self.client_factory(), folder=folder, on_step=shared["on_step"],
+                               matter_file=self.matter_root / "state.db")
+        elif follow_up:
             result = living.follow_up(
                 params["documents"], matter=job["matter"], asked=params["asked"],
                 matter_folder=self.matter_root, library=self.library,
@@ -130,8 +143,8 @@ class Engine:
         self._event(f"investigation.{status}", job, status,
                     reason_for(result.get("error", "")) if status == "paused" else "")
         # A follow-up never raises another one, so evidence cannot start an endless chain.
-        if status == "finished" and not follow_up and any(c["status"] == "contradicted"
-                                        for c in result["state"].get("claims", [])):
+        if status == "finished" and not params.get("kind") and any(
+                c["status"] == "contradicted" for c in result["state"].get("claims", [])):
             self._event("investigation.contradiction", job, status)
 
     def _remember(self, job: dict, params: dict, result: dict) -> None:
@@ -161,7 +174,23 @@ class Engine:
         except Exception as error:  # the worker must survive any one run
             self.benchmarks[key] = {"status": "failed", "error": f"{type(error).__name__}: {error}"}
 
+    def _all_benchmarks(self) -> None:
+        """The runs still missing, one after another. A quota stop ends it; ask again later."""
+        self.benchmarks["all"] = {"status": "running"}
+        for question_id in benchmark.QUESTIONS:
+            for profile in PROFILES:
+                for strategy in STRATEGIES:
+                    key = f"{question_id}-{strategy}-{profile}"
+                    self.benchmarks["all"]["now"] = key
+                    self._benchmark(key, {"strategy": strategy, "question_id": question_id,
+                                          "profile": profile, "again": False})
+                    if self.benchmarks[key]["status"] == "paused" or self.stopping:
+                        self.benchmarks["all"] = {"status": "paused", "now": key}
+                        return
+        self.benchmarks["all"] = {"status": "finished"}
+
     def stop(self) -> None:
+        self.stopping = True
         self.queue.put(None)
         self.thread.join(timeout=10)
         self.jobs.close()
@@ -249,6 +278,53 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         try:
             job, new = running.jobs.create(
                 actor_id=body.actor_id, matter=matter,
+                visibility=sorted(who["allowed_visibility"]), request_key=body.request_key,
+                fingerprint=fingerprint, params=params)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+        if new:
+            running.queue.put((job["id"], False, None))
+        return {**summary(job), "duplicate": not new}
+
+    @app.get("/investigations", dependencies=guard)
+    def recent(actor_id: str, running: Engine = Depends(engine)) -> dict:
+        """The latest work this person may see, newest first."""
+        listed = []
+        for job in running.jobs.recent():
+            try:
+                readable(job["id"], actor_id, running)
+            except HTTPException:
+                continue
+            params = json.loads(job["params"])
+            listed.append({**summary(job), "request_key": job["request_key"],
+                           "kind": params.get("kind", "investigation"),
+                           "strategy": params.get("strategy", "challenger"),
+                           "profile": params.get("profile", "plain"),
+                           "question": (params.get("item") or params.get("citation") or {}).get(
+                               "question") or params.get("asked")
+                           or (params.get("citation") or {}).get("claim") or "New evidence"})
+        return {"investigations": listed}
+
+    @app.get("/investigations/{investigation_id}/workings", dependencies=guard)
+    def workings(investigation_id: str, actor_id: str,
+                 running: Engine = Depends(engine)) -> dict:
+        """What the run has found so far, read from its last checkpoint."""
+        job = readable(investigation_id, actor_id, running)
+        state = saved_state(running.folder / job["id"], job["id"])
+        return {**summary(job), **{name: state.get(name) for name in WORKINGS},
+                "evidence": list((state.get("evidence") or {}).values())}
+
+    @app.post("/citations", status_code=202, dependencies=guard)
+    def citation(body: Citation, running: Engine = Depends(engine)) -> dict:
+        """Check one citation. Read the verdict from the investigation routes."""
+        who = person(body.actor_id)
+        asked = body.model_dump(exclude={"actor_id", "request_key"}, exclude_none=True)
+        params = {"kind": "citation", "citation": asked, "human_review": False}
+        fingerprint = hashlib.sha256(json.dumps([body.actor_id, params], sort_keys=True)
+                                     .encode()).hexdigest()
+        try:
+            job, new = running.jobs.create(
+                actor_id=body.actor_id, matter=who["allowed_matters"][0],
                 visibility=sorted(who["allowed_visibility"]), request_key=body.request_key,
                 fingerprint=fingerprint, params=params)
         except ValueError as error:
@@ -360,6 +436,22 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         finally:
             store.close()
 
+    @app.post("/upkeep", dependencies=guard)
+    def upkeep(running: Engine = Depends(engine)) -> dict:
+        """Find saved findings that are out of date. Uses no model calls and returns IDs only."""
+        running.library = running.library or Library(DATA_ROOT)
+        store = living.open_matter(running.matter_root)
+        try:
+            report = living.upkeep(store, running.library,
+                                   lambda i: running.jobs.has_key(f"evidence-{i}"))
+            owed = {i: store.get_value(f"intake:{i}")["matter"] for i in report["recheck"]}
+            owners = {m: store.get_value(f"last_researcher:{m}") for m in owed.values()}
+        finally:
+            store.close()
+        for intake_id, matter in owed.items():
+            running.tell(running.jobs.emit_evidence(intake_id, matter, owners[matter]))
+        return report
+
     # --- questions waiting for a lawyer ----------------------------------------
     @app.get("/reviews", dependencies=guard)
     def reviews(actor_id: str, running: Engine = Depends(engine)) -> dict:
@@ -393,6 +485,13 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
             running.benchmarks[key] = {"status": "queued"}
             running.queue.put(("benchmark", key, body.model_dump()))
         return {"key": key, "status": running.benchmarks[key]["status"]}
+
+    @app.post("/benchmarks/all", status_code=202, dependencies=guard)
+    def benchmark_all(running: Engine = Depends(engine)) -> dict:
+        if running.benchmarks.get("all", {}).get("status") not in ("queued", "running"):
+            running.benchmarks["all"] = {"status": "queued"}
+            running.queue.put(("all benchmarks",))
+        return {"key": "all", **running.benchmarks["all"]}
 
     @app.get("/benchmarks/runs/{key}", dependencies=guard)
     def benchmark_status(key: str, running: Engine = Depends(engine)) -> dict:

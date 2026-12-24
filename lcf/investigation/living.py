@@ -342,3 +342,46 @@ def new_intake(store: Store, body: dict) -> str:
     intake_id = uuid.uuid4().hex
     store.set_value(f"intake:{intake_id}", body)
     return intake_id
+
+
+# --- upkeep: no model calls -------------------------------------------------------
+def upkeep(store: Store, library, reviewed) -> dict:
+    """Look for saved findings that went out of date, and evidence nobody followed up.
+
+    reviewed(intake_id) says whether a recheck of that evidence was ever started.
+    Returns IDs only. "recheck" lists the evidence that still needs a recheck.
+    """
+    report = {"checked": 0, "outdated": [], "broken": [], "recheck": []}
+    intakes = {r["name"].split(":", 1)[1]: json.loads(r["body"]) for r in store.db.execute(
+        "SELECT name, body FROM values_kv WHERE name LIKE 'intake:%'")}
+    report["recheck"] = [i for i in intakes if not reviewed(i)
+                         and store.get_value(f"last_researcher:{intakes[i]['matter']}")]
+    covered = {name for i in report["recheck"] for name in intakes[i]["documents"]}
+    people = load_actors(DATA_ROOT)
+    for matter in sorted({m for p in people.values() for m in p["allowed_matters"]}):
+        owner = store.get_value(f"last_researcher:{matter}")
+        if not owner:
+            continue
+        actor, replaced = make_actor(people[owner]), set()
+        for name, record in findings(store, actor, matter).items():
+            value = record["value"]
+            if value.get("state") == "withdrawn":
+                continue
+            report["checked"] += 1
+            source = store.document(value["document_id"], value["source_version"])
+            text = source["text"] if source else (
+                library.judgments.get(value["document_id"]) or {}).get("text", "")
+            if not locate(text, str(value.get("quote", ""))):
+                report["broken"].append(name)
+            newer = store.superseded_by(source, actor) if source else None
+            # Already rechecked because of that version: asking again would change nothing.
+            if newer and value.get("because_of") != newer:
+                report["outdated"].append(name)
+                if newer not in covered:
+                    replaced.add(newer)
+        if replaced:
+            report["recheck"].append(new_intake(store, {
+                "matter": matter, "documents": sorted(replaced), "asked": None,
+                "human_review": True}))
+    store.log("upkeep", **report)
+    return report

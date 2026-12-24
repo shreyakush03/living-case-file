@@ -277,11 +277,16 @@ def make_quick_client(settings: Settings):
 
 
 def generate_with_retry(client, store, *, max_calls: int, deadline: float, on_step=None,
-                        **request) -> Reply:
-    """Call the model. Every attempt, including a failed one, uses up the budget."""
+                        count_failed: bool = True, **request) -> Reply:
+    """Call the model. Every attempt, including a failed one, uses up the budget.
+
+    With count_failed=False only answered requests do, so that a busy service does not
+    shorten one run and not another. The deadline then limits the attempts.
+    """
     delay = 4.0
     while True:
-        if store.usage()["model_calls"] >= max_calls:
+        used = store.usage()
+        if used["model_calls"] - (0 if count_failed else used["failed_model_calls"]) >= max_calls:
             raise LLMError("Model call limit reached")
         if wait_turn := getattr(client, "wait_turn", None):
             wait_turn(deadline, on_step)  # waiting is not a model call
@@ -294,7 +299,8 @@ def generate_with_retry(client, store, *, max_calls: int, deadline: float, on_st
         except LLMError as error:
             store.count_model_call(client.model, "error", None, None, time.time() - started)
             store.log("model_error", error=str(error))
-            if not error.retry or time.time() + delay >= deadline:
+            daily = "per day" in str(error)  # it will not clear while we wait
+            if not error.retry or daily or time.time() + delay >= deadline:
                 raise
             if on_step:
                 on_step(f"The model is busy. Trying again in {delay:.0f} seconds")

@@ -191,6 +191,45 @@ class Graphs(unittest.TestCase):
         self.assertEqual(result["state"]["claims"][0]["status"], "unresolved")
         self.assertEqual(store.usage()["model_calls"], 1)
 
+    def test_any_budget_ends_in_a_report_and_is_never_exceeded(self):
+        for strategy in STRATEGIES:
+            for calls in range(1, 31):
+                name = f"{strategy}-{calls}"
+                result, store = self.start(strategy, Model(99, reopen=True), name=name,
+                                           model_calls=calls)
+                self.assertEqual(result["status"], "finished", name)
+                self.assertTrue(result["state"]["report"]["conclusion"], name)
+                self.assertLessEqual(store.usage()["model_calls"], calls, name)
+
+    def test_refused_requests_do_not_use_up_the_budget(self):
+        class Refusing(Model):
+            def generate(self, tools, messages, **more):
+                if len(self.asked) < 2 and self.refusals < 12:
+                    self.refusals += 1
+                    raise LLMError("HTTP 503: busy", False)
+                return super().generate(tools, messages, **more)
+
+        model = Refusing()
+        model.refusals = 0
+        result, store = self.start("challenger", model, model_calls=12)
+        while result["status"] == "paused":
+            result, store = self.start("challenger", model, resume=True, model_calls=12)
+        self.assertEqual(store.usage()["failed_model_calls"], 12)
+        self.assertEqual({c["status"] for c in result["state"]["claims"]}, {"supported"})
+        self.assertEqual(result["state"]["report"]["conclusion"], "Not always final")
+
+    def test_the_daily_quota_stops_at_once(self):
+        class Empty(Model):
+            tries = 0
+
+            def generate(self, *args, **more):
+                self.tries += 1
+                raise LLMError("HTTP 429: requests per day limit exceeded", True)
+
+        model = Empty()
+        self.assertEqual(self.start("react", model)[0]["status"], "paused")
+        self.assertEqual(model.tries, 1)
+
     def test_a_loosely_copied_passage_id_is_matched_by_its_quotation(self):
         class Loose(Model):
             def findings(self, prompt):

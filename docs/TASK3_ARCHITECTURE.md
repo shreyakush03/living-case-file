@@ -254,3 +254,38 @@ Restart the API, run `n8n\setup.py` again, then in the same PowerShell window:
     Invoke-RestMethod -Method Post http://127.0.0.1:5678/webhook/evidence -Headers $h -ContentType 'application/json' -Body '{"actor_id":"arjun","matter":"A","story_documents":["matter-a-response:v2","matter-a-meeting:v2"],"question_id":"R03"}' | ConvertTo-Json -Depth 5
     # 3. after a few minutes: the findings and their history
     Invoke-RestMethod "http://127.0.0.1:8000/matters/A/findings?actor_id=arjun" -Headers $h | ConvertTo-Json -Depth 6
+
+## Phase 8: citation check, memory upkeep and the screens
+
+| File | Job |
+| --- | --- |
+| `n8n/workflows/4_check_citation.json` | A citation arrives at `/webhook/citation`; returns verified, rejected or unresolved |
+| `n8n/workflows/5_memory_upkeep.json` | Every day at 14:00: finds saved findings that went out of date |
+| `ui/client.py` | How the app calls n8n and the engine, on this computer only |
+| `ui/research.py` | The *Autonomous investigation* and *Benchmark* screens |
+
+Ideas to be able to explain:
+
+- **Workflow 4 uses the same check as the four strategies.** An invented quotation is rejected by
+  code, without a model call.
+- **Workflow 5 uses no model calls.** Code compares each finding's source with the newest version.
+  For anything out of date it sends the same event as new evidence, so workflow 3 rechecks it. A
+  finding already rechecked against that version is left alone.
+- **The app starts a run through n8n** if n8n is running, and otherwise asks the engine directly. Both
+  use the same request key, so there can never be two runs.
+- **The app shows saved state only.** The issues, plan and evidence come from the last LangGraph
+  checkpoint, so they appear while the run is still going.
+- **What counts against a run's budget:** answered requests. A request Google refused does not, and
+  a run whose budget ends still writes its report.
+
+### Try it
+
+Restart the API and run `n8n\setup.py` again, then start the app and open *Autonomous investigation*:
+
+    .\.venv\Scripts\python.exe -m streamlit run app.py
+
+Check one citation (one Gemini request):
+
+    $token = (Select-String -Path .env -Pattern '^LCF_API_TOKEN=(.+)$').Matches[0].Groups[1].Value
+    $body = @{ actor_id = "arjun"; document_id = "sc-efbf193a24e75f12"; claim = "A no-dues certificate alone does not defeat a genuine claim."; quote = "Merely because the contractor has issued No Due Certificate, if there is acceptable claim, the court cannot reject the same" } | ConvertTo-Json
+    Invoke-RestMethod -Method Post http://127.0.0.1:5678/webhook/citation -Headers @{ 'X-API-Token' = $token } -ContentType 'application/json' -Body $body | ConvertTo-Json -Depth 5

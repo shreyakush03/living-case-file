@@ -120,6 +120,12 @@ class Jobs:
             " VALUES('evidence.stored',?,?,'stored',?,?)", intake_id, matter, now(), actor_id)
         return self._rows("SELECT * FROM events WHERE event_id=?", event_id)[0]
 
+    def recent(self, limit: int = 50) -> list[dict]:
+        return self._rows("SELECT * FROM jobs ORDER BY created DESC, rowid DESC LIMIT ?", limit)
+
+    def has_key(self, request_key: str) -> bool:
+        return bool(self._rows("SELECT id FROM jobs WHERE request_key=?", request_key))
+
     def waiting_for_review(self) -> list[dict]:
         return self._rows("SELECT * FROM jobs WHERE status='needs_review' ORDER BY updated")
 

@@ -22,6 +22,8 @@ from .verifier import verify_claim
 
 SHOWN, PASSAGE_SHOWN = 14, 2000  # a whole search passage
 MAX_CLAIMS, MAX_ENQUIRIES, MAX_ACTIONS = 6, 5, 6
+ROUND_CALLS = 1 + MAX_CLAIMS + 2 + 1  # findings, checks, the challenger's two, the report
+OUT_OF_BUDGET = "The model budget was used up"
 KINDS = ["court_holding", "contrary_authority", "party_assertion", "record_fact"]
 
 TEXT = {"type": "string"}
@@ -98,12 +100,17 @@ class Deps:
     lock: object = field(default_factory=threading.RLock)
 
     def remaining(self, state: dict) -> int:
-        return state["budget"]["model_calls"] - self.store.usage()["model_calls"]
+        used = self.store.usage()  # requests that failed do not count
+        return (state["budget"]["model_calls"]
+                - (used["model_calls"] - used["failed_model_calls"]))
 
     def ask(self, state: dict, tool: dict, prompt: str, system: str = ARJUN) -> dict:
+        """The arguments of the model's call, or nothing once the budget is used up."""
+        if self.remaining(state) <= 0:
+            return {}  # the graph goes on to its report instead of stopping for good
         reply = generate_with_retry(
             self.client, self.store, max_calls=state["budget"]["model_calls"],
-            deadline=self.deadline, on_step=self.on_step, system=system,
+            deadline=self.deadline, on_step=self.on_step, count_failed=False, system=system,
             messages=[{"role": "user", "text": prompt}], tools=[tool], force_tool=tool["name"])
         for call in reply.tool_calls:
             if call["name"] == tool["name"]:
@@ -304,6 +311,8 @@ def nodes(deps: Deps) -> dict:
 
     def findings(state):
         answer = find(state)
+        if not answer and state.get("claims"):  # keep what was already checked
+            return {"enquiries": [], "history": [deps.note("kept the findings", OUT_OF_BUDGET)]}
         claims = _claims(answer.get("claims"), state["evidence"])
         revised = bool(state.get("claims"))
         previous = [{"conclusion": state["findings"].get("conclusion"),
@@ -399,6 +408,8 @@ def nodes(deps: Deps) -> dict:
                                                               "unsupported")]
 
     def may_reopen(state) -> tuple[bool, str]:
+        if deps.remaining(state) <= 0:
+            return False, OUT_OF_BUDGET
         contradicted = [c for c in state["claims"] if c["status"] == "contradicted"]
         if not (contradicted or state.get("enquiries") or problems(state)):
             return False, "Every claim passed the check and nothing called for more searching"
@@ -406,7 +417,7 @@ def nodes(deps: Deps) -> dict:
             return False, "The limit on rounds of re-investigation was reached"
         if searches_used(state) >= state["budget"]["searches"]:
             return False, "The search budget was used up"
-        if deps.remaining(state) < MAX_CLAIMS:
+        if deps.remaining(state) < ROUND_CALLS:
             return False, "Too little of the model budget was left for another round"
         return True, "A claim failed or was disputed, and budget remains"
 
@@ -438,8 +449,9 @@ def nodes(deps: Deps) -> dict:
         if state.get("stop_reason"):
             stop = state["stop_reason"]
         else:
-            stop = may_reopen(state)[1] if state["strategy"] != "retrieve_verify" else (
-                "This strategy searches once and does not reopen")
+            stop = may_reopen(state)[1]
+            if state["strategy"] == "retrieve_verify" and stop != OUT_OF_BUDGET:
+                stop = "This strategy searches once and does not reopen"
         base = {"question": state["question"], "issues": state["issues"], "plan": state["plan"],
                 "claims": state["claims"], "objections": state.get("objections", []),
                 "missing_facts": state.get("missing_facts", []),

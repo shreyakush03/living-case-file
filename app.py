@@ -26,6 +26,7 @@ from lcf.story import load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
 from evals.memory_eval import deliver
 from evals.patterns_eval import HISTORY, table as pattern_table
+from ui.research import benchmark_screen, investigation_screen
 
 def plain(text: str) -> str:
     """Stop text written by a model from loading images or hiding links.
@@ -123,8 +124,9 @@ with st.sidebar:
 
 actor = make_actor(person)
 store = open_store()
-ask, investigation, story, documents, workspace, court = st.tabs(
-    ["Ask", "Investigate", "Story runs", "Documents", "Workspace", "Court library"])
+ask, autonomous, comparison, investigation, story, documents, workspace, court = st.tabs(
+    ["Ask", "Autonomous investigation", "Benchmark", "Earlier research runs", "Story runs",
+     "Documents", "Workspace", "Court library"])
 
 
 def source_text(folder, document_id: str) -> str | None:
@@ -282,6 +284,18 @@ with ask:
     if actor.can_see_actions(actor.org, "A") and (runs := history.read(HISTORY)):
         with st.expander(f"Every run so far ({len(runs)})"):
             st.dataframe(runs[::-1], hide_index=True)
+
+with autonomous:
+    if "team_internal" in actor.allowed_visibility:
+        investigation_screen(actor)
+    else:
+        st.caption("Only the firm's team can run investigations here.")
+
+with comparison:
+    if actor.can_see_actions(actor.org, "A"):
+        benchmark_screen(actor)
+    else:
+        st.caption("Only the matter A team can see the comparison.")
 
 with investigation:
     # The research questions belong to matter A's team, so others see nothing here.

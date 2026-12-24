@@ -58,6 +58,16 @@ class Evidence(Strict):
         return self
 
 
+class Citation(Strict):
+    actor_id: str = Field(min_length=1, max_length=60)
+    claim: str = Field(min_length=10, max_length=1000)
+    document_id: str = Field(min_length=3, max_length=80)
+    source_version: str | None = Field(None, max_length=40)
+    quote: str = Field(min_length=10, max_length=3000)
+    kind: Literal["court_holding", "contrary_authority", "party_assertion", "record_fact"] = "court_holding"
+    request_key: str | None = Field(None, min_length=1, max_length=100)
+
+
 class ReviewLink(Strict):
     url: str = Field(max_length=500)
 

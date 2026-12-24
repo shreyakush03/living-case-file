@@ -119,7 +119,8 @@ def verify_claim(claim: dict, *, retriever: Retriever, client, store: Store, max
               f"{around}\n\nOther passages found by search:\n{listed or 'none'}")
     try:
         reply = generate_with_retry(
-            client, store, max_calls=max_calls, deadline=deadline, on_step=on_step, system=SYSTEM,
+            client, store, max_calls=max_calls, deadline=deadline, on_step=on_step,
+            count_failed=False, system=SYSTEM,
             messages=[{"role": "user", "text": prompt}], tools=[JUDGE], force_tool="judgement")
     except LLMError as error:
         if "limit reached" not in str(error):

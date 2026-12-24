@@ -208,6 +208,88 @@ class Living(unittest.TestCase):
         touched = living.find_affected(store, arjun, "A", sent["stored"], Quiet(), calls)
         self.assertEqual(touched["f1"]["by"], "code")
 
+    # --- citations, upkeep and the lists the screens use ---------------------------
+    def cite(self, actor="arjun", **changes):
+        judgment = next(living.read_jsonl(DATA_ROOT / "documents/judgments.jsonl").__iter__())
+        body = {"actor_id": actor, "document_id": judgment["document_id"],
+                "claim": "The court decided this point", "quote":
+                " ".join(judgment["text"].split()[40:60]), **changes}
+        return self.client.post("/citations", json=body)
+
+    def verdict(self, **changes):
+        run = self.cite(**changes).json()["investigation_id"]
+        self.assertEqual(self.wait(run)["status"], "finished")
+        return self.client.get(f"/investigations/{run}/result",
+                               params={"actor_id": changes.get("actor", "arjun")}).json()
+
+    def test_a_citation_is_verified_rejected_or_left_unresolved(self):
+        self.assertEqual(self.verdict()["report"]["citation"], "verified")
+        invented = self.verdict(quote="words that no judge has ever written in this case")
+        self.assertEqual(invented["report"]["citation"], "rejected")
+        self.assertEqual(invented["usage"]["model_calls"], 0)
+        self.assertEqual(self.verdict(document_id="sc-0000000000000000")["report"]["citation"],
+                         "rejected")
+        self.send(story_documents=["matter-a-response:v2"])
+        old = self.verdict(document_id="matter-a-response", source_version="v1", kind="record_fact")
+        self.assertEqual(old["report"]["citation"], "unresolved")
+
+    def test_a_citation_check_stopped_by_quota_carries_on(self):
+        Script.stop_at = "judgement"
+        run = self.cite().json()["investigation_id"]
+        self.assertEqual(self.wait(run)["status"], "paused")
+        self.client.post(f"/investigations/{run}/resume", json={"actor_id": "arjun"})
+        self.assertEqual(self.wait(run)["status"], "finished")
+
+    def test_a_client_cannot_check_a_private_document(self):
+        sent = self.send(**self.document(visibility="team_internal"))
+        self.assertEqual(sent.status_code, 201, sent.text)
+        answer = self.verdict(actor="meera", document_id="matter-a-letter", kind="record_fact",
+                              quote=NOTICE)
+        self.assertEqual(answer["claims"][0]["reason"], "No such source is available")
+
+    def test_upkeep_finds_outdated_findings_once_and_missed_evidence(self):
+        self.assertEqual(self.client.post("/upkeep").json(),
+                         {"checked": 0, "outdated": [], "broken": [], "recheck": []})
+        self.first_run()
+        store = living.open_matter(self.folder / "matter")
+        arjun = make_actor(load_actors(DATA_ROOT)["arjun"])
+        first = store.document("matter-a-response", "v1")
+        quote = " ".join(first["text"].split()[:10])
+        for name, words in (("good", quote), ("bad", "a quotation that is not in there")):
+            living._save(store, arjun, "A", name, {
+                "claim": "Horizon gave a date", "document_id": "matter-a-response",
+                "source_version": "v1", "quote": words, "status": "supported",
+                "state": "current"})
+        self.assertEqual(self.client.post("/upkeep").json()["outdated"], [])
+        # A newer version is saved, but the event about it was never acted on.
+        living.take_in(store, arjun, "A", [living.from_story("matter-a-response:v2")])
+        store.close()
+        report = self.client.post("/upkeep").json()
+        self.assertEqual((sorted(report["outdated"]), report["broken"]), (["bad", "good"], ["bad"]))
+        self.assertEqual(len(report["recheck"]), 1)
+        self.assertEqual(self.events[-1]["type"], "evidence.stored")
+        Script.outcome = "unresolved"
+        run, job = self.recheck({"intake_id": report["recheck"][0]})
+        self.assertEqual(job["status"], "finished")
+        after = self.client.post("/upkeep").json()
+        self.assertEqual((after["outdated"], after["recheck"]), ([], []))
+
+    def test_the_screens_get_the_list_and_the_workings(self):
+        self.first_run()
+        listed = self.client.get("/investigations", params={"actor_id": "arjun"}).json()
+        run = listed["investigations"][0]
+        self.assertEqual((run["kind"], run["status"]), ("investigation", "finished"))
+        for outsider in ("meera", "farah"):
+            self.assertEqual(self.client.get("/investigations", params={"actor_id": outsider})
+                             .json(), {"investigations": []})
+            self.assertEqual(self.client.get(
+                f"/investigations/{run['investigation_id']}/workings",
+                params={"actor_id": outsider}).status_code, 404)
+        shown = self.client.get(f"/investigations/{run['investigation_id']}/workings",
+                                params={"actor_id": "arjun"}).json()
+        self.assertTrue(shown["evidence"] and shown["history"] and shown["claims"])
+        self.assertNotIn("question", shown)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,603 @@
+{
+  "id": "lcfCitation00001",
+  "name": "LCF 4: check a citation",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1080a2a2-d6d1-5798-9c35-86d2b0596325",
+      "name": "About 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ],
+      "parameters": {
+        "content": "**Trigger:** a citation posted to `/webhook/citation`.\n**Action:** the engine opens the original, checks its version and the quotation, then has the claim judged once.\n**Result:** verified, rejected or unresolved, with the reason. Nothing is judged here.",
+        "width": 520,
+        "height": 200
+      }
+    },
+    {
+      "id": "96d4e3a1-9efd-57d1-828f-2078d3215de4",
+      "name": "A citation is flagged",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "citation",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcfApiToken00001",
+          "name": "LCF API token"
+        }
+      },
+      "webhookId": "bb8d2537-66b2-5f94-b0f1-febeec0f6532"
+    },
+    {
+      "id": "b9d1afd1-8027-5c55-bf72-a7a745bdeb5d",
+      "name": "Check the request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nconst problems = ['actor_id', 'claim', 'document_id', 'quote']\n  .filter(k => typeof b[k] !== 'string' || !b[k].trim()).map(k => `${k} is required`);\nreturn [{json: {valid: problems.length === 0, problems, method: 'POST', path: '/citations',\n  body: {...b, request_key: b.request_key || `n8n-${$execution.id}`}}}];"
+      }
+    },
+    {
+      "id": "b75fe21e-c3d9-55d3-a463-d374ac12e32c",
+      "name": "Is it valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c71eea33-bbd9-5f0a-9857-2c1e24fcf98a",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "add08d63-43d8-5312-b490-a06fae8f6f8e",
+      "name": "Refuse it",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({error: $json.problems}) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "bd6a6721-34f3-5668-80f9-106f6c631504",
+      "name": "Start the check",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        -20
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "20284e5f-e545-559e-bed8-ad92c97edc48",
+      "name": "Did it start?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        -20
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1ac204a6-87f9-547a-9af0-36ace4ab0dda",
+              "leftValue": "={{ $json.statusCode === 202 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "60caa6dd-8100-5f96-9777-a4c79f18d8e0",
+      "name": "Pass on the refusal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    },
+    {
+      "id": "3deaf626-4ec5-5249-8213-0f84ae68a10e",
+      "name": "Remember the check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {investigation_id: $json.body.investigation_id,\n  actor_id: $('Check the request').first().json.body.actor_id}}];"
+      }
+    },
+    {
+      "id": "50484333-35d1-5af6-8bb0-5772795ea57e",
+      "name": "Wait 5 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        -40
+      ],
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "webhookId": "f27ed708-b4d3-56d3-befa-a88d637f2276"
+    },
+    {
+      "id": "e2baa35f-2213-5303-8912-418c8179a268",
+      "name": "Ask for status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "const run = $('Remember the check').first().json;\nreturn [{json: {method: 'GET', path: `/investigations/${run.investigation_id}?actor_id=${encodeURIComponent(run.actor_id)}`}}];"
+      }
+    },
+    {
+      "id": "319cb59d-5a33-5cdb-8f9d-76d82b5b193f",
+      "name": "Get status",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        -40
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "41f658b1-39e2-5875-90e3-a6839b82e8a3",
+      "name": "Read status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "const run = $('Remember the check').first().json;\nlet status = $json.statusCode === 200 ? $json.body.status : 'unreachable';\nif (['queued', 'running', 'unreachable'].includes(status)) status = $runIndex >= 59 ? 'still_' + status : 'waiting';\nreturn [{json: {...run, status, error: $json.body?.error || ''}}];"
+      }
+    },
+    {
+      "id": "fd998c2e-fee2-574b-8003-765103756fa6",
+      "name": "What happened?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2200,
+        -40
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fa90a121-e53f-5462-9a98-87e1bae7ab9f",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "waiting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "waiting"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7715e257-cfc7-5699-8e7c-7d77cc41e296",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "finished",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "finished"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "5e9e5ecf-94f2-5284-af58-0fe6cb33c38d",
+      "name": "Ask for the verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'GET', path: `/investigations/${$json.investigation_id}/result?actor_id=${encodeURIComponent($json.actor_id)}`}}];"
+      }
+    },
+    {
+      "id": "ad4d410e-97a6-5e02-88ac-3578ebdf8d25",
+      "name": "Get the verdict",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        -40
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "bf5a5eb8-8cd3-5639-a78d-997466d04a8b",
+      "name": "Shape the answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "const r = $json.body, c = (r.claims || [])[0] || {};\nreturn [{json: {investigation_id: r.investigation_id, verdict: r.report?.citation, reason: c.reason,\n  claim: c.claim, document_id: c.document_id, source_version: c.source_version, checks: c.checks,\n  against: c.contrary ? {title: c.contrary.title, quote: c.contrary.quote} : null}}];"
+      }
+    },
+    {
+      "id": "49ba449b-ea47-5a9d-bf4d-d509db861166",
+      "name": "Return the verdict",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3080,
+        -40
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "c9735b45-01e4-544e-beb3-1c1e077ed2eb",
+      "name": "Return where it stopped",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "A citation is flagged": {
+      "main": [
+        [
+          {
+            "node": "Check the request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the request": {
+      "main": [
+        [
+          {
+            "node": "Is it valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it valid?": {
+      "main": [
+        [
+          {
+            "node": "Start the check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start the check": {
+      "main": [
+        [
+          {
+            "node": "Did it start?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did it start?": {
+      "main": [
+        [
+          {
+            "node": "Remember the check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pass on the refusal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remember the check": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5 seconds": {
+      "main": [
+        [
+          {
+            "node": "Ask for status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for status": {
+      "main": [
+        [
+          {
+            "node": "Get status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get status": {
+      "main": [
+        [
+          {
+            "node": "Read status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read status": {
+      "main": [
+        [
+          {
+            "node": "What happened?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What happened?": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask for the verdict",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return where it stopped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for the verdict": {
+      "main": [
+        [
+          {
+            "node": "Get the verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the verdict": {
+      "main": [
+        [
+          {
+            "node": "Shape the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape the answer": {
+      "main": [
+        [
+          {
+            "node": "Return the verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lcfErrors0000001"
+  },
+  "pinData": {}
+}

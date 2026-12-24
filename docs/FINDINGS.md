@@ -174,5 +174,9 @@ version before the flow moved to LangGraph.
   order, too far apart or invented.
 - The change was made **after seeing those outputs**, so all 16 runs start again with one version of the
   check. The first three are kept in `results/benchmark_first_try` and are not part of the comparison.
+- The paused challenger run could never have finished: 15 of its 30 allowed model calls were requests
+  Google had refused, and a run that met its limit in the middle of a round stopped for good. Only
+  answered requests now count, a new round starts only if it can be completed, and a run whose budget
+  ends goes on to its report. The daily quota message now stops a run at once instead of being retried.
 - Low evidence coverage in those runs was real, not a scoring fault: they opened 3 to 5 of the 6
   required judgments but only 2 of the 6 required passages. One strategy opened only the leads it was given.

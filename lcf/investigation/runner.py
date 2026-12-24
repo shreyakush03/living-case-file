@@ -8,13 +8,15 @@ from pathlib import Path
 
 from ..config import DATA_ROOT
 from ..library import Library, read_jsonl
+from ..llm import LLMError
 from ..policy import Actor
 from ..store import Store
 from ..story import DOCUMENT_KIND, load_actors, load_initial, make_actor
 from .evidence import Retriever
 from .graphs import deadline, run
 from .nodes import MATTER_HEADING, Deps
-from .state import isolated_store, new_state
+from .state import isolated_store, new_state, step
+from .verifier import verify_claim
 
 CHALLENGER = "kavya"
 CURRENT = [("matter-a-response", "v2"), ("matter-a-meeting", "v2")]  # arrived after the opening
@@ -105,6 +107,38 @@ def run_one(strategy: str, item: dict, profile: str, library: Library, client, *
                     challenger=Retriever(library, store, challenger, profile),
                     human_review=human_review, on_step=on_step)
         result = run(strategy, state, deps, folder, answer=answer)
+        result["usage"] = store.usage()
+        (folder / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+        return result
+    finally:
+        store.close()
+
+
+VERDICTS = {"supported": "verified", "contradicted": "rejected", "unsupported": "rejected",
+            "unresolved": "unresolved"}
+
+
+def check_one(citation: dict, actor_id: str, library: Library, client, *, folder: Path,
+              matter_file: Path, on_step=None) -> dict:
+    """Check one flagged citation against its source, with the check every strategy uses."""
+    shutil.rmtree(folder, ignore_errors=True)
+    store = isolated_store(folder, matter_file)
+    try:
+        actor = make_actor(load_actors(DATA_ROOT)[actor_id])
+        try:
+            claim = verify_claim(citation, retriever=Retriever(library, store, actor),
+                                 client=client, store=store, max_calls=4,
+                                 deadline=deadline(180), on_step=on_step)
+        except LLMError as error:
+            result = {"status": "paused", "error": str(error), "state": {}}
+        else:
+            verdict = VERDICTS[claim["status"]]
+            result = {"status": "finished", "state": {
+                "claims": [claim], "stop_reason": "One citation was checked",
+                "history": [step("checked a citation", claim["reason"], store=store,
+                                 claim=claim["claim"], next=verdict)],
+                "report": {"conclusion": f"Citation {verdict}: {claim['reason']}",
+                           "citation": verdict}}}
         result["usage"] = store.usage()
         (folder / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         return result

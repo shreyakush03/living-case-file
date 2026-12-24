@@ -1,0 +1,154 @@
+{
+  "id": "lcfUpkeep0000001",
+  "name": "LCF 5: memory upkeep",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b70ddbc9-323d-52bf-a531-759e3c2d9eb0",
+      "name": "About 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -280
+      ],
+      "parameters": {
+        "content": "**Trigger:** every day at 14:00 (after the free quota resets), or *Execute workflow*.\n**Action:** the engine looks for saved findings whose source was replaced, and for evidence nobody rechecked. No model calls.\n**Result:** a short report. For anything out of date the engine sends an event, and workflow 3 rechecks it.",
+        "width": 560,
+        "height": 220
+      }
+    },
+    {
+      "id": "55412494-96cb-511c-8880-07fc4b88eb71",
+      "name": "Every day at 14:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 14
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6c2f1eea-5bae-576a-9464-89aac0e3b94d",
+      "name": "Or start it by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0ec94572-be83-54af-9cf6-8826e22f9706",
+      "name": "Ask for upkeep",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'POST', path: '/upkeep'}}];"
+      }
+    },
+    {
+      "id": "b60085a2-3d7f-5e94-9e2a-e937a722ae4e",
+      "name": "Check the saved findings",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "694ef7ee-d8ec-5b72-8286-0c6ee751cd33",
+      "name": "Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "if ($json.statusCode !== 200) throw new Error(`Upkeep failed with status ${$json.statusCode}`);\nconst r = $json.body;\nreturn [{json: {checked: r.checked, out_of_date: r.outdated.length, quotation_missing: r.broken.length,\n  rechecks_started: r.recheck.length, ...r}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Every day at 14:00": {
+      "main": [
+        [
+          {
+            "node": "Ask for upkeep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for upkeep": {
+      "main": [
+        [
+          {
+            "node": "Check the saved findings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the saved findings": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Or start it by hand": {
+      "main": [
+        [
+          {
+            "node": "Ask for upkeep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lcfErrors0000001"
+  },
+  "pinData": {}
+}
