@@ -1,8 +1,7 @@
 # Final runs, 25 to 27 December
 
 PowerShell, on the laptop. The Gemini quota resets at 1:30 PM IST. If a day stops on the quota, run
-the same command again the next day; finished runs are kept. Results from before the fixes are in
-`results/before_fix/`.
+the same command again the next day; finished runs are kept.
 
 ## Every time you open a new window
 
@@ -12,6 +11,17 @@ $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 $env:LCF_PROVIDER = "gemini"
 $env:LCF_MODEL = "gemini-3.5-flash-lite"
 $env:LCF_JUDGE_MODEL = "gemini-3.1-flash-lite"
+```
+
+## Once, before any new run: move the old results aside
+
+Nothing is deleted. Without this, saved runs from before the fixes would be reused.
+
+```powershell
+New-Item -ItemType Directory -Force results\before_fix | Out-Null
+foreach ($n in "benchmark","benchmark_first_try","task5","task5_before_fix","metamorphic","workflow_first_run") {
+    if (Test-Path "results\$n") { Move-Item "results\$n" results\before_fix\ }
+}
 ```
 
 ## Any time before 1:30 PM on 25 December (no model requests)
