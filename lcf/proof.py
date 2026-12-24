@@ -10,12 +10,24 @@ CONTEXT = 500
 FOOTNOTE = r"[^a-zA-Z0-9]+\d{1,3}\s+\(\d{4}\)[^\n]{0,200}\n\s*\n[^a-zA-Z0-9]*"
 
 
+LEFT_OUT = 600  # the most characters a "..." may stand for
+
+
 def spans(text: str, quote: str) -> list[tuple[int, int]]:
-    """Every place the quoted words appear, ignoring punctuation, line breaks and page footers."""
-    words = re.findall(r"[a-zA-Z0-9]+", quote)
-    if len(words) < 4:
+    """Every place the quoted words appear, ignoring punctuation, line breaks and page footers.
+
+    A quotation may leave words out with "...". Every piece must then be there, in order
+    and close together, and the span includes what was left out, so a reader sees it.
+    """
+    pieces = [re.findall(r"[a-zA-Z0-9]+", part) for part in re.split(r"\.\s?\.\s?\.|\u2026", quote)]
+    pieces = [words for words in pieces if words]
+    if not pieces or any(len(words) < 4 for words in pieces):
         return []
-    pattern = r"(?<![a-zA-Z0-9])" + rf"(?:{FOOTNOTE}|[^a-zA-Z0-9]+)".join(map(re.escape, words)) + r"(?![a-zA-Z0-9])"
+    gap = rf"(?:{FOOTNOTE}|[^a-zA-Z0-9]+)"
+    pattern = (r"(?<![a-zA-Z0-9])"
+               + rf"(?![a-zA-Z0-9])[\s\S]{{1,{LEFT_OUT}}}?(?<![a-zA-Z0-9])".join(
+                   gap.join(map(re.escape, words)) for words in pieces)
+               + r"(?![a-zA-Z0-9])")
     return [found.span() for found in re.finditer(pattern, text, re.I)]
 
 

@@ -164,3 +164,15 @@ version before the flow moved to LangGraph.
   its conditions was refused, and 2 claims were refused as "quotation is not in the source" although
   both quotations are in the judgments. Causes: a page footer inside a sentence, and passages cut
   off mid-word before the model saw them. Both fixed. Not yet re-tested with Gemini.
+
+### The benchmark was restarted after 3 runs (24 December)
+
+- The first three runs (R01, plain text) and a paused challenger run showed the shared check refusing
+  genuine quotations that the model had shortened with "...". The check only accepted unbroken text.
+- It now accepts a shortened quotation when every piece is in the source, in order and within 600
+  characters, and the judge is shown the words that were left out. Tests cover pieces that are out of
+  order, too far apart or invented.
+- The change was made **after seeing those outputs**, so all 16 runs start again with one version of the
+  check. The first three are kept in `results/benchmark_first_try` and are not part of the comparison.
+- Low evidence coverage in those runs was real, not a scoring fault: they opened 3 to 5 of the 6
+  required judgments but only 2 of the 6 required passages. One strategy opened only the leads it was given.

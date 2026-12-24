@@ -147,6 +147,19 @@ class Verifier(Base):
 
 
 class Quoting(unittest.TestCase):
+    def test_a_shortened_quotation_counts_only_if_every_piece_is_near_and_in_order(self):
+        source = ("The certificate was signed by the contractor, but only under pressure from the "
+                  "employer, and so it does not end the claim for payment." + " Filler words." * 80
+                  + " The appeal is allowed with costs.")
+        start, end = spans(source, "The certificate was signed ... it does not end the claim")[0]
+        self.assertIn("only under pressure", source[start:end])  # the reader sees what was cut
+        self.assertTrue(spans(source, "certificate was signed by\u2026it does not end the claim"))
+        for wrong in ("it does not end the claim ... The certificate was signed by",
+                      "The certificate was signed ... the certificate is always final",
+                      "The certificate was signed ... The appeal is allowed with",
+                      "The certificate was signed ... claim"):
+            self.assertFalse(spans(source, wrong), wrong)
+
     def test_a_page_footer_inside_a_sentence_does_not_break_a_quotation(self):
         source = ("If the dispute prima facie appears 12 (2009) 1 SCC 267. 13 (2011) 12 SCC 349."
                   "\n\nto be lacking in credibility, it is not referred.")
