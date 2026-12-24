@@ -221,7 +221,7 @@ def new_investigation(actor) -> None:
               "searches": two.number_input("Most searches", 1, 40, 20),
               "rounds": three.number_input("Most rounds of re-investigation", 0, 3, 2)}
     st.caption(f"Matter {actor.allowed_matters[0]}, as {actor.actor_id.capitalize()}, "
-               f"using {Settings.from_env().model}")
+               f"using {client.engine_model()}")
     remember = st.checkbox("Save the verified findings to the matter file", value=False)
     review = st.checkbox("Ask a lawyer when a contradiction cannot be settled", value=False)
     n8n = client.n8n_running()

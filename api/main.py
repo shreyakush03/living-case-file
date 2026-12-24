@@ -249,7 +249,7 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
 
     @app.get("/health")
     def health() -> dict:
-        return {"ok": True}
+        return {"ok": True, "model": Settings.from_env().model}
 
     guard = [Depends(authorised)]
 

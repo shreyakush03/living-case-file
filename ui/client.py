@@ -57,6 +57,14 @@ def engine_running() -> bool:
     return alive(API + "/health")
 
 
+def engine_model() -> str:
+    """The model the engine uses. Its window may hold other settings than this one."""
+    try:
+        return _send("GET", API + "/health", timeout=2).get("model") or "an unknown model"
+    except (OSError, ValueError):
+        return "an unknown model"
+
+
 def n8n_running() -> bool:
     return alive(N8N + "/healthz")
 
