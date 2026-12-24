@@ -186,6 +186,56 @@ class Review(unittest.TestCase):
         self.watch(model).review([first], TODAY)
         self.assertEqual(len(self.store.records(QUESTIONS)), 1)
 
+    def test_a_changed_line_is_shown_to_the_model_and_logged_if_no_claim_covers_it(self):
+        old = self.document("order", "court_notice", "Deposit Rs 40,000 by 2 June 2030.\n\n"
+                            "Costs are reserved.")
+        new = self.document("order", "court_notice", "Deposit Rs 40,000 by 21 June 2030.\n\n"
+                            "Costs are reserved.", "v2")
+        model = Model()
+        prompts, answer = [], model.generate
+        model.generate = lambda system, messages, tools, **more: (
+            prompts.append(messages[0]["text"]), answer(system, messages, tools, **more))[1]
+        watch = self.watch(model)
+        watch.read(self.store.document(*new.split(":")))
+        self.assertIn("was: Deposit Rs 40,000 by 2 June 2030.", prompts[0])
+        self.assertIn("now: Deposit Rs 40,000 by 21 June 2030.", prompts[0])
+        unread = [e for e in self.store.trace() if e["type"] == "changed_line_unread"]
+        self.assertEqual([e["line"] for e in unread], ["Deposit Rs 40,000 by 21 June 2030."])
+
+    def test_a_date_from_another_sentence_is_not_the_hearing_date(self):
+        memo = self.document("memo", "court_notice", "Issued: 3 June 2030\n"
+                             "Parties: the bench sits at 14:15 for this hearing.")
+        model = Model({memo: [claim("hearing_time", "2030-06-03T14:15", "bench sits at 14:15")]},
+                      [self.reminder("2030-06-03T14:15:00+00:00", memo)])
+        made = self.watch(model).review([memo], TODAY)
+        self.assertEqual((made["changes"], made["decisions"]), ([], []))
+
+    def test_a_cancellation_that_gives_another_date_is_a_change(self):
+        first = self.document("list", "court_notice", "The appeal is listed for 6 June 2030.")
+        second = self.document("list", "court_notice", "The listing of 6 June 2030 is withdrawn "
+                               "and the appeal is listed for 18 June 2030.", "v2")
+        model = Model({first: [claim("hearing_date", "2030-06-06", "listed for 6 June 2030")],
+                       second: [claim("hearing_date", "2030-06-18", "listed for 18 June 2030",
+                                      cancels=True)]})
+        watch = self.watch(model)
+        watch.baseline([first])
+        change = watch.review([second], TODAY)["changes"][0]
+        self.assertEqual((change["kind"], change["after"]["status"]), ("changes", "current"))
+
+    def test_a_second_proposal_for_the_same_hearing_changes_the_first(self):
+        first = self.document("list", "court_notice", "The appeal is listed for 6 June 2030.")
+        note = self.document("clerk", "court_notice", "Courtroom 4 will hear it on 6 June 2030.")
+        again = self.reminder("2030-06-06T10:00:00+00:00", note)
+        again[0]["fields"]["location"] = "Courtroom 4"
+        model = Model(decisions=[self.reminder("2030-06-06T10:00:00+00:00", first), again])
+        model.claims = {first: [claim("hearing_date", "2030-06-06", "listed for 6 June 2030")],
+                        note: [claim("courtroom", "4", "Courtroom 4 will hear it")]}
+        self.watch(model).review([first], TODAY)
+        made = self.watch(model).review([note], TODAY)
+        self.assertEqual([d["type"] for d in made["decisions"]], ["modify"])
+        self.assertEqual([p["status"] for p in self.store.proposals(self.lead)],
+                         ["replaced", "needs_approval"])
+
 
 if __name__ == "__main__":
     unittest.main()

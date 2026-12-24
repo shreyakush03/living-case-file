@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from . import memory
 from .llm import generate_with_retry
 from .policy import Actor, authority
-from .proof import locate
+from .proof import spans
 from .store import Store
 from .tools import CHANGES, COURT, OPERATIONS, Tools
 
@@ -88,6 +88,35 @@ def _dates(text: str) -> set[str]:
     """Every date in a text, in one spelling, with the year left off."""
     plain = memory._plain(text)
     return set(re.findall(rf"\b\d{{1,2}} (?:{'|'.join(memory.MONTHS)})\b", plain))
+
+
+AMOUNT = re.compile(r"(?:\u20b9|\$|\bRs\.?|\bINR)\s*\d[\d,]*|\b\d{1,3}(?:,\d{2,3})+\b")
+HEARING = re.compile(r"hear|listed|listing|adjourn|appear", re.I)
+# A sentence ends at a full stop before a capital, at a blank line, or before "Label:".
+BREAK = re.compile(r"""(?<=[.!?])\s+(?=[A-Z\["'\-])|\n\s*\n|\n(?=\s*(?:[A-Z][\w ]{0,30}:|[-*\[]))""")
+
+
+def _sentences(text: str) -> list[tuple[int, int, str]]:
+    """Each sentence with its place in the text."""
+    found, start = [], 0
+    for gap in [*BREAK.finditer(text), None]:
+        end = gap.start() if gap else len(text)
+        if words := _squash(text[start:end]):
+            found.append((start, end, words))
+        start = gap.end() if gap else end
+    return found
+
+
+def _around(text: str, quote: str) -> str:
+    """The sentences a quotation is part of."""
+    places = spans(text, quote)
+    return " ".join(words for start, end, words in _sentences(text)
+                    if any(start < last and first < end for first, last in places))
+
+
+def _day(value) -> str:
+    found = re.match(r"\d{4}-\d\d-\d\d", str(value))
+    return found[0] if found else ""
 
 
 class Watch:
@@ -177,29 +206,52 @@ class Watch:
         if (done := self.store.get_value(name)) is not None:
             return done
         known = "\n".join(f"{k}: {r['value']['value']}" for k, r in self.saved(ASSERTIONS).items())
+        removed, added, earlier = self.changed_lines(doc)
+        changed = ""
+        if removed or added:
+            changed = (f"\n\nLines that differ from {earlier}. State what each changed line "
+                       "says now:\n" + "\n".join([f"was: {line}" for line in removed]
+                                                  + [f"now: {line}" for line in added]))
         answer = self._ask(CLAIMS, (
             f"Subjects already in the file:\n{known or 'none'}\n\n--- {_source(doc)} "
-            f"({doc['kind']}) ---\n{doc['text']}\n\nList the dates, times, places, amounts, "
+            f"({doc['kind']}) ---\n{doc['text']}{changed}\n\nList the dates, times, places, amounts, "
             "deadlines, promises and cancellations it states."))
         kept = []
         for claim in answer.get("claims", []):
             subject = re.sub(r"[^a-z0-9]+", "_", str(claim.get("subject", "")).lower()).strip("_")
             value, quote = str(claim.get("value", "")).strip(), str(claim.get("quote", ""))
-            if not (subject and value and locate(doc["text"], quote)):
+            if not (subject and value and spans(doc["text"], quote)):
                 self.store.log("claim_refused", document=_source(doc), subject=subject,
                                why="no matching quotation")
                 continue
-            day = re.match(r"\d{4}-\d\d-\d\d", value)
-            if day and not (_dates(day[0]) <= _dates(doc["text"])):
+            day = _day(value)
+            if day and not (_dates(day) <= _dates(_around(doc["text"], quote))):
                 self.store.log("claim_refused", document=_source(doc), subject=subject,
-                               why="the document does not show that date")
+                               why="the quoted sentence does not show that date")
                 continue
             kept.append({"subject": subject, "value": value, "quote": quote,
                          "cancels": claim.get("cancels") is True,
                          "promised_by": str(claim.get("promised_by") or "")
                          or self._speaker(doc["text"], quote)})
+        quoted = " ".join(_squash(_around(doc["text"], c["quote"])) for c in kept)
+        for line in added:
+            if (_dates(line) or AMOUNT.search(line)) and line not in quoted:
+                self.store.log("changed_line_unread", document=_source(doc), line=line)
         self.store.set_value(name, kept)
         return kept
+
+    def changed_lines(self, doc: dict) -> tuple[list[str], list[str], str]:
+        """What a new version removed and added, worked out here and not by the model."""
+        earlier = [d for d in self.store.documents(self.actor)
+                   if d["doc_id"] == doc["doc_id"] and d["matter"] == doc["matter"]
+                   and d["seq"] < doc["seq"]]
+        if not earlier:
+            return [], [], ""
+        old = max(earlier, key=lambda d: d["seq"])
+        before = [words for _, _, words in _sentences(old["text"])]
+        after = [words for _, _, words in _sentences(doc["text"])]
+        return ([x for x in before if x not in after], [x for x in after if x not in before],
+                _source(old))
 
     def _speaker(self, text: str, quote: str) -> str | None:
         """Who made a first-person promise, read from the document and not left to the model."""
@@ -221,6 +273,9 @@ class Watch:
             new = {**claim, "document": _source(doc), "authority": authority(doc["kind"]),
                    "status": "current"}
             old = saved["value"] if saved else None
+            if (old and new.get("cancels") and _day(claim["value"]) and _day(old["value"])
+                    and _day(claim["value"]) != _day(old["value"])):
+                claim, new = {**claim, "cancels": False}, {**new, "cancels": False}  # moved
             if old is None:
                 changes.append({"kind": "new", "subject": claim["subject"], "after": new})
             elif old["document"] == new["document"]:
@@ -381,9 +436,13 @@ class Watch:
                 refuse = "unknown operation"
             if operation.startswith("cancel_") and "target" in fields:
                 fields = {"target": fields["target"]}
-            if not refuse and fields.get("hearing_at") and not (
-                    _dates(fields["hearing_at"]) <= _dates(doc["text"])):
+            if not refuse and fields.get("hearing_at") and not self._shows_hearing(
+                    doc, fields["hearing_at"]):
                 refuse = "the source does not show that hearing date"
+            merged = False
+            if not refuse and not proposal and (covering := self._covering(operation, fields, doc)):
+                proposal, merged = covering, True
+                fields = {**covering["payload"], **fields}
             if not refuse:
                 if operation in ("create_calendar_reminder", "update_calendar_reminder"):
                     fields = self._apply_policy(fields)
@@ -394,8 +453,11 @@ class Watch:
                 self.store.log("decision_refused", decision=item, why=refuse)
                 continue
             number = result["proposal_id"]
+            if merged and number == proposal["proposal_id"]:
+                continue  # already proposed, in the same words
             if proposal and number != proposal["proposal_id"]:
                 self.store.set_proposal_status(proposal["proposal_id"], "replaced", reason)
+                made = [m for m in made if m.get("proposal_id") != proposal["proposal_id"]]
             self.store.set_value(f"note:{number}", {
                 "owner": fields.get("owner") or self.actor.actor_id,
                 "priority": self.priority(fields, doc, today), "reason": reason})
@@ -403,6 +465,33 @@ class Watch:
                          "operation": operation, "payload": fields, "sources": [source],
                          "reason": reason})
         return made
+
+    def _shows_hearing(self, doc: dict, hearing_at: str) -> bool:
+        """Is this date the source's hearing date, and not another date in the same text?"""
+        day = _dates(hearing_at)
+        for claim in self.store.get_value(f"read:{self.matter}:{_source(doc)}") or []:
+            if (day and day == _dates(_day(claim["value"]))
+                    and HEARING.search(f"{claim['subject']} {claim['quote']}")):
+                return True
+        return any(day <= _dates(words) and HEARING.search(words)
+                   for _, _, words in _sentences(doc["text"]))
+
+    def _covering(self, operation: str, fields: dict, doc: dict) -> dict | None:
+        """An open proposal for a reminder of the same hearing: the same day, or one resting
+        on an earlier version of the document that now justifies this one."""
+        if operation != "create_calendar_reminder":
+            return None
+        for proposal in reversed(self.open_proposals()):
+            payload = proposal["payload"]
+            if proposal["operation"] != operation:
+                continue
+            same_day = _day(fields.get("hearing_at")) and _day(fields["hearing_at"]) == _day(
+                payload.get("hearing_at"))
+            older = any(s.split(":")[0] == doc["doc_id"] and s != _source(doc)
+                        for s in proposal["sources"])
+            if same_day or (older and payload.get("hearing_at") and fields.get("hearing_at")):
+                return proposal
+        return None
 
     def _operation_for(self, kind: str, target: str) -> str:
         """The operation a change to this saved entry needs, when the model did not name it."""
