@@ -138,6 +138,28 @@ def strict_checks(needs: tuple, answer: str) -> dict[str, bool]:
     return found
 
 
+def tool_scores(case: str, trace: list) -> dict:
+    """Resource selection and errors, read from a saved trace. No model request."""
+    wanted = TOOLS_FOR.get(case)
+    if not wanted:
+        return {}
+    called = {e["tool"] for e in trace
+              if e["type"] == "tool_call" and not e["tool"].startswith("submit")}
+    plans = [e for e in trace if e["type"] in ("plan", "delegated", "replanned")]
+    given = {t for p in plans for step in p.get("steps", []) for t in step.get("tools", [])}
+    # A plan is wrong if it asks for more than the limits allow, or gives nobody a needed tool.
+    planning = (sum(len(e["steps"]) for e in trace if e["type"] == "postponed")
+                + len(wanted["needed"] - given)) if plans else ""
+    execution = sum((e["type"] == "tool_result" and e["status"] != "ok")
+                    or (e["type"] == "step_finished" and e["status"] == "blocked")
+                    or e["type"] in ("model_error", "step_restarted", "stopped_early")
+                    for e in trace)
+    return {"useful_chosen": len(called & (wanted["needed"] | wanted["helpful"])),
+            "tools_chosen": len(called), "needed_found": len(called & wanted["needed"]),
+            "needed": len(wanted["needed"]), "planning_errors": planning,
+            "execution_errors": execution}
+
+
 def run_one(system: str, name: str, case: dict, library, client, quick, on_step=None,
             again=False) -> dict:
     folder = OUT / f"{name}-{system}-{client.model}".replace(":", "_").replace("/", "_")
@@ -206,7 +228,8 @@ def table() -> list[dict]:
             "arrived": report.get("arrived", ""), "replanned": report.get("replanned", ""),
             "strict_passed": sum(hard.values()) if hard else "",
             "strict_checks": len(hard) or "",
-            "strict_failed": " ".join(k for k, ok in hard.items() if not ok)})
+            "strict_failed": " ".join(k for k, ok in hard.items() if not ok),
+            **tool_scores(report["case"], report.get("trace", []))})
     return rows
 
 
@@ -214,7 +237,7 @@ def write_table() -> list[dict]:
     rows = table()
     if rows:
         with (OUT / "patterns.csv").open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer = csv.DictWriter(handle, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
             writer.writeheader()
             writer.writerows(rows)
         print(f"Saved {OUT / 'patterns.csv'}")
@@ -224,9 +247,16 @@ def write_table() -> list[dict]:
 def main(arguments: list[str]) -> None:
     if "--rescore" in arguments:
         for r in write_table():
+            line = f"{r['case']}: {r['pattern']}: {r['checks_passed']} of {r['checks']} checks"
             if r["strict_checks"]:
-                print(f"{r['case']}: {r['pattern']}: {r['checks_passed']} of {r['checks']} checks, "
-                      f"{r['strict_passed']} of {r['strict_checks']} harder ones. {r['strict_failed']}")
+                line += (f", {r['strict_passed']} of {r['strict_checks']} harder ones. "
+                         f"{r['strict_failed']}")
+            print(line)
+            if "needed" in r:
+                planning = r["planning_errors"] if r["planning_errors"] != "" else "n/a"
+                print(f"    tools: {r['useful_chosen']} of {r['tools_chosen']} chosen were useful, "
+                      f"{r['needed_found']} of {r['needed']} needed were found; errors: planning "
+                      f"{planning}, execution {r['execution_errors']}")
         return
     again = "--again" in arguments
     arguments = [a for a in arguments if a != "--again"]
