@@ -14,3 +14,5 @@ results/api/
 results/investigations/
 results/benchmark*/
 results/matter/
+evidence.zip
+results_before_*/
