@@ -4,6 +4,7 @@ Usage: python -m evals.research_benchmark                      all 16 runs
        python -m evals.research_benchmark react R01            only what you name
        python -m evals.research_benchmark --summary            rebuild the tables, no model calls
        add --again to redo finished runs
+       add --trial=2 for a second trial, kept apart in results/benchmark_trial2/
 
 Every run starts from the same copy of the case file, in its own folder, saves no
 memory, and uses the same model and budget. A run stopped by quota or network is
@@ -196,6 +197,8 @@ def show(summary: dict) -> None:
 
 def main(given: list[str]) -> None:
     again, only_summary = "--again" in given, "--summary" in given
+    trial = next((g.split("=", 1)[1] for g in given if g.startswith("--trial=")), "1")
+    root = None if trial == "1" else OUT.with_name(f"benchmark_trial{trial}")
     given = [g for g in given if not g.startswith("--")]
     unknown = [g for g in given if g not in (*STRATEGIES, *QUESTIONS, *PROFILES)]
     if unknown:
@@ -205,29 +208,30 @@ def main(given: list[str]) -> None:
     profiles = [p for p in PROFILES if p in given] or list(PROFILES)
     client = make_client(Settings.from_env())
     if only_summary:
-        show(summarise(client.model))
+        show(summarise(client.model, root))
         return
     library = Library(DATA_ROOT)
     for question_id in wanted:
         for profile in profiles:
             for strategy in chosen:
                 print(f"{question_id} {strategy} {profile} ...", flush=True)
-                row = run_config(strategy, question_id, profile, library, client, again=again)
+                row = run_config(strategy, question_id, profile, library, client, root=root, again=again)
                 print(f"   {row['status']}, {row.get('model_calls', '-')} model calls")
                 if row["status"] == "failed":
                     print("  ", row["error"][:300])
                 elif row["status"] != "finished":
                     print("  ", row.get("error", "")[:300])
                     print("Stopped here. Run the same command later to carry on.")
-                    show(summarise(client.model))
+                    show(summarise(client.model, root))
                     return
             try:
-                verifier_test(client.model, question_id, profile, library, client, again=again)
+                verifier_test(client.model, question_id, profile, library, client, root,
+                              again=again)
             except LLMError as error:
                 print("   verifier test not finished:", str(error)[:300])
-                show(summarise(client.model))
+                show(summarise(client.model, root))
                 return
-    show(summarise(client.model))
+    show(summarise(client.model, root))
 
 
 if __name__ == "__main__":

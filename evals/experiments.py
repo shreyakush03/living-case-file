@@ -299,9 +299,10 @@ def table() -> None:
         case, _, model = path.parent.name.split("-", 2)
         for metric, value in report["measures"].items():
             add(experiment=path.parent.parent.name, task="4", approach=report["strategy"],
-                case_id=case, trial=1, model=model,
+                case_id=case, trial=int(path.parent.parent.name.partition("_trial")[2] or 1),
+                model=model,
                 metric=metric, value=value, trace_path=path.relative_to(PROJECT_ROOT).as_posix())
-    for task, pattern in (("2", "results/task2/*.csv"), ("3", "results/benchmark/*/runs.csv"),
+    for task, pattern in (("2", "results/task2/*.csv"), ("3", "results/benchmark*/*/runs.csv"),
                           ("1", "results/task1.csv"), ("1", "results/patterns/patterns.csv"), ("5", "results/task5/*/evaluators.csv")):
         for path in sorted(PROJECT_ROOT.glob(pattern)):
             with path.open(encoding="utf-8") as handle:
