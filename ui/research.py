@@ -209,8 +209,8 @@ def new_investigation(actor) -> None:
     if chosen != "own":
         st.caption(safe(questions[chosen]))
     else:
-        st.caption("Best for legal questions the judgments can answer. To ask what the matter is "
-                   "about, use the Ask tab.")
+        st.caption("Best for legal questions. For a simple question about the matter, the Ask tab "
+                   "is quicker and uses fewer model requests.")
     left, right = st.columns(2)
     strategy = left.selectbox("Strategy", STRATEGIES, format_func=STRATEGIES.get, key="ai-way")
     profile = right.selectbox("Search text", PROFILES, format_func=PROFILES.get, key="ai-profile")

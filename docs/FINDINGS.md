@@ -180,3 +180,12 @@ version before the flow moved to LangGraph.
   ends goes on to its report. The daily quota message now stops a run at once instead of being retried.
 - Low evidence coverage in those runs was real, not a scoring fault: they opened 3 to 5 of the 6
   required judgments but only 2 of the 6 required passages. One strategy opened only the leads it was given.
+
+## 24 December 2026: a question about the matter itself could not be answered
+- Asked "what is this case about?" in the investigation screen. The run stopped on the daily quota
+  before it began, but reading the code showed it could have failed even with quota.
+- **Cause:** the matter's documents were shown to the model with the question but were not kept as
+  evidence. A claim that quoted the petition was rejected with "No such source is available".
+- **Fix:** for a person's own question, the current documents they may read are now evidence from
+  the start, in all four strategies. A test with a stand-in model fails without the change.
+- R01 and R02 are unchanged, so the benchmark is not affected. Not yet run on a real model.

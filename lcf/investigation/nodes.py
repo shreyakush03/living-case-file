@@ -136,10 +136,14 @@ def whole_words(text: str, limit: int) -> str:
 
 def shown(evidence: dict, limit: int = SHOWN) -> str:
     """The passages put in front of the model: the given ones first, then the newest."""
-    items = list(evidence.values())
+    context = [e for e in evidence.values() if e["found_by"] == "context"]
+    items = [e for e in evidence.values() if e not in context]
     given = [e for e in items if e["found_by"] in ("seed", "offered")]
     rest = [e for e in items if e not in given][::-1]
-    return "\n\n".join(
+    above = "".join(f"[{e['evidence_id']}] {e['document_id']}: the text is given with the "
+                    "question. Cite it for what a party says or the record shows.\n"
+                    for e in context)
+    return above + "\n\n".join(
         f"[{e['evidence_id']}] {e['title'] or e['document_id']} ({e['source_kind']}):\n"
         f"{whole_words(e['text'], PASSAGE_SHOWN)}" for e in (given + rest)[:limit]) or "none"
 

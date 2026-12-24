@@ -12,10 +12,12 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 from lcf.config import DATA_ROOT
 from lcf.llm import LLMError, Reply
+from test_investigation import Shelf
 from test_api import TOKEN, Model, TestClient, create_app
 
 if TestClient:
     from lcf.investigation import living
+    from lcf.investigation.runner import run_one
     from lcf.story import load_actors, make_actor
 
 NOTICE = "The supplier now says the certificate was signed freely after payment in full."
@@ -289,6 +291,44 @@ class Living(unittest.TestCase):
                                 params={"actor_id": "arjun"}).json()
         self.assertTrue(shown["evidence"] and shown["history"] and shown["claims"])
         self.assertNotIn("question", shown)
+
+
+@unittest.skipUnless(TestClient and (DATA_ROOT / "story/documents.jsonl").exists(),
+                     "needs fastapi and the assignment data")
+class OwnQuestions(unittest.TestCase):
+    """A question about the matter itself is answered from the matter's own documents."""
+
+    def test_every_strategy_can_cite_the_matter_file(self):
+        class AboutTheMatter:
+            model = "scripted-test"
+
+            def generate(self, tools, messages, **_):
+                name, prompt = tools[0]["name"], messages[0]["text"]
+                self.prompts.append((name, prompt))
+                answer = {
+                    "findings": {"conclusion": "A payment dispute", "missing_facts": [], "claims": [{
+                        "claim": "Aster says it is owed payment by Horizon",
+                        "kind": "party_assertion", "evidence_id": "matter-a-petition",
+                        "quote": "Aster Components claims payment from Horizon Assemblies"}]},
+                    "judgement": {"supports": "yes", "context_changes_it": False, "reason": "r",
+                                  "goes_too_far": False, "contrary_passage": 0},
+                    "next_action": {"action": "finish"},
+                    "issues": {"legal_issues": ["What is claimed?"], "factual_issues": []},
+                    "report": {"conclusion": "A payment dispute"}}.get(name, {})
+                return Reply("", [{"id": name, "name": name, "args": answer}], None, 1, 1)
+
+        for strategy in ("retrieve_verify", "plan_execute", "react", "challenger"):
+            model = AboutTheMatter()
+            model.prompts = []
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+                result = run_one(strategy, {"question": "What is this case about?",
+                                            "actor_id": "nisha", "matter_id": "A"},
+                                 "plain", Shelf(), model, folder=Path(folder) / "r")
+            claims = result["state"]["claims"]
+            self.assertEqual([c["status"] for c in claims], ["supported"], strategy)
+            self.assertEqual(claims[0]["document_id"], "matter-a-petition")
+            asked = next(p for n, p in model.prompts if n == "findings")
+            self.assertIn("the text is given with the question", asked)
 
 
 if __name__ == "__main__":

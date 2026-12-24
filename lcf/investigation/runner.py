@@ -48,12 +48,16 @@ def second_reader(challenger: Actor, requester: Actor) -> Actor:
                                  if v in requester.allowed_visibility))
 
 
+def current_documents(item: dict, store: Store, actor: Actor) -> list[dict]:
+    """The newest version of each document of the matter that this person may read."""
+    return list({d["doc_id"]: d for d in store.documents(actor)
+                 if d["matter"] == item.get("matter_id", d["matter"])}.values())
+
+
 def question_text(item: dict, store: Store, actor: Actor) -> str:
     names = item.get("context_versions")
     if names is None:  # a new question: whatever is current and readable
-        current = {d["doc_id"]: d for d in store.documents(actor)
-                   if d["matter"] == item.get("matter_id", d["matter"])}
-        documents = list(current.values())
+        documents = current_documents(item, store, actor)
     else:
         documents = [store.document(*name.split(":")) for name in names]
     lines = [item["question"] + MATTER_HEADING]
@@ -78,6 +82,10 @@ def given_passages(item: dict, retriever: Retriever) -> dict:
         hit = retriever.judgment(offered["document_id"], offered["start"], offered["end"],
                                  found_by="offered")
         found[hit["evidence_id"]] = hit
+    if item.get("context_versions") is None:  # a new question may be about the matter itself
+        for doc in current_documents(item, retriever.store, retriever.actor):
+            hit = retriever.document(doc["doc_id"], doc["version"], found_by="context")
+            found[hit["evidence_id"]] = hit
     return found
 
 
