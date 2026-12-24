@@ -58,14 +58,15 @@ class Jobs:
                fingerprint: str, params: dict) -> tuple[dict, bool]:
         """Return (job, is_new). The same request never starts a second run."""
         with self.lock:
+            same = None
             if request_key:
                 same = self._rows("SELECT * FROM jobs WHERE actor_id=? AND request_key=?",
                                   actor_id, request_key)
                 if same and same[0]["fingerprint"] != fingerprint:
                     raise ValueError("That request_key was already used for a different request")
-            else:
-                same = self._rows(
-                    f"SELECT * FROM jobs WHERE fingerprint=? AND status IN {OPEN}", fingerprint)
+            # Pressing the button twice, each time with a new key, must not queue a second run.
+            same = same or self._rows(
+                f"SELECT * FROM jobs WHERE fingerprint=? AND status IN {OPEN}", fingerprint)
             if same:
                 return same[0], False
             investigation_id = uuid.uuid4().hex

@@ -122,6 +122,13 @@ class Api(unittest.TestCase):
         self.assertTrue(second["duplicate"])
         self.assertEqual(self.start(request_key="k1", strategy="react").status_code, 409)
 
+    def test_pressing_the_button_twice_does_not_queue_a_second_run(self):
+        self.model.fail = 1  # leaves the first run paused, so still open
+        first = self.start(request_key="a").json()
+        second = self.start(request_key="b").json()
+        self.assertEqual(second["investigation_id"], first["investigation_id"])
+        self.assertTrue(second["duplicate"])
+
     def test_a_stopped_run_ends_and_never_comes_back(self):
         self.model.fail = 1
         investigation_id = self.start().json()["investigation_id"]

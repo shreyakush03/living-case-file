@@ -10,7 +10,7 @@ from ..config import DATA_ROOT
 from ..library import Library, read_jsonl
 from ..llm import LLMError
 from ..policy import Actor
-from ..store import Store
+from ..store import AREAS, Store
 from ..story import DOCUMENT_KIND, load_actors, load_initial, make_actor
 from .evidence import Retriever
 from .graphs import deadline, run
@@ -63,6 +63,32 @@ def add_team(store: Store, people: dict, matter: str, org: str) -> None:
                        text=f"PEOPLE ON MATTER {matter}\n" + "\n".join(lines))
 
 
+def add_workspace(store: Store, records_from: Store, actor: Actor, matter: str) -> None:
+    """Tasks, dates, drafts and saved findings, as a document that can be cited.
+
+    Only what this person may read, and nothing marked lawyer private, so a question
+    about progress has something to stand on.
+    """
+    lines, levels = [], set()
+    for area in (*AREAS, "findings"):  # "findings" is living.AREA
+        for name, record in records_from.records(area, actor).items():
+            if record["matter"] != matter or record["visibility"] == "lawyer_private":
+                continue
+            value = record["value"]
+            if isinstance(value, dict):
+                value = "; ".join(f"{k}: {v}" for k, v in value.items()
+                                  if k in ("title", "owner", "due", "at", "status", "claim",
+                                           "state", "text", "value") and v)
+            lines.append(f"{area} {name.split('/')[-1]}: {value}")
+            levels.add(record["visibility"])
+    if lines:
+        store.add_document(
+            doc_id=f"matter-{matter.lower()}-workspace", version="v1", org=actor.org,
+            matter=matter, kind="document",
+            visibility="team_internal" if "team_internal" in levels else "matter_shared",
+            text=f"WORK RECORDED ON MATTER {matter}\n" + "\n".join(lines))
+
+
 def question_text(item: dict, store: Store, actor: Actor) -> str:
     names = item.get("context_versions")
     if names is None:  # a new question: whatever is current and readable
@@ -100,7 +126,8 @@ def given_passages(item: dict, retriever: Retriever) -> dict:
 
 def run_one(strategy: str, item: dict, profile: str, library: Library, client, *,
             folder: Path, budget=None, resume=False, answer=None, human_review=False,
-            on_step=None, matter_file: Path | None = None, knowledge: str = "") -> dict:
+            on_step=None, matter_file: Path | None = None, knowledge: str = "",
+            records_file: Path | None = None) -> dict:
     """matter_file is a lasting matter to start from. The run works on a copy of it."""
     people = load_actors(DATA_ROOT)
     actor = make_actor(people[item["actor_id"]])
@@ -115,11 +142,17 @@ def run_one(strategy: str, item: dict, profile: str, library: Library, client, *
             deliver(store, CURRENT)
         if item.get("context_versions") is None:
             add_team(store, people, matter, actor.org)
+            lasting = records_file and Path(records_file).exists()
+            records = Store(records_file) if lasting else store
+            add_workspace(store, records, actor, matter)
+            if lasting:
+                records.close()
     try:
         retriever = Retriever(library, store, actor, profile)
         state = new_state(question_text(item, store, actor), actor=actor, matter=matter,
                           strategy=strategy, profile=profile, budget=budget,
                           investigation_id=folder.name, matter_knowledge=knowledge)
+        state["own"] = item.get("context_versions") is None
         state["evidence"] = given_passages(item, retriever)
         challenger = second_reader(make_actor(people[CHALLENGER]), actor)
         deps = Deps(store, retriever, client, deadline(),

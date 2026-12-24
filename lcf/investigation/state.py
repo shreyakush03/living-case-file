@@ -47,6 +47,8 @@ class InvestigationState(TypedDict, total=False):
     unavailable: Annotated[list, append]
     previous_findings: Annotated[list, append]
     findings: dict
+    own: bool                                 # a person's own question, not an assignment one
+    gaps: list                                # what the investigator says it still has to find
     route: str                                # how "auto" decided to handle the question
     enquiries: list                           # searches still to be run this round
     actions: int                              # choices made by the ReAct strategy

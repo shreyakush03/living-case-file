@@ -305,3 +305,7 @@ case?" went through a full certificate investigation. Now the investigator decid
 The four strategies in the comparison are unchanged, and "auto" is not one of them. A person can
 still choose a strategy by hand. A run can be ended with **Stop**
 (`POST /investigations/{id}/stop`).
+
+In the research route each step sees what was already done and what is still unknown, and can
+search, follow a citation, read another part of a judgment or open a matter document. Details and
+limits are under "Audit of the investigation engine" in `FINDINGS.md`.

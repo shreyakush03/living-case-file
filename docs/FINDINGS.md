@@ -197,3 +197,24 @@ searches about the certificate and the date of Horizon's response. With the loca
 (qwen3.5:4b) its first two requests took 57 and 82 seconds. The strategy had been chosen by hand
 and nothing in it could notice that the question was simple. The "auto" way now decides that first.
 It has been tested with a scripted model only, so how well a real model chooses is not yet known.
+
+## Audit of the investigation engine (24 December)
+
+No questions or search words are written into the engine: the model writes every search. The
+problems were in what the model was given and allowed to do. Seen in real runs with qwen3.5:4b:
+
+| Problem | What happened | Fix |
+| --- | --- | --- |
+| The matter's documents were joined to the question | "how many people are working on this case?" searched judgments about the certificate | For a person's own question the documents are background and the question comes last |
+| No record of its earlier steps | It opened the same cited case twice, about 90 seconds a time | Earlier steps and their results are shown; code refuses a repeat; two empty steps end the search |
+| Only the matching passage of a judgment could be read | A relevant case could not be examined further | New action: read another part of a judgment |
+| A cited case could only be opened by its citation | Giving its ID found nothing | Either works |
+| Work records were not evidence | "what is progress so far" was sent to research judgments | Tasks, dates, drafts and saved findings are given as a citable document, private ones left out |
+| Nothing carried open questions forward | Each step started again from the passages | It states what is still unknown; this is shown next step and in the report |
+| The app sends a new key on each click | One question was queued three times | An identical open run is returned instead |
+
+Still limited: it can only use this matter's documents and the 230 supplied judgments; the judgment
+search matches words, not meaning (the supplied vectors need the 2 GB BGE-M3 model, not installed);
+replaced document versions cannot be cited; a small local model is slow and may choose badly. The
+tests use a scripted model, so they show the engine carries dynamic choices, not that a model makes
+good ones. `python -m evals.unseen_questions` checks that with a real model.

@@ -71,6 +71,21 @@ class Retriever:
                        end=end if end is not None else start + PASSAGE, title=record["title"],
                        found_by=found_by)
 
+    def within(self, document_id: str, words: str, have: set) -> dict | None:
+        """The part of one judgment that best matches the words and has not been read yet."""
+        self.library.judgment(document_id)  # refuse an unknown ID
+        wanted = set(re.findall(r"[a-z0-9]{3,}", words.lower()))
+        parts = [c for c in self.library._profile(self.profile)["chunks"]
+                 if c["document_id"] == document_id]
+        parts.sort(key=lambda c: -len(wanted & set(re.findall(r"[a-z0-9]{3,}",
+                                                              c["text"].lower()))))
+        for part in parts:
+            item = self.judgment(document_id, part["source_start"], part["source_end"],
+                                 found_by=words)
+            if item["evidence_id"] not in have:
+                return item
+        return None
+
     # --- matter documents (permission checked) --------------------------------
     def document_record(self, document_id: str, version: str | None = None) -> dict:
         doc = self.store.document(document_id, version)

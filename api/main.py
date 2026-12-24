@@ -146,7 +146,8 @@ class Engine:
                 living.open_matter(self.matter_root).close()
                 shared["matter_file"] = self.matter_root / "state.db"
             result = run_one(params["strategy"], params["item"], params["profile"], self.library,
-                             self.client_factory(), budget=params["budget"], **shared)
+                             self.client_factory(), budget=params["budget"],
+                             records_file=self.matter_root / "state.db", **shared)
             if (params.get("remember") and result["status"] == "finished"
                     and self.jobs.get(job["id"])["status"] != "stopped"):
                 self._remember(job, params, result)
