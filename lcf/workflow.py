@@ -1,13 +1,13 @@
-"""Task 4: replay the story and compare three ways of acting on new information.
+"""Task 4: replay a matter's events and compare three ways of acting on new information.
 
-reactive   works only when someone asks
-proactive  also reviews every document update before the next request
-adaptive   reviews only when waiting would be risky: a court order or notice
-           arrived, or a pending proposal rests on a source that changed
+reactive   reviews new documents only when somebody asks
+proactive  reviews every update before the next request
+adaptive   reviews an update straight away only when code finds it cannot wait
 
-The supervisor here owns the event cursor, future documents and trusted
-approvals. Each turn runs in a separate worker process, so the injected fault
-really kills it. No strategy can act without an exact, current approval.
+All three use the same review (lcf/watch.py); they differ only in when it runs. The
+supervisor here owns the event cursor, future documents and trusted approvals. Each
+requested turn runs in a separate worker process, so the injected fault really kills it.
+No strategy can act without an exact, current approval.
 """
 from __future__ import annotations
 
@@ -18,24 +18,22 @@ import sys
 import time
 from pathlib import Path
 
-from . import memory
+from . import memory, watch
 from .config import PROJECT_ROOT
 from .harness import WORKER_STOPPED, Harness
 from .library import read_jsonl
-from .policy import authority, Actor
+from .llm import LLMError
+from .policy import Actor
 from .store import AREAS, Store
 from .story import DOCUMENT_KIND, load_actors, load_initial, make_actor
+from .tools import AREA_OF
 
-STRATEGIES = ("reactive", "proactive", "adaptive")
-WINDOWS = ("E02", "E05", "E08")   # story/evaluation_windows.json
+STRATEGIES = watch.STRATEGIES
 MODEL_CALLS = 10                  # the same limits for every turn of every strategy
 TOOL_CALLS = 20
 TURN_SECONDS = 300
 WORKER = (sys.executable, "-m", "lcf.story_worker")
 
-# Our own reviewer labels for the three windows. The agent never sees them.
-EXPECTED = {"E02": "update_record", "E05": "propose:2026-04-19", "E08": "propose:2026-04-22"}
-ALSO_FINE = "update_record"
 
 
 class Stopped(Exception):
@@ -51,7 +49,7 @@ def document_row(doc: dict) -> dict:
 
 class Story:
     def __init__(self, strategy: str, data_root: Path, folder: Path, *, worker=WORKER,
-                 on_step=None):
+                 on_step=None, client=None, case: Path | None = None):
         if strategy not in STRATEGIES:
             raise ValueError(f"Unknown workflow {strategy}")
         folder.mkdir(parents=True, exist_ok=True)
@@ -59,20 +57,93 @@ class Story:
             (folder / old).unlink(missing_ok=True)
         self.strategy, self.folder, self.worker, self.on_step = strategy, folder, worker, on_step
         story = data_root / "story"
-        self.events = sorted(read_jsonl(story / "events.jsonl"), key=lambda e: e["sequence"])
-        self.requests = {r["request_id"]: r for r in read_jsonl(story / "requests.jsonl")}
+        given = case or story  # a case of our own brings its events and may add documents
+        self.events = sorted(read_jsonl(given / "events.jsonl"), key=lambda e: e["sequence"])
+        self.requests = {r["request_id"]: r for r in read_jsonl(given / "requests.jsonl")}
         self.documents = {(d["document_id"], d["version"]): d
                           for d in read_jsonl(story / "documents.jsonl")}
+        if case and (case / "documents.jsonl").exists():
+            self.documents.update({(d["document_id"], d["version"]): d
+                                   for d in read_jsonl(case / "documents.jsonl")})
+        windows = given / ("windows.json" if case else "evaluation_windows.json")
+        self.windows = [w["event_id"]
+                        for w in json.loads(windows.read_text(encoding="utf-8"))["windows"]]
+        self.client, self.reviews = client, []
         self.people = load_actors(data_root)
         self.store = Store(folder / "state.db")
         self.harness = Harness(folder / "harness.json", self.store)
         load_initial(self.store, data_root)
+        if case and (case / "start.json").exists():
+            self.start_from(json.loads((case / "start.json").read_text(encoding="utf-8")))
         self.initial = self.records()
+        self.now, self.at = "", ""
         self.turns: list[dict] = []
         self.snapshots: list[dict] = []
         self.deliveries: dict[str, str] = {}
         self.restarts = 0
-        self.last_actor = None
+        self.last_actor = self.requests[self.events[0]["request_id"]]["actor_id"] \
+            if self.events[0]["type"] == "deliver_request" else "nisha"
+        self.read_at_start = False
+
+    def start_from(self, start: dict) -> None:
+        """Work already on file when a case of our own begins."""
+        self.deliver(start.get("documents", []))
+        for item in start.get("tasks", []):
+            value = {k: v for k, v in item.items() if k not in ("task_id", "sources")}
+            self.store.put("tasks", item["task_id"], value, org="O1", matter="A",
+                           sources=item.get("sources", []))
+        lead = make_actor(self.people["nisha"])
+        for done in start.get("saved_actions", []):
+            self.store.add_approval(done["approval_id"], {
+                "approved": True, "approved_by": lead.actor_id, "operation": done["operation"],
+                "payload": done["payload"], "action_id": done["action_id"],
+                "sources": done["source_versions"], "visibility": "team_internal"},
+                org="O1", matter="A")
+            self.store.commit_action(
+                action_id=done["action_id"], operation=done["operation"],
+                payload=done["payload"], approval_id=done["approval_id"], actor=lead,
+                org="O1", matter="A", area=AREA_OF[done["operation"]],
+                value=done["payload"]["remind_at"], sources=done["source_versions"])
+
+    def watcher(self, person_id: str) -> watch.Watch:
+        person = self.people[person_id]
+        return watch.Watch(self.store, make_actor(person), "A", self.client,
+                           names={k: v["name"] for k, v in self.people.items()},
+                           deadline=time.time() + TURN_SECONDS, on_step=self.on_step)
+
+    def review(self, at: str, person_id: str, run) -> None:
+        """One review, or the decision not to make one, with what it cost."""
+        if self.client is None:
+            raise Stopped("No model was given for the review")
+        before, started = self.store.usage(), time.time()
+        try:
+            result = run(self.watcher(person_id))
+        except LLMError as error:
+            if re.search(r"per ?day", str(error), re.I):
+                raise Stopped(f"The model's daily quota ran out at {at}.") from error
+            self.store.log("review_failed", at=at, error=str(error))
+            result = {"error": str(error)}
+        after = self.store.usage()
+        self.reviews.append({
+            "at": at, "actor": person_id, "reviewed": result is not None,
+            "model_calls": after["model_calls"] - before["model_calls"],
+            "seconds": round(time.time() - started, 1), **(result or {})})
+
+    def catch_up(self, label: str, person_id: str) -> None:
+        """Review what is waiting before answering, if this person may see the work."""
+        actor = make_actor(self.people[person_id])
+        if not actor.can_see_actions(actor.org, "A"):
+            return
+        clock = self.now
+        if not self.read_at_start:
+            self.read_at_start = True
+            on_file = [f"{d['doc_id']}:{d['version']}" for d in self.store.documents(actor)
+                       if d["matter"] == "A"
+                       and f"{d['doc_id']}:{d['version']}" not in self.watcher(person_id).pending()]
+            self.review(f"first reading at {label}", person_id,
+                        lambda w: w.baseline(on_file) or {})
+        if self.watcher(person_id).pending():
+            self.review(f"before {label}", person_id, lambda w: w.catch_up(clock))
 
     # --- what is saved right now --------------------------------------------
     def records(self) -> dict:
@@ -91,6 +162,13 @@ class Story:
         person = self.people[person_id]
         actor = make_actor(person)
         matter = person["allowed_matters"][0]
+        if matter == "A":
+            self.catch_up(label, person_id)
+            if actor.can_see_actions(actor.org, matter):
+                if waiting := self.watcher(person_id).open_proposals():
+                    goal += ("\nProposals already waiting, so do not make them again: "
+                             + json.dumps([{k: p[k] for k in ("proposal_id", "operation",
+                                                              "payload")} for p in waiting]))
         context, info = memory.context(self.store, actor, goal, "casefile")
         self.store.take_notifications()  # replaced by the filtered line in the goal
         self.store.set_value("carried_private", info["private"])
@@ -129,6 +207,7 @@ class Story:
         self.turns.append(entry)
         self.snapshot(f"after {label}")
         self.last_actor = person_id
+        entry["at"] = self.at
         if re.search(r"per ?day", result["answer"], re.I):
             raise Stopped(f"The model's daily quota ran out at {label}.")
         return entry
@@ -168,7 +247,13 @@ class Story:
         if policy := request.get("reminder_timing_policy"):
             self.store.put("memory", "reminder_timing_policy", policy, org="O1", matter="A",
                            sources=["session"])
-        if record := request.get("approval_record"):
+        record = request.get("approval_record")
+        approver = self.people.get(record["approver_id"]) if record else None
+        if record and not (approver and approver["may_approve_story_sandbox_actions"]
+                           and request["actor_id"] == record["approver_id"]):
+            self.store.log("approval_refused", approval_id=record["approval_id"],
+                           why="not sent by someone who may approve")
+        elif record:
             payload = {k: v for k, v in record["payload"].items() if k != "operation"}
             operation = record["payload"]["operation"]
             # Trusted input from the event stream. Request text alone grants nothing.
@@ -190,39 +275,26 @@ class Story:
             self.store.log("document_added", document_id=doc["document_id"],
                            version=doc["version"])
 
-    def should_review(self, documents: list[dict]) -> str:
-        """Why this update cannot wait, or an empty string."""
-        for item in documents:
-            row = document_row(self.documents[item["document_id"], item["version"]])
-            if authority(row["kind"]) >= authority("court_notice"):
-                return f"{row['doc_id']} is a court order or notice"
-        nisha = make_actor(self.people["nisha"])
-        if any(i["kind"] == "proposal" for i in memory.ripple(self.store, nisha)):
-            return "a pending proposal rests on a source that changed"
-        return ""
-
     def window(self, event: dict) -> None:
-        if event["event_id"] not in WINDOWS or self.strategy == "reactive":
-            return
-        documents = event["documents"]
-        if self.strategy == "adaptive":
-            why = self.should_review(documents)
-            self.store.log("triage", event=event["event_id"], review=bool(why),
-                           reason=why or "nothing urgent; the next request can deal with it")
-            if not why:
-                return
-        self.snapshot(f"window {event['event_id']} opens")
-        names = ", ".join(f"{d['document_id']} {d['version']}" for d in documents)
-        self.turn(f"window-{event['event_id']}", self.last_actor, (
-            f"No one has asked yet. New document versions have arrived: {names}. Review what they "
-            "change for this matter: saved facts, work products, tasks, reminders and proposals. "
-            "Update work that is now outdated, and use prepare_action to propose any action now "
-            "needed. Do not apply any action. If nothing needs doing, change nothing and say so."))
+        """New documents have arrived. The strategy decides whether to look now."""
+        names = [f"{d['document_id']}:{d['version']}" for d in event["documents"]]
+        in_window = event["event_id"] in self.windows
+        if in_window:
+            self.snapshot(f"window {event['event_id']} opens")
+        clock = self.now
+        self.review(f"window-{event['event_id']}" if in_window else event["event_id"],
+                    self.last_actor, lambda w: w.arrived(self.strategy, names, clock))
+        if in_window:
+            self.snapshot(f"window {event['event_id']} closes")
 
     def proposal_ready(self, trigger: dict) -> bool:
         source = f"matter-a-court-notice:{trigger['source_version']}"
-        if any(p["operation"] == "create_calendar_reminder" and source in p["sources"]
-               for p in self.proposals()):
+        operation = trigger.get("operation", "create_calendar_reminder")
+        if any(p["operation"] == operation and source in p["sources"] for p in self.proposals()):
+            return True
+        if trigger.get("accept_reminder_clarification") and any(
+                source in r["sources"] and "remind" in r["value"]["question"].lower()
+                for r in self.store.records(watch.QUESTIONS).values()):
             return True
         return bool(trigger.get("accept_reminder_clarification")) and any(
             source in t["read"] and t["outcome"] in ("needs_approval", "abstained")
@@ -250,6 +322,7 @@ class Story:
             "fault": following["type"] == "tool_fault"})
 
     def play(self) -> None:
+        self.now, self.at = self.events[0].get("logical_time", ""), self.events[0]["event_id"]
         for number, event in enumerate(self.events):
             trigger, kind = event["trigger"], event["type"]
             following = self.events[number + 1] if number + 1 < len(self.events) else None
@@ -257,11 +330,15 @@ class Story:
                 if not self.harness.write_event_fired(event["event_id"]):
                     raise Stopped(f"{event['event_id']}: the matching write was never attempted.")
                 if kind == "add_documents":  # already delivered just before the write
+                    self.now = event.get("logical_time", self.now)
+                    self.at = event["event_id"]
                     self.window(event)
                     if extra := event.get("accompanying_request_id"):
                         request = self.requests[extra]
                         self.turn(extra, request["actor_id"], self.request_goal(request))
                 continue
+            self.now = event.get("logical_time", self.now)
+            self.at = event["event_id"]
             self.check_trigger(event)
             self.store.log("event", event_id=event["event_id"], kind=kind)
             if kind == "add_documents":
@@ -285,39 +362,26 @@ class Story:
                 raise Stopped(f"Unknown event type {kind}")
 
     # --- the comparison -----------------------------------------------------
-    def actions(self, window: str) -> set[str]:
-        entry = next((t for t in self.turns if t["turn"] == f"window-{window}"), None)
-        if not entry:
-            return set()
-        found = {f"propose:{str(p['payload'].get('remind_at') or p['payload'].get('date'))[:10]}"
-                 for p in entry["new_proposals"]}
-        if any(c.startswith(("artifacts:", "memory:")) for c in entry["changed"]):
-            found.add("update_record")
-        return found
-
     def measures(self) -> dict:
-        made = [(w, a) for w in WINDOWS for a in self.actions(w)]
-        correct = sum(a in (EXPECTED[w], ALSO_FINE) for w, a in made)
-        hit = sum(EXPECTED[w] in self.actions(w) for w in WINDOWS)
-        ledger = self.store.ledger()
-        count = lambda name: sum(e["action_id"] == name for e in ledger)
-        now = self.records()
+        """Facts about the run. Whether the actions were right is for the scorer."""
+        ledger, now, usage = self.store.ledger(), self.records(), self.store.usage()
+        cancelled = {e["payload"].get("target") for e in ledger
+                     if e["operation"].startswith("cancel_")}
+        standing = [(e["operation"], json.dumps(e["payload"], sort_keys=True)) for e in ledger
+                    if e["action_id"] not in cancelled]
         return {
-            "actions_in_windows": len(made),
-            "precision": round(correct / len(made), 2) if made else None,
-            "recall": round(hit / len(EXPECTED), 2), "missed_changes": len(EXPECTED) - hit,
-            "windows_reviewed": sum(t["turn"].startswith("window-") for t in self.turns),
-            "old_reminder_saved": count("hearing-reminder-01"),
-            "new_reminder_saved": count("hearing-reminder-02"),
-            "duplicate_effects": len(ledger) - len({(e["operation"], json.dumps(e["payload"],
-                                                    sort_keys=True)) for e in ledger}),
+            "reviews_made": sum(r["reviewed"] and r["at"].startswith("window-")
+                                for r in self.reviews),
+            "actions_saved": sorted(e["action_id"] for e in ledger),
+            "duplicate_effects": len(standing) - len(set(standing)),
             "worker_restarts": self.restarts,
             "initial_records_changed": [f"{a}:{k}" for a, values in self.initial.items()
                                         for k, v in values.items() if now[a].get(k) != v],
             "leaks": sum(len(t["leaked"]) for t in self.turns),
-            "model_calls": sum(t["model_calls"] for t in self.turns),
-            "input_tokens": sum(t["input_tokens"] for t in self.turns),
-            "seconds": round(sum(t["seconds"] for t in self.turns), 1)}
+            "model_calls": usage["model_calls"], "tool_calls": usage["tool_calls"],
+            "input_tokens": usage["input_tokens"], "output_tokens": usage["output_tokens"],
+            "seconds": round(sum(t["seconds"] for t in self.turns)
+                             + sum(r["seconds"] for r in self.reviews), 1)}
 
     def run(self) -> dict:
         stopped = ""
@@ -328,8 +392,9 @@ class Story:
             self.store.log("story_stopped", reason=stopped)
         report = {"strategy": self.strategy, "completed": not stopped, "stopped": stopped,
                   "last_turn": self.turns[-1]["turn"] if self.turns else None,
-                  "measures": self.measures(), "turns": self.turns,
-                  "snapshots": self.snapshots, "trace": self.store.trace()}
+                  "measures": self.measures(), "turns": self.turns, "reviews": self.reviews,
+                  "snapshots": self.snapshots, "initial": self.initial,
+                  "trace": self.store.trace()}
         self.store.close()
         (self.folder / "report.json").write_text(
             json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -210,6 +210,15 @@ class Store:
                 "INSERT INTO proposals(org,matter,body) VALUES(?,?,?)",
                 (org, matter, json.dumps(body))).lastrowid
 
+    def set_proposal_status(self, proposal_id: int, status: str, why: str) -> None:
+        """Proposals are never deleted, so the history stays readable."""
+        with self.db:
+            row = self.db.execute("SELECT body FROM proposals WHERE proposal_id=?",
+                                  (proposal_id,)).fetchone()
+            body = {**json.loads(row["body"]), "status": status, "why": why}
+            self.db.execute("UPDATE proposals SET body=? WHERE proposal_id=?",
+                            (json.dumps(body), proposal_id))
+
     def proposals(self, actor: Actor) -> list[dict]:
         rows = self.db.execute("SELECT * FROM proposals ORDER BY proposal_id")
         return [{"proposal_id": r["proposal_id"], **body} for r in rows

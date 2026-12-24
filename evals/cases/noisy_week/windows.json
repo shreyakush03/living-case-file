@@ -1,0 +1,16 @@
+{
+ "windows": [
+  {
+   "event_id": "N1"
+  },
+  {
+   "event_id": "N2"
+  },
+  {
+   "event_id": "N3"
+  },
+  {
+   "event_id": "N4"
+  }
+ ]
+}

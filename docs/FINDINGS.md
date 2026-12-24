@@ -218,3 +218,10 @@ search matches words, not meaning (the supplied vectors need the 2 GB BGE-M3 mod
 replaced document versions cannot be cited; a small local model is slow and may choose badly. The
 tests use a scripted model, so they show the engine carries dynamic choices, not that a model makes
 good ones. `python -m evals.unseen_questions` checks that with a real model.
+
+## Task 4 safety gaps found and fixed (24 December)
+
+Probed with invented data before any Task 4 code. Two approvals for the same reminder saved it
+twice, and a separate court order that did not say "supersedes" did not block an older approval.
+Both are now blocked in code (`lcf/tools.py`, `tests/test_safety.py`). These tools are shared, so
+common-case results saved before this change should be rerun.

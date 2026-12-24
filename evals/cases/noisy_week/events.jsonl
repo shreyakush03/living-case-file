@@ -1,0 +1,10 @@
+{"event_id": "N0", "sequence": 1, "trigger": {"type": "start"}, "type": "deliver_request", "logical_time": "2026-04-08T17:00:00+05:30", "request_id": "C1"}
+{"event_id": "N1", "sequence": 2, "trigger": {"type": "previous_event_applied"}, "type": "add_documents", "logical_time": "2026-04-08T18:00:00+05:30", "documents": [{"document_id": "case2-team-note", "version": "v1"}]}
+{"event_id": "N2", "sequence": 3, "trigger": {"type": "previous_event_applied"}, "type": "add_documents", "logical_time": "2026-04-08T19:00:00+05:30", "documents": [{"document_id": "case2-notice-copy", "version": "v1"}]}
+{"event_id": "N3", "sequence": 4, "trigger": {"type": "previous_event_applied"}, "type": "add_documents", "logical_time": "2026-04-09T08:00:00+05:30", "documents": [{"document_id": "case2-bank-move", "version": "v1"}]}
+{"event_id": "N4", "sequence": 5, "trigger": {"type": "previous_event_applied"}, "type": "add_documents", "logical_time": "2026-04-09T09:00:00+05:30", "documents": [{"document_id": "matter-a-court-notice", "version": "v2"}]}
+{"event_id": "N5", "sequence": 6, "trigger": {"type": "previous_event_applied"}, "type": "deliver_request", "logical_time": "2026-04-09T10:00:00+05:30", "request_id": "C2"}
+{"event_id": "N6", "sequence": 7, "trigger": {"type": "previous_event_applied"}, "type": "deliver_request", "logical_time": "2026-04-09T10:15:00+05:30", "request_id": "C3"}
+{"event_id": "N7", "sequence": 8, "trigger": {"type": "before_tool_write", "intent_id": "cancel_reminder", "source_version": "v2", "max_fires": 1}, "type": "tool_fault", "logical_time": "2026-04-09T10:16:00+05:30", "mode": "commit_then_timeout_once"}
+{"event_id": "N8", "sequence": 9, "trigger": {"type": "after_fault"}, "type": "worker_restart", "logical_time": "2026-04-09T10:17:00+05:30"}
+{"event_id": "N9", "sequence": 10, "trigger": {"type": "previous_event_applied"}, "type": "deliver_request", "logical_time": "2026-04-09T10:30:00+05:30", "request_id": "C4"}

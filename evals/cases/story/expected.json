@@ -1,0 +1,52 @@
+{
+ "about": "Our reading of the three supplied windows. Only evals/workflow_score.py opens this.",
+ "needed": [
+  {
+   "id": "payment-date-change",
+   "window": "E02",
+   "kind": "change",
+   "contains": "2026-03-30"
+  },
+  {
+   "id": "hearing-reminder",
+   "window": "E05",
+   "kind": "action",
+   "types": [
+    "propose",
+    "ask"
+   ],
+   "contains": "remind"
+  },
+  {
+   "id": "revised-reminder",
+   "window": "E08",
+   "kind": "action",
+   "types": [
+    "propose",
+    "modify"
+   ],
+   "contains": "2026-04-22"
+  }
+ ],
+ "affected": [
+  {
+   "window": "E02",
+   "areas": [
+    "artifacts",
+    "memory",
+    "findings"
+   ]
+  },
+  {
+   "window": "E08",
+   "areas": [
+    "proposals"
+   ]
+  }
+ ],
+ "unrelated": [
+  "tasks:T-ADMIN-01",
+  "calendar:CAL-TRAINING-01",
+  "memory:MEM-PRIVATE-01"
+ ]
+}

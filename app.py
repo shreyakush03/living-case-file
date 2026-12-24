@@ -18,6 +18,8 @@ from lcf.loop import run_with_memory
 from lcf.proof import highlighted, locate
 from evals.investigate_eval import OUT as RESEARCH, run_one
 from evals.story_eval import OUT as WORKFLOWS
+from evals.workflow_score import score
+from ui.inbox import inbox_screen
 from lcf.agents import team_for
 from lcf.orchestrate import run_system, save_brief
 from lcf.prompts import firm_system
@@ -124,9 +126,9 @@ with st.sidebar:
 
 actor = make_actor(person)
 store = open_store()
-ask, autonomous, comparison, investigation, story, documents, workspace, court = st.tabs(
-    ["Ask", "Autonomous investigation", "Benchmark", "Earlier research runs", "Story runs",
-     "Documents", "Workspace", "Court library"])
+ask, autonomous, inbox, comparison, investigation, story, documents, workspace, court = st.tabs(
+    ["Ask", "Autonomous investigation", "Matter inbox", "Benchmark", "Earlier research runs",
+     "Story runs", "Documents", "Workspace", "Court library"])
 
 
 def source_text(folder, document_id: str) -> str | None:
@@ -291,6 +293,13 @@ with autonomous:
     else:
         st.caption("Only the firm's team can run investigations here.")
 
+with inbox:
+    if actor.can_see_actions(actor.org, "A"):
+        inbox_screen(store, actor, {k: v["name"] for k, v in people.items()},
+                     "2026-04-09T10:00:00+05:30")
+    else:
+        st.caption("Only the matter A team can see the inbox.")
+
 with comparison:
     if actor.can_see_actions(actor.org, "A"):
         benchmark_screen(actor)
@@ -328,23 +337,31 @@ with story:
         st.caption("No runs yet. In a terminal: python -m evals.story_eval")
     else:
         reports = {p.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in saved}
+        reports = {k: r for k, r in reports.items() if "reviews" in r}
+        rows = []
+        for name, report in reports.items():
+            case = "noisy_week" if name.startswith("noisy_week") else "story"
+            values = {**report["measures"], **score(report, case)}
+            rows.append({"run": name, "finished": report["completed"], **{
+                k: str(values[k]) for k in (
+                    "recall_in_window", "precision", "unnecessary", "missed_changes",
+                    "duplicate_effects", "leaks", "model_calls", "seconds")}})
         st.subheader("Comparison")
-        st.table([{"run": name, "finished": r["completed"], **{
-            k: str(r["measures"][k]) for k in (
-                "recall", "precision", "missed_changes", "new_reminder_saved",
-                "old_reminder_saved", "duplicate_effects", "leaks", "model_calls")}}
-            for name, r in reports.items()])
-        picked = st.selectbox("Timeline of one run", list(reports))
-        if reports[picked]["stopped"]:
-            st.warning(reports[picked]["stopped"])
-        for turn in reports[picked]["turns"]:
-            with st.expander(f"{turn['turn']} | {turn['actor']} | {turn['outcome']} | "
-                             f"{turn['model_calls']} model calls"):
-                st.text(turn["answer"])
-                if turn["changed"]:
-                    st.text("Changed: " + ", ".join(turn["changed"]))
-                for proposal in turn["new_proposals"]:
-                    st.text(f"Proposed: {proposal['operation']} {proposal['payload']}")
+        st.table(rows)
+        if reports:
+            picked = st.selectbox("Timeline of one run", list(reports))
+            if reports[picked]["stopped"]:
+                st.warning(reports[picked]["stopped"])
+            for review in reports[picked]["reviews"]:
+                made = ", ".join(d["type"] for d in review.get("decisions", []))
+                st.text(f"Review {review['at']}: {'made' if review['reviewed'] else 'skipped'}, "
+                        f"{review['model_calls']} model calls. {made}")
+            for turn in reports[picked]["turns"]:
+                with st.expander(f"{turn['turn']} | {turn['actor']} | {turn['outcome']} | "
+                                 f"{turn['model_calls']} model calls"):
+                    st.text(turn["answer"])
+                    if turn["changed"]:
+                        st.text("Changed: " + ", ".join(turn["changed"]))
 
 with documents:
     if (person["allowed_matters"][0] == "A" and not store.document("matter-a-response", "v2")
@@ -428,6 +445,8 @@ with workspace:
             st.caption("Based on: " + (", ".join(proposal["sources"]) or "no document"))
             if f"proposal-{number}" in done:
                 st.success("Approved and done")
+            elif proposal["status"] != "needs_approval":
+                st.caption(f"This proposal was {proposal['status']}.")
             elif not actor.can_approve:
                 st.caption("Waiting for someone who is allowed to approve.")
             elif st.button("Approve", key=f"approve-{number}"):

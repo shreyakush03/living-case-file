@@ -1,0 +1,44 @@
+{
+ "about": "Invented case. Fixed before the first real model run. Only the scorer opens this.",
+ "needed": [
+  {
+   "id": "move-bank-task",
+   "window": "N3",
+   "kind": "action",
+   "types": [
+    "modify",
+    "propose"
+   ],
+   "contains": "2026-04-14"
+  },
+  {
+   "id": "cancel-reminder",
+   "window": "N4",
+   "kind": "action",
+   "types": [
+    "cancel",
+    "modify"
+   ],
+   "contains": "hearing-reminder-01"
+  }
+ ],
+ "affected": [
+  {
+   "window": "N3",
+   "areas": [
+    "tasks"
+   ]
+  },
+  {
+   "window": "N4",
+   "areas": [
+    "calendar"
+   ]
+  }
+ ],
+ "unrelated": [
+  "tasks:T-ADMIN-01",
+  "calendar:CAL-TRAINING-01",
+  "memory:MEM-PRIVATE-01"
+ ]
+}

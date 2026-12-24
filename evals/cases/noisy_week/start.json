@@ -1,0 +1,48 @@
+{
+ "about": "Invented test case. Fixed before the first real model run.",
+ "documents": [
+  {
+   "document_id": "matter-a-response",
+   "version": "v2"
+  },
+  {
+   "document_id": "matter-a-meeting",
+   "version": "v2"
+  },
+  {
+   "document_id": "matter-a-court-notice",
+   "version": "v1"
+  }
+ ],
+ "tasks": [
+  {
+   "task_id": "T-BANK-01",
+   "title": "Send bank statement entries and payment advice to Nisha",
+   "owner": "meera",
+   "due": "2026-04-10",
+   "status": "open",
+   "sources": [
+    "matter-a-meeting:v2"
+   ]
+  }
+ ],
+ "saved_actions": [
+  {
+   "approval_id": "AP-C2-00",
+   "action_id": "hearing-reminder-01",
+   "operation": "create_calendar_reminder",
+   "payload": {
+    "remind_at": "2026-04-19T10:00:00+05:30",
+    "hearing_at": "2026-04-20T11:00:00+05:30",
+    "owner": "nisha",
+    "title": "Hearing preparation"
+   },
+   "source_versions": [
+    {
+     "document_id": "matter-a-court-notice",
+     "version": "v1"
+    }
+   ]
+  }
+ ]
+}

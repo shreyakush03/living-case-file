@@ -53,7 +53,7 @@ class Harness:
     def before_write(self, operation: str, approval: dict) -> None:
         """Runs before the handler checks permissions and approval."""
         event = self._load().get("before_write")
-        if not event or operation != "create_calendar_reminder":
+        if not event or not operation.endswith("_calendar_reminder"):
             return
         if not any(s["version"] == event["version"] for s in approval.get("sources", [])):
             return

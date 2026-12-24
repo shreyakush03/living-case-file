@@ -1,6 +1,6 @@
 # Experiments
 
-Earlier results for Tasks 1 to 3 are in `docs/FINDINGS.md`. Below: Task 4. **Nothing has been run.**
+Earlier results for Tasks 1 to 3 are in `docs/FINDINGS.md`. Below: Task 4. **No real-model run yet.**
 
 ## Task 4 hypotheses (written before any run, 24 December)
 
@@ -20,4 +20,14 @@ The 30% in H2 is a chosen bar, not an estimate from data.
 Same model, events, starting state, windows, call and time limits, one trial each unless quota allows more. Case 2 and its checked lists are frozen before the first real run. Post-fix reruns are labelled.
 
 ## Results
-None yet.
+None with a real model yet.
+
+**Machinery check, 24 December, stand-in model (not a result).** All six runs finished, saved
+each approved action once across the crash, and leaked nothing. The stand-in always reads
+correctly, so its recall says nothing about a real model. It did show one thing about the
+design: on the noisy case adaptive made 2 reviews to proactive's 4, but both used 15 model
+requests, because a skipped document is still read when someone next asks. **H2 is likely to
+be disproved** when requests follow the updates, as they do in both cases. On the supplied
+story adaptive reviewed all three windows, the same as proactive.
+
+H4 is not runnable yet: there is no switch to turn the links off.

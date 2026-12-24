@@ -82,15 +82,33 @@ Try one case first by adding `--only C02` before `--agent`. Each run saves its
 state, trace and report in `results/runs`. Every case starts in a new folder. To
 reset the screen, press **Reset the matter**.
 
-## Task 4: the story replay
+## Task 4: the proactive matter assistant
 
-    python -m evals.story_eval              # reactive, proactive and adaptive
-    python -m evals.story_eval adaptive     # one of them
+    python -m evals.story_eval              # reactive, proactive and adaptive, on both cases
+    python -m evals.story_eval adaptive     # one workflow
+    python -m evals.story_eval noisy_week   # one case
 
-Results go to `results/workflow/` and show in the app's **Story runs** tab. Each turn runs in
-its own process, so the injected timeout stops a real worker, which is then restarted. The
-precision and recall labels in `lcf/workflow.py` (`EXPECTED`) are our own, not the assignment's,
-and the agent never sees them.
+A finished run is not repeated, so the same command carries on after a quota stop. To run
+again from the start, delete its folder under `results/workflow/`.
+
+**What it does with a new document** (`lcf/watch.py`):
+
+1. **Read.** The model lists who says what, each with an exact quotation that code checks.
+2. **Compare.** Code decides whether this replaces what the file holds or only disputes it.
+3. **Affect.** Code finds saved work that rests on the old value.
+4. **Decide.** The model proposes new, changed or cancelled actions, or asks a question. Code
+   checks each one. Nothing is saved until a person approves it.
+
+*Reactive* does this only when someone asks, *proactive* for every update, and *adaptive*
+only when an update could move something the file relies on.
+
+In the app, **Matter inbox** lets you deliver the updates yourself and approve or reject.
+**Story runs** compares finished runs. Each reviewable run keeps `report.json` (every review,
+turn and trace event) and `state.db` (saved work) in its folder.
+
+`evals/cases/story` holds our own checked list of what each window needs.
+`evals/cases/noisy_week` is a second case we invented, with its list. Only the scorer
+(`evals/workflow_score.py`) opens the lists.
 
 ## How it fits together
 

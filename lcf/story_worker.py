@@ -32,7 +32,8 @@ def main(folder: Path, client=None, library=None) -> None:
             sys.exit(str(error))
     tools = Tools(store, actor, available=MATTER_TOOLS, matter=turn["matter"],
                   max_calls=turn["tool_limit"],
-                  harness=Harness(folder / "harness.json", store), library=library)
+                  harness=Harness(folder / "harness.json", store), library=library,
+                  changes=True)
     run_agent(store, tools, client, run_id=turn["run_id"], goal=turn["goal"],
               max_model_calls=turn["model_limit"], deadline=turn["deadline"],
               system=firm_system(turn["name"], turn["role"]))

@@ -1,6 +1,6 @@
 # Task 4 plan: noticing changes and acting on them safely
 
-Updated 24 December 2026. **Proposed, waiting for approval. No code has changed.**
+Updated 24 December 2026. **Approved and built on 24 December, not yet run with a real model.** What differs from this plan: no links table (affected work is found from saved sources), the gate is code only, and the silence watch is not built.
 Research, gap analysis and ideas: TASK4_RESEARCH.md. Choices: DECISIONS.md.
 
 ## 0. Proposed direction: every piece of work knows what it rests on

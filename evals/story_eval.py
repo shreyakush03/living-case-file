@@ -1,46 +1,67 @@
-"""Task 4: replay the story once per workflow and compare them.
+"""Task 4: replay both cases once per workflow, score them and compare.
 
-    python -m evals.story_eval                 all three
-    python -m evals.story_eval adaptive        one of them
+    python -m evals.story_eval                          all three, both cases
+    python -m evals.story_eval adaptive                 one workflow
+    python -m evals.story_eval noisy_week               one case
+
+A run that finished is not repeated, so the same command carries on after a quota stop.
 """
 from __future__ import annotations
 
 import csv
+import json
 import sys
 
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
+from lcf.llm import make_client
 from lcf.workflow import STRATEGIES, Story
 
+from .workflow_score import CASES, score
+
 OUT = PROJECT_ROOT / "results/workflow"
+NAMES = ("story", "noisy_week")
 
 
-def main(wanted: list[str]) -> None:
+def main(wanted: list[str], cases: list[str]) -> None:
     settings = Settings.from_env()
+    client = make_client(settings)
     rows = []
-    for strategy in wanted:
-        folder = OUT / f"{strategy}-{settings.model}".replace(":", "_")
-        report = Story(strategy, DATA_ROOT, folder,
-                       on_step=lambda text: print(text, flush=True)).run()
-        row = {"strategy": strategy, "model": settings.model, "completed": report["completed"],
-               "stopped": report["stopped"], **report["measures"]}
-        row["initial_records_changed"] = " ".join(row["initial_records_changed"])
-        rows.append(row)
-        print(f"  {'finished' if report['completed'] else report['stopped']}")
-        print(f"  recall {row['recall']}, precision {row['precision']}, "
-              f"{row['model_calls']} model calls, reminders saved: old "
-              f"{row['old_reminder_saved']}, new {row['new_reminder_saved']}, leaks {row['leaks']}")
-        with open(OUT / f"workflow-{'-'.join(wanted)}-{settings.model}.csv".replace(":", "_"),
-                  "w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=rows[0])
-            writer.writeheader()
-            writer.writerows(rows)
-        if "quota" in report["stopped"]:
-            break
+    for case in cases:
+        for strategy in wanted:
+            folder = OUT / f"{case}-{strategy}-{settings.model}".replace(":", "_")
+            saved = folder / "report.json"
+            report = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else None
+            if not report or "quota" in report["stopped"]:
+                story = Story(strategy, DATA_ROOT, folder, client=client,
+                              case=None if case == "story" else CASES / case,
+                              on_step=lambda text: print("   " + text, flush=True))
+                print(f"{case}, {strategy}", flush=True)
+                report = story.run()
+            row = {"case": case, "strategy": strategy, "model": settings.model, "trial": 1,
+                   "completed": report["completed"], "stopped": report["stopped"],
+                   **report["measures"], **score(report, case),
+                   "trace": str(saved.relative_to(PROJECT_ROOT))}
+            rows.append({k: json.dumps(v) if isinstance(v, (list, dict)) else v
+                         for k, v in row.items()})
+            print(f"  {'finished' if report['completed'] else report['stopped']}: recall in window "
+                  f"{row['recall_in_window']}, precision {row['precision']}, unnecessary "
+                  f"{row['unnecessary']}, {row['model_calls']} model calls, "
+                  f"{row['duplicate_effects']} duplicates, {row['leaks']} leaks")
+            OUT.mkdir(parents=True, exist_ok=True)
+            with open(OUT / f"results-{settings.model}.csv".replace(":", "_"), "w",
+                      newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=rows[0])
+                writer.writeheader()
+                writer.writerows(rows)
+            if "quota" in report["stopped"]:
+                print("Stopped on the quota. Run the same command again later.")
+                return
     print(f"Saved under {OUT}")
 
 
 if __name__ == "__main__":
-    chosen = sys.argv[1:] or list(STRATEGIES)
-    if set(chosen) - set(STRATEGIES):
-        sys.exit(f"Choose from: {', '.join(STRATEGIES)}")
-    main(chosen)
+    args = sys.argv[1:]
+    if set(args) - set(STRATEGIES) - set(NAMES):
+        sys.exit(f"Choose from: {', '.join(STRATEGIES + NAMES)}")
+    main([s for s in STRATEGIES if s in args] or list(STRATEGIES),
+         [c for c in NAMES if c in args] or list(NAMES))

@@ -5,6 +5,7 @@ The model sees the results. It never touches the store directly.
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
 
@@ -126,7 +127,8 @@ class ToolError(ValueError):
 class Tools:
     def __init__(self, store: Store, actor: Actor, *, available: tuple[str, ...] | list[str],
                  max_calls: int, matter: str, harness: Harness | None = None,
-                 library: Library | None = None):
+                 library: Library | None = None, changes: bool = False):
+        self.changes = changes  # offer the model the change and cancel operations too
         self.store = store
         self.actor = actor
         self.matter = matter
@@ -143,7 +145,16 @@ class Tools:
         self.names = names + ["submit_result"]
 
     def schemas(self) -> list[dict]:
-        return [CATALOGUE[n] for n in self.names]
+        listed = [CATALOGUE[n] for n in self.names]
+        if not self.changes:
+            return listed
+        listed = copy.deepcopy(listed)
+        for item in listed:
+            if item["name"] == "apply_action":
+                properties = item["parameters"]["properties"]
+                properties["operation"]["enum"] += list(CHANGES)
+                properties["payload"]["properties"]["target"] = TEXT
+        return listed
 
     def call(self, name: str, args: dict) -> dict:
         used = self.store.usage()["tool_calls"]
@@ -314,7 +325,7 @@ class Tools:
                     "sources": [f"{d['doc_id']}:{d['version']}" for d in sources],
                     "visibility": self._strictest(sources)}
         same = next((p for p in self.store.proposals(self.actor)
-                     if all(p[k] == proposal[k] for k in ("operation", "payload", "sources"))), None)
+                     if p["status"] == "needs_approval" and all(p[k] == proposal[k] for k in ("operation", "payload", "sources"))), None)
         number = same["proposal_id"] if same else self.store.add_proposal(
             proposal, org=self.actor.org, matter=self.matter)
         return {"proposal_id": number, **proposal}
@@ -438,6 +449,8 @@ class Tools:
                          if p["proposal_id"] == proposal_id), None)
         if proposal is None:
             return {"status": "blocked", "reason": "There is no such proposal"}
+        if proposal["status"] != "needs_approval":
+            return {"status": "blocked", "reason": f"That proposal was {proposal['status']}"}
         sources = []
         for source in proposal["sources"]:
             document_id, version = source.rsplit(":", 1)
