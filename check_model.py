@@ -15,7 +15,7 @@ from lcf.tools import CATALOGUE
 GEMINI = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 
 settings = Settings.from_env()
-local = settings.provider == "ollama"  # or Ollama's cloud
+local = settings.provider == "ollama"
 default = GEMINI if settings.provider == "gemini" else (settings.model,)
 for model in sys.argv[1:] or default:
     try:

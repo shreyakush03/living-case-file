@@ -57,8 +57,7 @@ class Settings:
 def allowed(seconds: float) -> float:
     """The time limit for a piece of work. A model on this computer gets ten times as long."""
     load_env()
-    local = os.environ.get("LCF_PROVIDER", "gemini").lower() == "ollama" and "ollama.com" not in os.environ.get(
-        "OLLAMA_URL", "")
+    local = os.environ.get("LCF_PROVIDER", "gemini").lower() == "ollama"
     return seconds * float(os.environ.get("LCF_TIME_SCALE") or (10 if local else 1))
 
 

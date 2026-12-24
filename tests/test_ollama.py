@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -10,6 +11,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import free_model  # noqa: E402
 from lcf.config import Settings, allowed, model_folder  # noqa: E402
 from lcf.llm import LLMError, OllamaClient  # noqa: E402
 
@@ -85,21 +87,6 @@ class Ollama(unittest.TestCase):
         self.assertTrue(self.ask().tool_calls)
         self.assertNotIn("think", self.asked[1])
 
-    def test_the_key_goes_only_to_ollamas_own_address(self):
-        with mock.patch.dict(os.environ, {"OLLAMA_API_KEY": "secret"}):
-            self.assertEqual(OllamaClient(self.client.settings).headers, {})
-            cloud = OllamaClient(Settings("ollama", "m", None, 4096, "https://ollama.com"))
-            self.assertEqual(cloud.headers, {"Authorization": "Bearer secret"})
-            with mock.patch("lcf.llm.post_json", return_value={"message": {
-                    "content": "", "tool_calls": [{"function": {
-                        "name": "finding", "arguments": {"date": "x"}}}]}}) as sent:
-                cloud.generate("Answer.", [{"role": "user", "text": "?"}], [TOOL], "finding", 5)
-            self.assertEqual(sent.call_args.args[0], "https://ollama.com/api/chat")
-            self.assertEqual(len(sent.call_args.args[1]["tools"]), 1)
-        with mock.patch.dict(os.environ, {"OLLAMA_API_KEY": ""}):
-            with self.assertRaisesRegex(LLMError, "OLLAMA_API_KEY"):
-                OllamaClient(Settings("ollama", "m", None, 4096, "https://ollama.com"))
-
     def test_local_models_get_longer_and_a_folder_windows_accepts(self):
         with mock.patch.dict(os.environ, {"LCF_PROVIDER": "ollama"}):
             self.assertEqual(allowed(60), 600)
@@ -107,6 +94,27 @@ class Ollama(unittest.TestCase):
             self.assertEqual(allowed(60), 60)
         self.assertEqual(model_folder("qwen3.5:4b"), "qwen3.5_4b")
         self.assertEqual(model_folder("gemini-3.5-flash-lite"), "gemini-3.5-flash-lite")
+
+
+class Setup(unittest.TestCase):
+    def test_only_the_model_lines_of_the_env_file_change(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / ".env"
+            path.write_text("LCF_PROVIDER=gemini\nGEMINI_API_KEY=k1\n# note\nLCF_MODEL=old\n"
+                            "OLLAMA_URL=https://ollama.com\nLCF_API_TOKEN=a=b\n", encoding="utf-8")
+            free_model.write_env(path, "ollama", "qwen3.5:4b")
+            self.assertEqual(path.read_text(encoding="utf-8").splitlines(), [
+                "LCF_PROVIDER=ollama", "LCF_MODEL=qwen3.5:4b", "GEMINI_API_KEY=k1", "# note",
+                "LCF_API_TOKEN=a=b"])
+            free_model.write_env(path, "gemini", "gemini-3.5-flash-lite")
+            self.assertIn("GEMINI_API_KEY=k1", path.read_text(encoding="utf-8"))
+
+    def test_nothing_changes_when_ollama_is_not_running(self):
+        with mock.patch.object(free_model, "installed_models", return_value=None), \
+                mock.patch.object(free_model, "write_env") as written:
+            with self.assertRaisesRegex(SystemExit, "Nothing was changed"):
+                free_model.main(["local"])
+            written.assert_not_called()
 
 
 if __name__ == "__main__":

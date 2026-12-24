@@ -61,7 +61,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Put your Gemini key in `.env`. For a local model, set `LCF_PROVIDER=ollama` and `LCF_MODEL=qwen3.5:4b` there, then run `python check_model.py`.
+Put your Gemini key in `.env`. To use a free model on your own computer instead, install Ollama and run `python free_model.py local`. `python free_model.py gemini` goes back.
 Meaning-based search is optional: `pip install sentence-transformers`.
 
 ## Run
