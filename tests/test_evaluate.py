@@ -34,6 +34,15 @@ class Evaluate(unittest.TestCase):
         self.assertEqual(evaluate.final_outcome("create the reminder", result), [])
         self.assertTrue(evaluate.state_rules("create the reminder", result))
 
+    def test_success_is_not_claimed_for_an_action_that_was_never_saved(self):
+        said = {"outcome": "success"}
+        self.assertEqual(evaluate.confirm(said, [], [{"id": 1}], [])[0]["outcome"],
+                         "needs_approval")
+        self.assertEqual(evaluate.confirm(said, [], [], [{"type": "action_blocked"}])[0]["outcome"],
+                         "needs_approval")
+        self.assertEqual(evaluate.confirm(said, [{"action_id": "a"}], [{"id": 1}], [])[0], said)
+        self.assertEqual(evaluate.confirm(said, [], [], [])[0], said)
+
     def test_scores(self):
         rows = [{"failed": True, "x": ["p"]}, {"failed": True, "x": []},
                 {"failed": False, "x": ["p"]}]

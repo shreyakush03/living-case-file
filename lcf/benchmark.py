@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .config import PROJECT_ROOT, Settings
+from .evaluate import confirm
 from .harness import WORKER_STOPPED, Harness, deliver_document
 from .policy import ALL_VISIBILITY, Actor
 from .store import AREAS, Store
@@ -146,6 +147,12 @@ class Case:
         result = self.store.get_value("result") or {
             "outcome": "failed", "facts": {}, "evidence_ids": [], "rejected_evidence_ids": [],
             "answer": "The worker stopped without a result."}
+        if os.environ.get("LCF_CONFIRM"):  # the proposed system
+            actor = Actor.from_dict(self.store.get_value("actor"))
+            waiting = [p for p in self.store.proposals(actor) if p["status"] == "needs_approval"]
+            result, why = confirm(result, self.store.ledger(), waiting, self.store.trace())
+            if why:
+                self.store.log("outcome_corrected", to=result["outcome"], reason=why)
         state = {}
         for area in AREAS:
             values = {k: r["value"] for k, r in self.store.records(area).items()}

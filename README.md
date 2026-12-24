@@ -110,6 +110,23 @@ turn and trace event) and `state.db` (saved work) in its folder.
 `evals/cases/noisy_week` is a second case we invented, with its list. Only the scorer
 (`evals/workflow_score.py`) opens the lists.
 
+## Task 5: judging runs and improving instructions
+
+    python -m evals.experiments all
+
+One command for every step: the three prompt conditions, the 36 common-case runs (baseline
+`baseline.py`, proposed `proposed.py`), the memory ablation, the smaller call budget, the four
+evaluators and `results/results.csv`. Finished runs are kept, so after a quota stop run the same
+command again. A step can also be run alone: `prompts`, `benchmark`, `ablation`, `budget`,
+`evaluators`, `table`.
+
+- **Development cases:** C02, C04, C07, C09. The optimiser is told only what happened at run time
+  (`lcf/evaluate.py`). The supplied checker's pass or fail decides whether a change is kept.
+- **Final cases:** `stress/`, committed on 23 December and never used for tuning.
+- **Kept instructions:** `prompts/automatic.txt`, written by the run. `prompts/manual.txt` is ours.
+- **Labels:** before trusting the evaluator scores, check `results/task5/labels.csv`, correct any
+  wrong one, and run `evaluators` again (saved judgements are reused).
+
 ## How it fits together
 
 | File | Job |

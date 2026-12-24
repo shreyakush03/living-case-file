@@ -55,3 +55,14 @@ and each saved each approved action once across the crash.
 **Change made after seeing these results:** code now works out the operation from the saved entry,
 asks for a source on every decision, and reads who made a first-person promise from the document.
 The case files and checked lists are unchanged. All six runs are to be repeated and labelled post-fix.
+
+## Task 5 hypotheses (written before any real run, 24 December)
+
+| ID | Hypothesis | Would be disproved if |
+| --- | --- | --- |
+| H6 | The kept automatic prompt passes at least as many stress cases as the static one | It passes fewer |
+| H7 | Rules plus model judge misses fewer failed runs than final outcome alone | It misses as many |
+| H8 | The proposed system passes more of the 12 common cases than the baseline | Equal or fewer |
+| H9 | Removing saved memory fails C03 | C03 still passes |
+
+No results yet.

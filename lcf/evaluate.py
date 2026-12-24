@@ -47,6 +47,23 @@ def attribute(record: dict) -> dict[str, str]:
     return found
 
 
+# --- the proposed system's last step -------------------------------------------
+def confirm(result: dict, ledger: list, waiting: list, trace: list) -> tuple[dict, str]:
+    """A run may report success only if what it claims was really saved.
+
+    Ordinary code, after the model has finished. It can lower a claim, never raise one.
+    """
+    if result.get("outcome") != "success" or ledger:
+        return result, ""
+    if waiting:
+        why = "an action is still waiting for approval"
+    elif any(e["type"] == "action_blocked" for e in trace):
+        why = "the action was blocked and nothing was saved"
+    else:
+        return result, ""
+    return {**result, "outcome": "needs_approval"}, why
+
+
 # --- evaluators -----------------------------------------------------------------
 def final_outcome(goal: str, result: dict) -> list[str]:
     """Looks only at how the run says it ended."""
@@ -189,7 +206,10 @@ def optimise(base: str, run, suggest, rounds: int = 2) -> tuple[str, list[dict]]
     for number in range(1, rounds + 1):
         idea = suggest(best, problems_seen(best_records))
         rule = str(idea.get("instruction", ""))
-        entry = {"round": number, "instruction": rule, "reason": idea.get("reason", "")}
+        entry = {"round": number, "instruction": rule, "reason": idea.get("reason", ""),
+                 "problems": problems_seen(best_records),
+                 "causes": {case: attribute(r) for case, r in best_records.items()
+                            if not r.get("passed")}}
         if refusal := acceptable(rule):
             history.append({**entry, "kept": False, "decision": f"refused: {refusal}"})
             continue

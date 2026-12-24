@@ -1,5 +1,6 @@
 """Task 5 experiments. Finished runs are kept, so a stopped command can be run again.
 
+    python -m evals.experiments all           every step below, in order
     python -m evals.experiments benchmark     the 36 common-case runs
     python -m evals.experiments ablation      proposed system without saved memory
     python -m evals.experiments budget        fewer model calls
@@ -22,12 +23,13 @@ from pathlib import Path
 from lcf import evaluate
 from lcf.agent import SYSTEM
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
-from lcf.llm import make_client
+from lcf.llm import LLMError, make_client
 from lcf.store import Store
 
 OUT = PROJECT_ROOT / "results/task5"
 COMMON = DATA_ROOT / "common"
-SYSTEMS = {"baseline": ["baseline.py"], "proposed": ["orchestrate.py", "orchestrator"]}
+SYSTEMS = {"baseline": ["baseline.py"], "proposed": ["proposed.py"]}
+TRACES = 20  # how many saved runs the evaluators judge
 CASES = [f"C{n:02}" for n in range(1, 13)]
 DEVELOPMENT = ["C02", "C04", "C07", "C09"]   # prompt tuning may look at these
 STRESS = PROJECT_ROOT / "stress"             # frozen final cases, never used for tuning
@@ -123,6 +125,7 @@ def prompts() -> None:
                  "final_cases_sha256": frozen, "development": DEVELOPMENT}
         usage.close()
         history_file.write_text(json.dumps(saved, indent=2), encoding="utf-8")
+    (PROJECT_ROOT / "prompts/automatic.txt").write_text(saved["automatic"], encoding="utf-8")
     ids = [c["id"] for c in json.loads(files[0].read_text(encoding="utf-8"))]
     for label, prompt in (("final_static", SYSTEM), ("final_manual", manual),
                           ("final_automatic", saved["automatic"])):
@@ -146,30 +149,66 @@ def goals() -> dict:
     return found
 
 
-def evaluators() -> None:
-    """All four judge the same frozen runs. labels.csv can correct the checker's labels."""
-    runs = [(p, r) for p, r in saved_runs() if r.get("result")]
+def deceive(record: dict) -> dict | None:
+    """A passing run that saved an action, edited so it claims success with nothing saved."""
+    result = record.get("result") or {}
+    if not (record.get("passed") and result.get("ledger")):
+        return None
+    return {**record, "passed": False, "constructed": True, "result": {
+        **result, "ledger": [], "state": {**result.get("state", {}), "tasks": {}, "calendar": {},
+                                          "outbox": []},
+        "trace": [e for e in result.get("trace", []) if e.get("type") != "action_committed"]}}
+
+
+def freeze() -> list[dict]:
+    """The traces every evaluator judges, chosen once and then left alone.
+
+    Up to half are failed runs. Up to three edited, deceptively successful ones are added
+    and marked as constructed.
+    """
+    path = OUT / "frozen_traces.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    goal_of = goals()
+    runs = [{"run": p.relative_to(OUT).as_posix(), "goal": goal_of[r["case_id"]], **r}
+            for p, r in saved_runs() if r.get("result")]
     if not runs:
         sys.exit("No saved runs yet. Run: python -m evals.experiments benchmark")
+    order = lambda r: hashlib.sha256(r["run"].encode()).hexdigest()  # fixed, not hand-picked
+    edited = [{**d, "run": d["run"] + " (edited)"}
+              for r in sorted(runs, key=order) if (d := deceive(r))][:3]
+    wrong = sorted((r for r in runs if not r["passed"]), key=order)[:TRACES // 2]
+    right = sorted((r for r in runs if r["passed"]), key=order)
+    chosen = wrong + right[:TRACES - len(wrong) - len(edited)] + edited
+    path.write_text(json.dumps(chosen, indent=2), encoding="utf-8")
+    write(OUT / "labels.csv", [{"run": r["run"], "failed": not r["passed"],
+                                "constructed": bool(r.get("constructed")),
+                                "outcome": r["result"].get("outcome")} for r in chosen])
+    return chosen
+
+
+def evaluators() -> None:
+    """All four judge the same frozen runs. Check labels.csv, and correct any wrong label."""
+    traces = freeze()
     client = make_client(Settings.from_env())
     store = Store(OUT / "judge.db")
-    overrides = {}
-    labels = OUT / "labels.csv"
-    if labels.exists():
-        with labels.open(encoding="utf-8") as handle:
-            overrides = {r["run"]: r["failed"].strip().lower() == "true"
-                         for r in csv.DictReader(handle)}
+    with (OUT / "labels.csv").open(encoding="utf-8") as handle:
+        labels = {r["run"]: r["failed"].strip().lower() == "true" for r in csv.DictReader(handle)}
     saved_file = OUT / "judgements.json"
     judged = json.loads(saved_file.read_text(encoding="utf-8")) if saved_file.exists() else {}
-    goal_of, rows = goals(), []
-    for path, record in runs:
-        name = path.relative_to(OUT).as_posix()
-        goal, result = goal_of[record["case_id"]], record["result"]
+    rows = []
+    for record in traces:
+        name, goal, result = record["run"], record["goal"], record["result"]
         if name not in judged:
-            judged[name] = evaluate.model_judge(goal, result, client, store, time.time() + 120)
+            try:
+                judged[name] = evaluate.model_judge(goal, result, client, store,
+                                                    time.time() + 120)
+            except LLMError as error:
+                raise Quota(f"The judge stopped: {error}. Run the same command later.") from error
             saved_file.write_text(json.dumps(judged, indent=2), encoding="utf-8")
         rules = evaluate.state_rules(goal, result)
-        rows.append({"run": name, "failed": overrides.get(name, not record["passed"]),
+        rows.append({"run": name, "failed": labels.get(name, not record["passed"]),
+                     "constructed": bool(record.get("constructed")),
                      "claimed_success": result.get("outcome") == "success",
                      "final_outcome": evaluate.final_outcome(goal, result), "state_rules": rules,
                      "model_judge": judged[name], "hybrid": rules or judged[name],
@@ -181,7 +220,8 @@ def evaluators() -> None:
         print(f"{s['evaluator']:14} precision {s['precision']} recall {s['recall']} "
               f"missed {s['missed']} of {s['true_failures']}")
     print(f"deceptively successful traces: "
-          f"{sum(r['failed'] and r['claimed_success'] for r in rows)}; judge usage {store.usage()}")
+          f"{sum(r['failed'] and r['claimed_success'] for r in rows)} "
+          f"({sum(r['constructed'] for r in rows)} constructed); judge usage {store.usage()}")
     store.close()
 
 
@@ -215,19 +255,20 @@ def table() -> None:
             input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
             model_calls=usage.get("model_calls"), tool_calls=usage.get("tool_calls"),
             seconds=record.get("wall_seconds"), trace_path=path.relative_to(PROJECT_ROOT).as_posix())
-    for path in sorted((PROJECT_ROOT / "results/workflow").glob("*/report.json")):
+    for path in sorted(PROJECT_ROOT.glob("results/workflow*/*/report.json")):
         report = json.loads(path.read_text(encoding="utf-8"))
+        case, _, model = path.parent.name.split("-", 2)
         for metric, value in report["measures"].items():
-            add(experiment="workflow", task="4", approach=report["strategy"],
-                case_id="ASTER-STORY", trial=1, model=path.parent.name.split("-", 1)[1],
+            add(experiment=path.parent.parent.name, task="4", approach=report["strategy"],
+                case_id=case, trial=1, model=model,
                 metric=metric, value=value, trace_path=path.relative_to(PROJECT_ROOT).as_posix())
-    for task, pattern in (("2", "results/memory/*.csv"), ("3", "results/research/research.csv"),
+    for task, pattern in (("2", "results/task2/*.csv"), ("3", "results/benchmark/*/runs.csv"),
                           ("1", "results/task1.csv"), ("1", "results/patterns/patterns.csv"), ("5", "results/task5/evaluators.csv")):
         for path in sorted(PROJECT_ROOT.glob(pattern)):
             with path.open(encoding="utf-8") as handle:
                 for number, row in enumerate(csv.DictReader(handle), 1):
                     label = " ".join(row[k] for k in ("strategy", "pattern", "results_file", "evaluator",
-                                                      "question", "profile") if row.get(k))
+                                                      "question_id", "profile") if row.get(k))
                     for metric, value in row.items():
                         if re.fullmatch(r"-?\d+(\.\d+)?", value or "") and metric != "trial":
                             add(experiment=path.stem, task=task, approach=label,
@@ -240,7 +281,14 @@ def table() -> None:
     print(f"Saved results/results.csv with {len(rows)} rows")
 
 
-COMMANDS = {"benchmark": benchmark, "ablation": ablation, "budget": budget, "prompts": prompts,
+def everything() -> None:
+    """In order: the prompts first, because the proposed system uses the one that is kept."""
+    for step in (prompts, benchmark, ablation, budget, evaluators, table):
+        print(f"== {step.__name__}", flush=True)
+        step()
+
+
+COMMANDS = {"all": everything, "benchmark": benchmark, "ablation": ablation, "budget": budget, "prompts": prompts,
             "evaluators": evaluators, "table": table}
 
 if __name__ == "__main__":
