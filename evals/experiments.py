@@ -60,7 +60,8 @@ def one_run(folder: Path, case: str, trial: int, agent: list[str], env: dict | N
     if not record.get("result") and "timed out" not in str(record.get("error")):
         saved.unlink()  # the agent never started, for example with no key: fix it and rerun
         raise Quota(f"{case} could not run: {record.get('error')}")
-    if re.search(r"per ?day", text, re.I):
+    stopped = (record.get("result") or {}).get("answer", "").startswith("The run stopped early")
+    if re.search(r"per ?day", text, re.I) or (stopped and "HTTP 429" in record["result"]["answer"]):
         saved.unlink()  # not a result of the system, so it is not kept
         raise Quota(f"The model's daily quota ran out at {case}. Run the same command later.")
     print(f"  {'PASS' if record['passed'] else 'FAIL ' + ' '.join(record.get('failed_checks', []))}")

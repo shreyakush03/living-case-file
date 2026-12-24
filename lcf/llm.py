@@ -8,6 +8,7 @@ Messages are kept in a neutral form:
 from __future__ import annotations
 
 import json
+import re
 import os
 import time
 import threading
@@ -36,6 +37,12 @@ class Reply:
     output_tokens: int | None = None
 
 
+def http_error(code: int, body: str) -> "LLMError":
+    """The body is shortened, so a daily quota is marked first: its name can come late."""
+    daily = " Daily quota (per day)." if code == 429 and re.search(r"per ?day", body, re.I) else ""
+    return LLMError(f"HTTP {code}:{daily} {body[:500]}", code in RETRY_STATUS)
+
+
 def post_json(url: str, body: dict, headers: dict, timeout: float) -> dict:
     request = urllib.request.Request(
         url, data=json.dumps(body).encode(), method="POST",
@@ -44,8 +51,7 @@ def post_json(url: str, body: dict, headers: dict, timeout: float) -> dict:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read())
     except urllib.error.HTTPError as error:
-        detail = error.read().decode(errors="replace")[:500]
-        raise LLMError(f"HTTP {error.code}: {detail}", error.code in RETRY_STATUS) from error
+        raise http_error(error.code, error.read().decode(errors="replace")) from error
     except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
         raise LLMError(f"Could not reach the model: {error}", True) from error
 

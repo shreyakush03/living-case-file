@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lcf import evaluate  # noqa: E402
+from lcf.llm import http_error  # noqa: E402
 
 
 def record(passed, **result):
@@ -42,6 +43,11 @@ class Evaluate(unittest.TestCase):
                          "needs_approval")
         self.assertEqual(evaluate.confirm(said, [{"action_id": "a"}], [{"id": 1}], [])[0], said)
         self.assertEqual(evaluate.confirm(said, [], [], [])[0], said)
+
+    def test_a_daily_quota_is_recognised_even_when_named_late_in_the_error(self):
+        body = "x" * 900 + "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+        self.assertIn("per day", str(http_error(429, body)))
+        self.assertNotIn("per day", str(http_error(429, "RequestsPerMinute")))
 
     def test_scores(self):
         rows = [{"failed": True, "x": ["p"]}, {"failed": True, "x": []},
