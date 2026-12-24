@@ -210,7 +210,8 @@ class Watch:
         changed = ""
         if removed or added:
             changed = (f"\n\nLines that differ from {earlier}. State what each changed line "
-                       "says now:\n" + "\n".join([f"was: {line}" for line in removed]
+                       "says now, and quote only words of the "
+                       "document, never of a 'was' line:\n" + "\n".join([f"was: {line}" for line in removed]
                                                   + [f"now: {line}" for line in added]))
         answer = self._ask(CLAIMS, (
             f"Subjects already in the file:\n{known or 'none'}\n\n--- {_source(doc)} "

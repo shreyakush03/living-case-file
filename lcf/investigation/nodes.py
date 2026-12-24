@@ -21,7 +21,7 @@ from .evidence import Retriever
 from .state import step
 from .verifier import verify_claim
 
-SHOWN, PASSAGE_SHOWN = 14, 2000  # a whole search passage
+SHOWN, PASSAGE_SHOWN = 14, 2200  # a whole search passage, the longest is 2,178
 HITS, PER_JUDGMENT = 6, 2  # what one search returns, shared by all four strategies
 CHOOSING = 12  # passages shown to the step-by-step strategy when it picks its next action
 MAX_CLAIMS, MAX_ENQUIRIES, MAX_ACTIONS = 6, 5, 6
