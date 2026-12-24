@@ -1,6 +1,6 @@
 # CLAUDE.md: Living Case File (VAIDH Agentic AI assignment)
 
-Read this first in every session. Then read `docs/LIVING_CASE_FILE_PLAN.md` (concept and schedule) and `README.md` (setup and run).
+Read this first in every session, then `CHECKPOINT.md` (where work stands). Then read `docs/LIVING_CASE_FILE_PLAN.md` (concept and schedule) and `README.md` (setup and run).
 Deadline: **28 December 2026, 11:00 AM IST**. Owner: Shreya, individual project.
 
 ## Hard rules (never break)
@@ -113,3 +113,4 @@ Update this list at the end of each work session, and note the date.
 
 - 2026-12-22: Plan, structure proposed. Code for step 1 present in the repo.
 - 2026-12-23: CLAUDE.md created. Step 1 status not yet re-verified.
+- 2026-12-24: Task 4 research, gap analysis and ideas written (docs/TASK4_RESEARCH.md). Waiting for approval before code.
