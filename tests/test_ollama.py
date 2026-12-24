@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import free_model  # noqa: E402
 from lcf.config import Settings, allowed, model_folder  # noqa: E402
-from lcf.llm import LLMError, OllamaClient  # noqa: E402
+from lcf.llm import GroqClient, LLMError, OllamaClient  # noqa: E402
 
 TOOL = {"name": "finding", "description": "One finding.", "parameters": {
     "type": "object", "properties": {"date": {"type": "string"}}, "required": ["date"]}}
@@ -94,6 +94,18 @@ class Ollama(unittest.TestCase):
             self.assertEqual(allowed(60), 60)
         self.assertEqual(model_folder("qwen3.5:4b"), "qwen3.5_4b")
         self.assertEqual(model_folder("gemini-3.5-flash-lite"), "gemini-3.5-flash-lite")
+
+
+class Groq(unittest.TestCase):
+    def test_a_garbled_answer_is_asked_for_again(self):
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "test"}):
+            client = GroqClient(Settings("groq", "m", None, 16384, ""))
+        for code in ("tool_use_failed", "output_parse_failed"):
+            with mock.patch("lcf.llm.post_json",
+                            side_effect=LLMError('HTTP 400: {"code":"%s"}' % code)):
+                with self.assertRaises(LLMError) as caught:
+                    client.generate("s", [], [], None, 5)
+            self.assertTrue(caught.exception.retry)
 
 
 class Setup(unittest.TestCase):

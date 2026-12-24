@@ -281,7 +281,8 @@ class GroqClient:
             data = post_json(self.URL, body, {"Authorization": f"Bearer {self.key}",
                                               "User-Agent": "living-case-file/1.0"}, timeout)
         except LLMError as error:
-            if "tool_use_failed" in str(error):  # a badly formed call; asking again often works
+            # A badly formed call. Asking again often works.
+            if any(code in str(error) for code in ("tool_use_failed", "output_parse_failed")):
                 error.retry = True
             raise
         message = (data.get("choices") or [{}])[0].get("message", {})
