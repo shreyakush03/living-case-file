@@ -159,7 +159,9 @@ def show_run(run_id: str, actor_id: str) -> None:
     st.info(RUN.get(status["status"], status["status"]))
     if (status["error"] or "").startswith("HTTP 429"):
         st.warning("Gemini's free requests have run out. The daily limit resets at about 1:30 PM "
-                   "India time. What was done so far is saved: press Carry on after that.")
+                   "India time. What was done so far is saved: press Carry on after that. "
+                   "To work without a limit, use a model on this computer:")
+        st.code(".\\.venv\\Scripts\\python.exe -X utf8 free_model.py local", language="powershell")
     elif status["error"]:
         st.caption(safe(status["error"]))
     if status["status"] in BUSY and status["progress"]:
@@ -218,7 +220,8 @@ def new_investigation(actor) -> None:
     budget = {"model_calls": one.number_input("Most model calls", 1, 60, 30),
               "searches": two.number_input("Most searches", 1, 40, 20),
               "rounds": three.number_input("Most rounds of re-investigation", 0, 3, 2)}
-    st.caption(f"Matter {actor.allowed_matters[0]}, as {actor.actor_id.capitalize()}")
+    st.caption(f"Matter {actor.allowed_matters[0]}, as {actor.actor_id.capitalize()}, "
+               f"using {Settings.from_env().model}")
     remember = st.checkbox("Save the verified findings to the matter file", value=False)
     review = st.checkbox("Ask a lawyer when a contradiction cannot be settled", value=False)
     n8n = client.n8n_running()

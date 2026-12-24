@@ -328,6 +328,8 @@ class OwnQuestions(unittest.TestCase):
             self.assertEqual([c["status"] for c in claims], ["supported"], strategy)
             self.assertEqual(claims[0]["document_id"], "matter-a-petition")
             asked = next(p for n, p in model.prompts if n == "findings")
+            self.assertIn("Nisha: Lawyer leading matter A", asked)
+            self.assertNotIn("Farah", asked)
             self.assertIn("the text is given with the question", asked)
 
 

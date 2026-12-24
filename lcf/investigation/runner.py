@@ -54,6 +54,15 @@ def current_documents(item: dict, store: Store, actor: Actor) -> list[dict]:
                  if d["matter"] == item.get("matter_id", d["matter"])}.values())
 
 
+def add_team(store: Store, people: dict, matter: str, org: str) -> None:
+    """Who works on the matter, from the firm's own list, as a document that can be cited."""
+    lines = [f"{p['name']}: {p['role']}, {p['employer']}." for p in people.values()
+             if p["org"] == org and matter in p["allowed_matters"]]
+    store.add_document(doc_id=f"matter-{matter.lower()}-team", version="v1", org=org,
+                       matter=matter, visibility="team_internal", kind="document",
+                       text=f"PEOPLE ON MATTER {matter}\n" + "\n".join(lines))
+
+
 def question_text(item: dict, store: Store, actor: Actor) -> str:
     names = item.get("context_versions")
     if names is None:  # a new question: whatever is current and readable
@@ -104,6 +113,8 @@ def run_one(strategy: str, item: dict, profile: str, library: Library, client, *
         if not matter_file:
             load_initial(store, DATA_ROOT)
             deliver(store, CURRENT)
+        if item.get("context_versions") is None:
+            add_team(store, people, matter, actor.org)
     try:
         retriever = Retriever(library, store, actor, profile)
         state = new_state(question_text(item, store, actor), actor=actor, matter=matter,
