@@ -373,7 +373,7 @@ def benchmark_screen(actor) -> None:
     charts = [c for m in CHARTS if (c := bar(rows, m, "#338ced" if dark else "#257de0"))]
     for first in range(0, len(charts), 3):
         for column, chart in zip(st.columns(3), charts[first:first + 3]):
-            column.altair_chart(chart, use_container_width=True)
+            column.altair_chart(chart, width="stretch")
     with st.expander("Averages as a table"):
         st.dataframe(rows, hide_index=True)
     if summary["verifier"]:
