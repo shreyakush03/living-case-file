@@ -4,6 +4,7 @@
     python free_model.py gemini     Gemini's free tier. 500 requests a day
     python free_model.py groq       Groq's free tier. Needs GROQ_API_KEY in .env; good for trying
                                     single cases, too small a daily limit for the experiments
+    python free_model.py nvidia     NVIDIA's free trial. Needs NVIDIA_API_KEY in .env
     python free_model.py local MODEL    another Ollama model, for example qwen3.5:2b
 
 Only the lines naming the model in .env are changed. Keys are never shown or changed.
@@ -21,7 +22,8 @@ from pathlib import Path
 ENV = Path(__file__).resolve().parent / ".env"
 OLLAMA = "http://localhost:11434"
 CHOICES = {"local": ("ollama", "qwen3.5:4b"), "gemini": ("gemini", "gemini-3.5-flash-lite"),
-           "groq": ("groq", "openai/gpt-oss-120b")}
+           "groq": ("groq", "openai/gpt-oss-120b"),
+           "nvidia": ("nvidia", "nvidia/nemotron-3.5-super-vl-120b-a12b")}
 MANAGED = ("LCF_PROVIDER", "LCF_MODEL", "OLLAMA_URL", "LCF_QUICK_MODEL")
 
 
@@ -78,8 +80,9 @@ def main(arguments: list[str]) -> None:
     model = arguments[1] if len(arguments) > 1 else model
     if arguments[0] == "local":
         prepare_local(model)
-    if provider == "groq" and not has_key(ENV, "GROQ_API_KEY"):
-        sys.exit("Add your key to .env first, as a line GROQ_API_KEY=... Nothing was changed.")
+    key = {"groq": "GROQ_API_KEY", "nvidia": "NVIDIA_API_KEY"}.get(provider)
+    if key and not has_key(ENV, key):
+        sys.exit(f"Add your key to .env first, as a line {key}=... Nothing was changed.")
     write_env(ENV, provider, model)
     print(f"The project now uses {model}. Restart the API and the app if they are open.")
     if held := [name for name in MANAGED if name in os.environ]:

@@ -43,7 +43,8 @@ class Settings:
         load_env()
         provider = os.environ.get("LCF_PROVIDER", "gemini").lower()
         default_model = {"gemini": "gemini-3.5-flash-lite",
-                         "groq": "openai/gpt-oss-120b"}.get(provider, "qwen3.5:4b")
+                         "groq": "openai/gpt-oss-120b",
+                         "nvidia": "nvidia/nemotron-3.5-super-vl-120b-a12b"}.get(provider, "qwen3.5:4b")
         temperature = os.environ.get("LCF_TEMPERATURE")
         return cls(
             provider=provider,

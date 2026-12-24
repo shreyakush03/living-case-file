@@ -1,6 +1,7 @@
 """Times one small tool call on each model, twice, to help choose one.
 
-For Ollama it also times one step as long as the research strategies send.
+For models other than Gemini it also tries one long step that must answer through a tool, as the
+research strategies do.
 
 Usage: python check_model.py [MODEL ...]
 """
@@ -35,7 +36,7 @@ for model in sys.argv[1:] or default:
         except LLMError as error:
             result = " ".join(str(error).split())[:110]
         print(f"{model:24} try {attempt}: {time.time() - started:5.1f}s  {result}", flush=True)
-    if not local:
+    if settings.provider == "gemini":
         continue
     filler = " ".join(f"Clause {n}. The supplier shall keep a record of delivery {n} and send it "
                       "to the buyer within ten days of the goods being received."

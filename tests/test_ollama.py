@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import free_model  # noqa: E402
 from lcf.config import Settings, allowed, model_folder  # noqa: E402
-from lcf.llm import GroqClient, LLMError, OllamaClient  # noqa: E402
+from lcf.llm import GroqClient, LLMError, NvidiaClient, OllamaClient, make_client  # noqa: E402
 
 TOOL = {"name": "finding", "description": "One finding.", "parameters": {
     "type": "object", "properties": {"date": {"type": "string"}}, "required": ["date"]}}
@@ -106,6 +106,18 @@ class Groq(unittest.TestCase):
                 with self.assertRaises(LLMError) as caught:
                     client.generate("s", [], [], None, 5)
             self.assertTrue(caught.exception.retry)
+
+
+    def test_nvidia_uses_its_own_address_and_key(self):
+        answer = {"choices": [{"message": {"tool_calls": [
+            {"id": "1", "function": {"name": "a", "arguments": "{}"}}]}}]}
+        with mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "nv"}):
+            client = make_client(Settings("nvidia", "m", None, 16384, ""))
+        with mock.patch("lcf.llm.post_json", return_value=answer) as sent:
+            self.assertEqual(client.generate("s", [], [], "a", 5).tool_calls[0]["name"], "a")
+        self.assertIsInstance(client, NvidiaClient)
+        self.assertIn("integrate.api.nvidia.com", sent.call_args[0][0])
+        self.assertEqual(sent.call_args[0][2]["Authorization"], "Bearer nv")
 
 
 class Setup(unittest.TestCase):

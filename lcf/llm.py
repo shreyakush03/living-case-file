@@ -232,18 +232,20 @@ class OllamaClient:
 class GroqClient:
     """Groq's OpenAI-style chat API."""
     URL = "https://api.groq.com/openai/v1/chat/completions"
+    KEY, RPM, RATE_FILE = "GROQ_API_KEY", ("LCF_GROQ_RPM", "9"), "results/rate_groq.json"
+    EXTRA: dict = {}
 
     def __init__(self, settings: Settings):
         self.settings = settings
         self.model = settings.model
-        self.key = os.environ.get("GROQ_API_KEY", "")
+        self.key = os.environ.get(self.KEY, "")
         if not self.key:
-            raise LLMError("GROQ_API_KEY is missing. Add it to .env.")
+            raise LLMError(f"{self.KEY} is missing. Add it to .env.")
 
     def wait_turn(self, deadline: float, on_step=None) -> None:
-        per_minute = int(os.environ.get("LCF_GROQ_RPM", "9"))
+        per_minute = int(os.environ.get(*self.RPM))
         if per_minute > 0:
-            wait_for_slot(PROJECT_ROOT / "results/rate_groq.json", per_minute, deadline, on_step)
+            wait_for_slot(PROJECT_ROOT / self.RATE_FILE, per_minute, deadline, on_step)
 
     @staticmethod
     def chat_messages(system: str, messages: list[dict]) -> list[dict]:
@@ -270,7 +272,8 @@ class GroqClient:
     def generate(self, system: str, messages: list[dict], tools: list[dict],
                  force_tool: str | None, timeout: float) -> Reply:
         body = {
-            "model": self.model, "messages": self.chat_messages(system, messages),
+            **self.EXTRA, "model": self.model,
+            "messages": self.chat_messages(system, messages),
             "tools": [{"type": "function", "function": t} for t in tools],
             "tool_choice": {"type": "function", "function": {"name": force_tool}}
             if force_tool else "auto",
@@ -299,7 +302,16 @@ class GroqClient:
                      usage.get("prompt_tokens"), usage.get("completion_tokens"))
 
 
+class NvidiaClient(GroqClient):
+    """build.nvidia.com serves the same style of chat API."""
+    URL = "https://integrate.api.nvidia.com/v1/chat/completions"
+    KEY, RPM, RATE_FILE = "NVIDIA_API_KEY", ("LCF_NVIDIA_RPM", "9"), "results/rate_nvidia.json"
+    EXTRA = {"max_tokens": 4096}  # room to reason and still finish the call
+
+
 def make_client(settings: Settings):
+    if settings.provider == "nvidia":
+        return NvidiaClient(settings)
     if settings.provider == "groq":
         return GroqClient(settings)
     if settings.provider == "gemini":
