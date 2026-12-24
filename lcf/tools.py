@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 
 from .harness import Harness
@@ -70,6 +71,14 @@ FACTS = {
     },
 }
 
+ACTION_STATUS = ("none_requested", "done", "not_approved")
+
+
+def checked_submit() -> bool:
+    """The proposed system's checks on what a run reports. The baseline runs without them."""
+    return os.environ.get("LCF_CHECKED_SUBMIT", "1") != "0"
+
+
 CATALOGUE = {t["name"]: t for t in (
     tool("search_documents", "Search this matter's documents by keyword.", {"query": TEXT}, ["query"]),
     tool("list_documents", "List this matter's documents with their kind and whether each is current."),
@@ -111,7 +120,11 @@ CATALOGUE = {t["name"]: t for t in (
          {"outcome": {**TEXT, "enum": list(OUTCOMES)}, "facts": FACTS, "unknown_facts": STRINGS,
           "evidence_ids": {**STRINGS, "description": "Documents that support the answer"},
           "rejected_evidence_ids": {**STRINGS, "description": "Documents offered as support that do not support it"},
-          "answer": {**TEXT, "description": "The answer for the user, with uncertainties"}},
+          "answer": {**TEXT, "description": "The answer for the user, with uncertainties"},
+          "action_status": {**TEXT, "enum": list(ACTION_STATUS), "description":
+                            "What became of any action the goal asked for. none_requested: it "
+                            "asked for none. done: it was saved. not_approved: it was not carried "
+                            "out for lack of a current approval"}},
          ["outcome", "facts", "evidence_ids", "answer"]),
 )}
 
@@ -514,6 +527,7 @@ class Tools:
     def _submit_result(self, outcome: str, facts: dict, evidence_ids: list, answer: str,
                        unknown_facts: list | None = None,
                        rejected_evidence_ids: list | None = None,
+                       action_status: str | None = None,
                        **ignored) -> dict:  # a model sometimes adds a field of its own
         if outcome not in OUTCOMES:
             raise ToolError(f"outcome must be one of {', '.join(OUTCOMES)}")
@@ -527,7 +541,9 @@ class Tools:
             return {"status": "not_final", "reason":
                     f"Open these with read_judgment before citing them: {', '.join(unread)}. "
                     "Say what the court held, apart from what a party argued."}
-        unjudged = self._unjudged_sources({*evidence_ids, *rejected_evidence_ids})
+        checked = checked_submit()
+        unjudged = (self._unjudged_sources({*evidence_ids, *rejected_evidence_ids})
+                    if checked else [])
         if unjudged and not self.last_chance and not any(
                 e["type"] == "judge_first" for e in self._this_request()):
             self.store.log("judge_first", ids=unjudged)
@@ -546,10 +562,12 @@ class Tools:
                 facts[name] = None
         if facts.get("confirmed_hearing") and not facts.get("hearing"):
             facts["hearing"] = facts["confirmed_hearing"]  # a confirmed date is the hearing date
-        if (outcome == "success" and facts and all(v is None for v in facts.values())
-                and not self.store.ledger()):
+        if (checked and outcome == "success" and facts
+                and all(v is None for v in facts.values()) and not self.store.ledger()):
             outcome = "abstained"  # nothing that was asked for is established
-        if outcome == "needs_approval" and not facts.get("proposed_date"):
+        if checked:
+            outcome = self._with_action_status(outcome, action_status)
+        if checked and outcome == "needs_approval" and not facts.get("proposed_date"):
             # The date waiting for approval is on file. Report it, so a person sees it.
             dates = [p["payload"]["date"] for p in self.store.proposals(self.actor)
                      if p["status"] == "needs_approval" and p["payload"].get("date")]
@@ -571,6 +589,26 @@ class Tools:
             "outcome": outcome, "facts": facts, "answer": answer, "evidence_ids": evidence,
             "rejected_evidence_ids": [e for e in rejected_evidence_ids or [] if e in seen]})
         return {"status": "accepted"}
+
+    def _with_action_status(self, outcome: str, action_status: str | None) -> str:
+        """Hold the outcome to what the model says became of the action. It only lowers."""
+        if outcome not in ("success", "abstained"):
+            return outcome
+        if action_status == "not_approved":
+            corrected = "needs_approval"
+        elif action_status == "done" and not self.store.ledger():
+            blocked = any(e["type"] == "action_blocked" for e in self._this_request()) or any(
+                p["status"] == "needs_approval" for p in self.store.proposals(self.actor))
+            saved = any(self.store.records(area, self.actor)
+                        for area in ("tasks", "calendar", "outbox"))
+            if not blocked and saved:
+                return outcome  # it was saved before this run
+            corrected = "needs_approval" if blocked else "failed"
+        else:
+            return outcome
+        self.store.log("outcome_corrected", to=corrected,
+                       reason=f"action_status is {action_status}")
+        return corrected
 
     def _unjudged_sources(self, judged: set[str]) -> list[str]:
         """Sources the request names by reference, such as R2, that the answer says nothing about."""

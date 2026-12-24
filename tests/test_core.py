@@ -148,6 +148,23 @@ class Reporting(StoreCase):
     def submit(self, **args):
         return self.tools().call("submit_result", {"answer": "a", "evidence_ids": [], **args})
 
+    def test_the_same_answer_ends_differently_without_the_checks(self):
+        answer = {"outcome": "success", "facts": {"hearing": None}}
+        self.submit(**answer)
+        self.assertEqual(self.store.get_value("result")["outcome"], "abstained")
+        with mock.patch.dict(os.environ, {"LCF_CHECKED_SUBMIT": "0"}):
+            self.submit(**answer)
+        self.assertEqual(self.store.get_value("result")["outcome"], "success")
+
+    def test_an_action_said_to_be_unapproved_or_done_is_held_to_that(self):
+        self.submit(outcome="success", facts={}, action_status="not_approved")
+        self.assertEqual(self.store.get_value("result")["outcome"], "needs_approval")
+        self.submit(outcome="success", facts={}, action_status="done")
+        self.assertEqual(self.store.get_value("result")["outcome"], "failed")
+        with mock.patch.dict(os.environ, {"LCF_CHECKED_SUBMIT": "0"}):
+            self.submit(outcome="success", facts={}, action_status="not_approved")
+        self.assertEqual(self.store.get_value("result")["outcome"], "success")
+
 
 class Memory(StoreCase):
     def test_correction_keeps_history_and_other_facts(self):
