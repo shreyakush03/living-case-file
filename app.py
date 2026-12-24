@@ -8,7 +8,7 @@ import streamlit as st
 from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
 
 from lcf import history
-from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
+from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, allowed
 from lcf.library import PROFILES, UNITS, Library, LibraryError
 from lcf.llm import LLMError, make_client, make_quick_client
 from lcf import memory
@@ -240,7 +240,7 @@ with ask:
                                       goal=whole_goal, arrival=arrival,
                                       quick_client=make_quick_client(Settings.from_env()),
                                       max_model_calls=used["model_calls"] + 30,
-                                      deadline=started + 420,
+                                      deadline=started + allowed(420),
                                       system_prompt=firm_system(person["name"], person["role"]),
                                       on_step=progress)
 

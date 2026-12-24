@@ -172,23 +172,55 @@ class OllamaClient:
 
     def generate(self, system: str, messages: list[dict], tools: list[dict],
                  force_tool: str | None, timeout: float) -> Reply:
-        # Ollama cannot force a tool, so offer only the one that is wanted.
-        if force_tool:
-            tools = [t for t in tools if t["name"] == force_tool]
         options: dict = {"num_ctx": self.settings.num_ctx}
         if self.settings.temperature is not None:
             options["temperature"] = self.settings.temperature
-        data = post_json(f"{self.settings.ollama_url}/api/chat", {
-            "model": self.model, "stream": False, "options": options,
-            "messages": self.chat_messages(system, messages),
-            "tools": [{"type": "function", "function": t} for t in tools],
-        }, {}, timeout)
+        body = {"model": self.model, "stream": False, "think": False, "keep_alive": "30m",
+                "options": options}
+        wanted = next((t for t in tools if t["name"] == force_tool), None)
+        if wanted:
+            # Ollama cannot force a tool, but it can hold the answer to the tool's own form.
+            system += (f"\n\nAnswer only with JSON for {wanted['name']}: "
+                       f"{wanted.get('description', '')}\nIts form: "
+                       f"{json.dumps(wanted['parameters'])}")
+            body["format"] = wanted["parameters"]
+        else:
+            body["tools"] = [{"type": "function", "function": t} for t in tools]
+        body["messages"] = self.chat_messages(system, messages)
+        self.check_size(body)
+        data = self.send(body, timeout)
         message = data.get("message", {})
+        text = message.get("content") or ""
         calls = [{"id": None, "name": c["function"]["name"],
                   "args": c["function"].get("arguments") or {}}
                  for c in message.get("tool_calls") or []]
-        return Reply(message.get("content") or "", calls, None,
-                     data.get("prompt_eval_count"), data.get("eval_count"))
+        if wanted and not calls:
+            try:
+                args = json.loads(text[text.index("{"):text.rindex("}") + 1])
+            except ValueError as error:
+                raise LLMError("The local model's answer was not in the form asked for",
+                               True) from error
+            calls = [{"id": None, "name": force_tool, "args": args}]
+        return Reply(text, calls, None, data.get("prompt_eval_count"), data.get("eval_count"))
+
+    def check_size(self, body: dict) -> None:
+        """Ollama silently drops the start of a prompt that is too long. Stop instead."""
+        size = len(json.dumps([body["messages"], body.get("tools", [])], ensure_ascii=False))
+        needed = int(size / 4) + 1000  # about four characters a token, and room to answer
+        if needed > self.settings.num_ctx:
+            raise LLMError(f"This step needs about {needed} tokens but the local model is set to "
+                           f"{self.settings.num_ctx}. Raise LCF_NUM_CTX in .env.")
+
+    def send(self, body: dict, timeout: float) -> dict:
+        try:
+            return post_json(f"{self.settings.ollama_url}/api/chat", body, {}, timeout)
+        except LLMError as error:
+            if str(error).startswith("HTTP 404"):
+                raise LLMError(f"Ollama does not have {self.model}. "
+                               f"Run: ollama pull {self.model}") from error
+            if "does not support thinking" in str(error):  # an older model or Ollama
+                return self.send({k: v for k, v in body.items() if k != "think"}, timeout)
+            raise
 
 
 class GroqClient:

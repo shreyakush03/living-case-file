@@ -19,6 +19,7 @@ os.environ["LANGCHAIN_TRACING_V2"] = "false"
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, Send
 
+from ..config import allowed
 from ..llm import LLMError
 from .checkpoints import open_checkpointer, thread
 from .nodes import Deps, nodes, searches_used
@@ -163,4 +164,4 @@ def run(strategy: str, state: dict, deps: Deps, folder: Path | str, *,
 
 
 def deadline(seconds: float = 600) -> float:
-    return time.time() + seconds
+    return time.time() + allowed(seconds)

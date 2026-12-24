@@ -43,12 +43,24 @@ class Settings:
         load_env()
         provider = os.environ.get("LCF_PROVIDER", "gemini").lower()
         default_model = {"gemini": "gemini-3.5-flash-lite",
-                         "groq": "openai/gpt-oss-120b"}.get(provider, "qwen3:4b")
+                         "groq": "openai/gpt-oss-120b"}.get(provider, "qwen3.5:4b")
         temperature = os.environ.get("LCF_TEMPERATURE")
         return cls(
             provider=provider,
             model=os.environ.get("LCF_MODEL") or default_model,
             temperature=float(temperature) if temperature else None,
-            num_ctx=int(os.environ.get("LCF_NUM_CTX", "8192")),
+            num_ctx=int(os.environ.get("LCF_NUM_CTX", "16384")),
             ollama_url=os.environ.get("OLLAMA_URL", "http://localhost:11434"),
         )
+
+
+def allowed(seconds: float) -> float:
+    """The time limit for a piece of work. A model on this computer gets ten times as long."""
+    load_env()
+    local = os.environ.get("LCF_PROVIDER", "gemini").lower() == "ollama"
+    return seconds * float(os.environ.get("LCF_TIME_SCALE") or (10 if local else 1))
+
+
+def model_folder(model: str) -> str:
+    """The model's name as a folder. Windows allows no colon, as in qwen3.5:4b."""
+    return model.replace(":", "_").replace("/", "_")

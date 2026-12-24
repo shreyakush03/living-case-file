@@ -8,7 +8,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from lcf.config import DATA_ROOT, Settings
+from lcf.config import DATA_ROOT, Settings, allowed
 from lcf.investigation.evidence import Retriever
 from lcf.investigation.state import isolated_store
 from lcf.investigation.verifier import verify_claim
@@ -44,7 +44,7 @@ def main(given: list[str]) -> None:
                  "quote": quote},
                 retriever=Retriever(library, store, actor),
                 client=make_client(Settings.from_env()), store=store, max_calls=3,
-                deadline=time.time() + 120)
+                deadline=time.time() + allowed(120))
         except LLMError as error:
             sys.exit(f"The model could not be asked: {error}")
         usage = store.usage()

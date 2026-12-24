@@ -61,7 +61,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Put your Gemini key in `.env`. For a local model, set `LCF_PROVIDER=ollama` there.
+Put your Gemini key in `.env`. For a local model, set `LCF_PROVIDER=ollama` and `LCF_MODEL=qwen3.5:4b` there, then run `python check_model.py`.
 Meaning-based search is optional: `pip install sentence-transformers`.
 
 ## Run

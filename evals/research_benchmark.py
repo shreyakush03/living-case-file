@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
+from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, model_folder
 from lcf.investigation.evidence import Retriever
 from lcf.investigation.graphs import STRATEGIES, deadline
 from lcf.investigation.runner import CURRENT, deliver, run_one
@@ -54,13 +54,13 @@ def questions() -> dict:
 
 
 def folder_for(model: str, strategy: str, question_id: str, profile: str, root=None) -> Path:
-    return (root or OUT) / model / f"{question_id}-{strategy}-{profile}"
+    return (root or OUT) / model_folder(model) / f"{question_id}-{strategy}-{profile}"
 
 
 def verifier_test(model: str, question_id: str, profile: str, library, client, root=None,
                   again: bool = False) -> dict:
     """Once per question and profile. See evaluator.check_verifier."""
-    path = (root or OUT) / model / f"verifier-{question_id}-{profile}.json"
+    path = (root or OUT) / model_folder(model) / f"verifier-{question_id}-{profile}.json"
     if (saved := read(path)) and not again:
         return saved
     work = path.with_suffix("")
@@ -144,7 +144,7 @@ def table(path: Path, rows: list[dict]) -> None:
 
 def summarise(model: str, root=None) -> dict:
     """Tables from the saved scores only. Missing runs are listed, not guessed."""
-    base = (root or OUT) / model
+    base = (root or OUT) / model_folder(model)
     rows, missing = [], []
     for strategy in STRATEGIES:
         for question_id in QUESTIONS:
