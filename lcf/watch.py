@@ -207,7 +207,9 @@ class Watch:
             return None
         at = text.find(quote)
         known = {name.lower() for name in self.names.values()}
-        labels = [w for w in re.findall(r"^(\w+):", text[:max(at, 0)], re.M) if w.lower() in known]
+        # A transcript line may be numbered first, as in "[M05] Sam: ...".
+        labels = [w for w in re.findall(r"^(?:\[[^\]\n]*\][ \t]*)?(\w+):", text[:max(at, 0)], re.M)
+                  if w.lower() in known]
         return labels[-1] if at >= 0 and labels else _sender(text) or None
 
     def compare(self, doc: dict, claims: list[dict]) -> list[dict]:
@@ -341,13 +343,16 @@ class Watch:
         readable = {_source(d): d for d in self.store.documents(self.actor)
                     if d["matter"] == self.matter}
         made = []
+        only = _source(documents[0]) if len(documents) == 1 else ""
         for item in decisions:
             kind, reason = item.get("type"), str(item.get("reason", ""))
             if kind == "ask":
                 if question := str(item.get("question") or "").strip():
                     made.append(self._question(question, item.get("source"), readable))
                 continue
-            source = str(item.get("source", ""))
+            # With one document under review, a decision that names none rests on that one.
+            source = str(item.get("source") or "")
+            source = source if source in readable else only
             doc = readable.get(source)
             target = str(item.get("target") or "")
             operation = str(item.get("operation") or "")

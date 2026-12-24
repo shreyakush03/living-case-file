@@ -163,6 +163,21 @@ class Review(unittest.TestCase):
         watch.baseline([meeting])
         self.assertEqual(watch.review([message], TODAY)["changes"][0]["kind"], "changes")
 
+    def test_a_promise_in_a_numbered_transcript_belongs_to_its_speaker(self):
+        talk = self.document("talk", "meeting", "Speakers: Sam, Kim.\n\n[M01] Kim: Who has it?\n\n"
+                             "[M02] Sam: I'll send the file by 3 May 2030.")
+        model = Model({talk: [claim("file_due", "2030-05-03", "I'll send the file by 3 May 2030")]})
+        watch = Watch(self.store, self.lead, "M", model, names={"sam": "sam", "kim": "kim"})
+        watch.baseline([talk])
+        self.assertEqual(self.store.records(ASSERTIONS)["file_due"]["value"]["promised_by"], "Sam")
+
+    def test_a_decision_without_a_source_rests_on_the_only_document_reviewed(self):
+        first = self.document("notice", "court_notice", "Hearing on 5 May 2030 in the morning.")
+        model = Model({first: [claim("hearing_date", "2030-05-05", "Hearing on 5 May 2030 in")]},
+                      [self.reminder("2030-05-05T10:00:00+00:00", "")])
+        made = self.watch(model).review([first], TODAY)
+        self.assertEqual(made["decisions"][0]["sources"], [first])
+
     def test_a_question_is_asked_once(self):
         first = self.document("notice", "court_notice", "Hearing on 5 May 2030 in the morning.")
         ask = [{"type": "ask", "question": "When should the reminder be?", "reason": "unknown"}]
