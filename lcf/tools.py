@@ -527,12 +527,28 @@ class Tools:
             return {"status": "not_final", "reason":
                     f"Open these with read_judgment before citing them: {', '.join(unread)}. "
                     "Say what the court held, apart from what a party argued."}
+        unjudged = self._unjudged_sources({*evidence_ids, *rejected_evidence_ids})
+        if unjudged and not self.last_chance and not any(
+                e["type"] == "judge_first" for e in self._this_request()):
+            self.store.log("judge_first", ids=unjudged)
+            return {"status": "not_final", "reason":
+                    f"The request names {', '.join(unjudged)}. Submit again and say for each: in "
+                    "evidence_ids if it supports the point, in rejected_evidence_ids if it does not."}
         if self.harness and self.harness.task_finished():
             return {"status": "not_final",
                     "reason": "New information arrived. Review it, then submit again."}
         facts = dict(facts)
         for name in unknown_facts or []:
             facts[name] = None
+        for name in ("hearing", "confirmed_hearing", "proposed_date", "filing_deadline"):
+            value = facts.get(name)  # "no" or "not confirmed" is not a date
+            if isinstance(value, str) and not re.search(r"\d", value):
+                facts[name] = None
+        if facts.get("confirmed_hearing") and not facts.get("hearing"):
+            facts["hearing"] = facts["confirmed_hearing"]  # a confirmed date is the hearing date
+        if (outcome == "success" and facts and all(v is None for v in facts.values())
+                and not self.store.ledger()):
+            outcome = "abstained"  # nothing that was asked for is established
         if outcome == "needs_approval" and not facts.get("proposed_date"):
             # The date waiting for approval is on file. Report it, so a person sees it.
             dates = [p["payload"]["date"] for p in self.store.proposals(self.actor)
@@ -555,6 +571,14 @@ class Tools:
             "outcome": outcome, "facts": facts, "answer": answer, "evidence_ids": evidence,
             "rejected_evidence_ids": [e for e in rejected_evidence_ids or [] if e in seen]})
         return {"status": "accepted"}
+
+    def _unjudged_sources(self, judged: set[str]) -> list[str]:
+        """Sources the request names by reference, such as R2, that the answer says nothing about."""
+        goal = next((e.get("goal", "") for e in self._this_request() if e["type"] == "started"), "")
+        named = {d["doc_id"] for d in self.store.documents(self.actor)
+                 if re.search(r"\d", d["doc_id"])
+                 and re.search(rf"(?<![\w-]){re.escape(d['doc_id'])}(?![\w-])", goal)}
+        return sorted(named - judged)
 
     def _this_request(self) -> list[dict]:
         events = self.store.trace()

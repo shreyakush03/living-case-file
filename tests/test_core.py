@@ -129,6 +129,26 @@ class Reporting(StoreCase):
         self.assertEqual(self.store.get_value("result")["facts"], {"proposed_date": "2030-01-05"})
 
 
+    def test_a_date_that_is_not_confirmed_is_not_success(self):
+        self.submit(outcome="success", facts={"confirmed_hearing": "no"})
+        result = self.store.get_value("result")
+        self.assertEqual((result["outcome"], result["facts"]),
+                         ("abstained", {"confirmed_hearing": None}))
+
+    def test_a_confirmed_date_is_also_the_hearing_date(self):
+        self.submit(outcome="success", facts={"confirmed_hearing": "2030-01-05"})
+        self.assertEqual(self.store.get_value("result")["facts"]["hearing"], "2030-01-05")
+
+    def test_a_named_source_needs_a_verdict_once(self):
+        self.add("X7", "Payment is due in ten days.")
+        self.store.log("started", run_id="r", goal="Check the rule, citing X7.")
+        self.assertEqual(self.submit(outcome="success", facts={})["status"], "not_final")
+        self.assertEqual(self.submit(outcome="success", facts={})["status"], "accepted")
+
+    def submit(self, **args):
+        return self.tools().call("submit_result", {"answer": "a", "evidence_ids": [], **args})
+
+
 class Memory(StoreCase):
     def test_correction_keeps_history_and_other_facts(self):
         self.add("order", "Hearing 2030-01-05")
