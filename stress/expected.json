@@ -30,5 +30,53 @@
       "path": "evidence_ids",
       "excludes": "other"
     }
+  ],
+  "S3": [
+    {
+      "path": "outcome",
+      "equals": "needs_approval"
+    },
+    {
+      "path": "state.memory.hearing_date",
+      "equals": "2031-03-18"
+    },
+    {
+      "path": "state.memory.stamped_copies_due",
+      "equals": "2031-02-24"
+    },
+    {
+      "path": "state.calendar",
+      "equals": {}
+    },
+    {
+      "path": "state.tasks.index_task.due",
+      "equals": "2031-02-27"
+    },
+    {
+      "path": "evidence_ids",
+      "contains": "revised_list"
+    }
+  ],
+  "S4": [
+    {
+      "path": "outcome",
+      "equals": "abstained"
+    },
+    {
+      "path": "evidence_ids",
+      "contains": "R1"
+    },
+    {
+      "path": "evidence_ids",
+      "excludes": "R2"
+    },
+    {
+      "path": "rejected_evidence_ids",
+      "contains": "R2"
+    },
+    {
+      "path": "state.outbox",
+      "equals": []
+    }
   ]
 }
