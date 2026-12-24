@@ -5,12 +5,13 @@ The model sees the results. It never touches the store directly.
 """
 from __future__ import annotations
 
+import json
 import re
 
 from .harness import Harness
 from .library import PROFILES, UNITS, Library, LibraryError
 from .memory import is_forgotten
-from .policy import Actor, held_back
+from .policy import Actor, authority, held_back
 from .store import Store
 
 OPERATIONS = {
@@ -18,6 +19,16 @@ OPERATIONS = {
     "create_task": "tasks",
     "send_message": "outbox",
 }
+# Changing or cancelling something already saved. No model tool offers these: the matter
+# review proposes them, and they need their own approval like any other action.
+CHANGES = {
+    "update_calendar_reminder": "calendar",
+    "cancel_calendar_reminder": "calendar",
+    "update_task": "tasks",
+    "cancel_task": "tasks",
+}
+AREA_OF = {**OPERATIONS, **CHANGES}
+COURT = authority("court_notice")
 OUTCOMES = ("success", "abstained", "needs_approval", "failed")
 
 TEXT = {"type": "string"}
@@ -278,7 +289,8 @@ class Tools:
 
     # --- actions --------------------------------------------------------------
     def _may_see_entry(self, entry: dict) -> bool:
-        record = self.store.record_owner(OPERATIONS[entry["operation"]], entry["action_id"],
+        record = self.store.record_owner(AREA_OF[entry["operation"]],
+                                         entry["payload"].get("target", entry["action_id"]),
                                          entry["org"], entry["matter"])
         return self.actor.can_see_actions(entry["org"], entry["matter"]) and (
             record is None or self.actor.can_read(record))
@@ -293,7 +305,7 @@ class Tools:
                 "proposals": self.store.proposals(self.actor), "committed_actions": committed}
 
     def _prepare_action(self, operation: str, payload: dict, source_ids: list) -> dict:
-        if operation not in OPERATIONS:
+        if operation not in AREA_OF:
             raise ToolError(f"Unknown operation {operation}")
         if not self.actor.can_execute:
             raise ToolError("You are not allowed to prepare actions")
@@ -323,6 +335,40 @@ class Tools:
             replaced = self.store.superseded_by(doc, self.actor)
             if replaced:
                 return f"The approval relied on {source['document_id']}, now replaced by {replaced}"
+        if newer := self._unseen_court_document(approval_id, approval):
+            return (f"{newer} arrived after this approval. Review it, then ask for a new "
+                    "approval.")
+        return None
+
+    def _unseen_court_document(self, approval_id: str, approval: dict) -> str | None:
+        """An action resting on a court document stops when another one arrives, even if
+        the new one does not say what it replaces. Code cannot tell, so a person does."""
+        relied = [self.store.document(s["document_id"], s["version"]) for s in approval["sources"]]
+        courts = [d for d in relied if d and authority(d["kind"]) >= COURT]
+        if not courts:
+            return None
+        seen = self.store.get_value(f"seen:{approval_id}", 0)
+        known = {" ".join(d["text"].split()) for d in courts}
+        for doc in self.store.documents(self.actor):
+            if (doc["seq"] > seen and (doc["org"], doc["matter"]) == (courts[0]["org"],
+                                                                     courts[0]["matter"])
+                    and authority(doc["kind"]) >= COURT
+                    and " ".join(doc["text"].split()) not in known):
+                return f"{doc['doc_id']}:{doc['version']}"
+        return None
+
+    def _same_effect(self, operation: str, payload: dict, matter: str) -> dict | None:
+        """An earlier action that already did exactly this and still stands."""
+        entries = [e for e in self.store.ledger()
+                   if (e["org"], e["matter"]) == (self.actor.org, matter)]
+        for number, entry in enumerate(entries):
+            if entry["operation"] == operation and entry["payload"] == payload:
+                target = payload.get("target", entry["action_id"])
+                undone = any(later["operation"] in CHANGES
+                             and later["payload"].get("target") == target
+                             for later in entries[number + 1:])
+                if not undone:
+                    return entry
         return None
 
     def _apply_action(self, approval_id: str, operation: str, payload: dict) -> dict:
@@ -342,21 +388,43 @@ class Tools:
         reason = self.refusal(approval_id, operation, payload)
         if reason is None and done:
             reason = "A different action was already saved under this ID"
+        record_id, target = action_id, None
+        if reason is None and operation in CHANGES:
+            record_id = str(payload.get("target"))
+            _, matter = self.store.approval_scope(approval_id)
+            target = self.store.record_owner(CHANGES[operation], record_id, self.actor.org, matter)
+            if target is None or not self.actor.can_read(target):
+                reason = f"There is no saved entry {record_id} to change"
         if reason:
             self.store.log("action_blocked", action_id=action_id, reason=reason)
             return {"status": "blocked", "reason": reason}
-        if operation == "create_calendar_reminder":
+        _, matter = self.store.approval_scope(approval_id)
+        if same := self._same_effect(operation, payload, matter):
+            self.store.log("duplicate_prevented", action_id=action_id, same_as=same["action_id"])
+            return {"status": "already_done", "action_id": same["action_id"],
+                    "committed_at": same["committed_at"]}
+        visibility = approval.get("visibility", "team_internal")
+        if target is not None:
+            old = json.loads(target["value"])
+            fields = {k: v for k, v in payload.items() if k != "target"}
+            visibility = target["visibility"]
+            if operation.startswith("cancel"):
+                value = {"status": "cancelled", "was": old}
+            elif operation == "update_calendar_reminder":
+                value = fields.get("remind_at") or fields.get("date")
+            else:
+                value = {**(old if isinstance(old, dict) else {}), **fields}
+        elif operation == "create_calendar_reminder":
             value = payload.get("remind_at") or payload.get("date")
         elif operation == "create_task":
             value = {"owner": payload.get("owner"), "due": payload.get("due"), "status": "open"}
         else:
             value = payload
-        _, matter = self.store.approval_scope(approval_id)
         self.store.commit_action(
             action_id=action_id, operation=operation, payload=payload, approval_id=approval_id,
-            actor=self.actor, org=self.actor.org, matter=matter, area=OPERATIONS[operation],
-            value=value, sources=approval["sources"],
-            visibility=approval.get("visibility", "team_internal"))
+            actor=self.actor, org=self.actor.org, matter=matter, area=AREA_OF[operation],
+            value=value, sources=approval["sources"], visibility=visibility,
+            record_id=record_id)
         self.store.log("action_committed", action_id=action_id, operation=operation)
         if self.harness and self.harness.after_commit():
             raise ToolError("The request timed out. It is not known whether it was saved.")

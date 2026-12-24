@@ -111,6 +111,9 @@ class Store:
         row = self.db.execute(sql + " ORDER BY seq DESC LIMIT 1", args).fetchone()
         return dict(row) if row else None
 
+    def last_document(self) -> int:
+        return self.db.execute("SELECT COALESCE(MAX(seq), 0) FROM documents").fetchone()[0]
+
     def superseded_by(self, doc: dict, actor: Actor | None = None) -> str | None:
         """Return the document that replaced this one, or None if it is current.
 
@@ -180,6 +183,12 @@ class Store:
 
     # --- approvals, proposals and committed actions -------------------------
     def add_approval(self, approval_id: str, body: dict, *, org: str, matter: str) -> None:
+        # Remember what had arrived when this was approved. Recording the same approval
+        # again must not make it look newer than it is.
+        row = self.db.execute("SELECT body FROM approvals WHERE approval_id=?",
+                              (approval_id,)).fetchone()
+        if row is None or json.loads(row["body"]) != body:
+            self.set_value(f"seen:{approval_id}", self.last_document())
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO approvals VALUES(?,?,?,?)",
                             (approval_id, org, matter, json.dumps(body)))
@@ -225,13 +234,14 @@ class Store:
 
     def commit_action(self, *, action_id: str, operation: str, payload: dict,
                       approval_id: str, actor: Actor, org: str, matter: str,
-                      area: str, value, sources: list, visibility: str = "team_internal") -> None:
+                      area: str, value, sources: list, visibility: str = "team_internal",
+                      record_id: str | None = None) -> None:
         """Save the effect and its ledger row together, or save neither."""
         with self.db:
             self.db.execute("INSERT INTO ledger VALUES(?,?,?,?,?,?,?,?)",
                             (action_id, org, matter, operation, json.dumps(payload),
                              approval_id, actor.actor_id, now()))
-            self._put(area, action_id, value, org, matter, visibility, sources)
+            self._put(area, record_id or action_id, value, org, matter, visibility, sources)
 
     # --- conversation, notifications, trace and usage ------------------------
     def add_message(self, run_id: str, message: dict) -> None:
