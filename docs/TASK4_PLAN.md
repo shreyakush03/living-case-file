@@ -12,7 +12,7 @@ Added after the research. Where this differs from the draft below, this section 
 3. **Assertions.** One model call per update extracts who says what, with quotations that code checks. Code ranks sources.
 4. **Gate.** Adaptive reviews only when an update changes or disputes something a link rests on.
 5. **Silence watch**, only if time: promised items that are overdue on the story clock.
-6. LangGraph runs the review. n8n stays optional and outside the scored runs.
+6. The review is plain Python with each step saved in SQLite, not a new framework (DECISIONS.md, 4). This replaces LangGraph in sections 4 and 8. n8n stays optional and outside the scored runs.
 
 Time: about four days remain and Task 5 plus 36 common runs are still to come. If we slip, drop in this order: n8n link, silence watch, inbox screen.
 
