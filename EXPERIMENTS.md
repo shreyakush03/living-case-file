@@ -1,6 +1,6 @@
 # Experiments
 
-Earlier results for Tasks 1 to 3 are in `docs/FINDINGS.md`. Below: Task 4. **No real-model run yet.**
+Earlier results for Tasks 1 to 3 are in `docs/FINDINGS.md`. Below: Task 4. One real-model run, then a fix and a rerun still to come.
 
 ## Task 4 hypotheses (written before any run, 24 December)
 
@@ -31,3 +31,27 @@ be disproved** when requests follow the updates, as they do in both cases. On th
 story adaptive reviewed all three windows, the same as proactive.
 
 H4 is not runnable yet: there is no switch to turn the links off.
+
+## First real run, 24 December (`gemini-3.5-flash-lite`, one trial)
+
+Files: `docs/results/task4_first_run/`. All six runs finished, with no duplicate effects and no leaks,
+and each saved each approved action once across the crash.
+
+| Case | Workflow | Needed found in window | Unnecessary | Model requests |
+| --- | --- | --- | --- | --- |
+| Story | Reactive | 0 of 3 (all 3 later) | 0 | 61 |
+| Story | Proactive | 2 of 3 | 4 | 62 |
+| Story | Adaptive | 2 of 3 | 4 | 57 |
+| Noisy week | All three | 0 of 2 | 0 | 24 |
+
+- H1 holds on the story and not on the noisy week. H2 is disproved here: adaptive saved 8% on the
+  story and nothing on the noisy week. H3 is not supported. H5 holds. H4 was not run.
+- **Two faults in our code caused part of the noisy-week misses.** A cancellation naming the saved
+  reminder but no operation was refused. A client moving their own deadline was treated as a dispute,
+  because who had promised it depended on the model saying so.
+- Model faults seen: a wrong new hearing value read from the amended notice (adaptive, story), a missed
+  payment-date change (proactive, story), and two reminder proposals for one hearing (proactive, story).
+
+**Change made after seeing these results:** code now works out the operation from the saved entry,
+asks for a source on every decision, and reads who made a first-person promise from the document.
+The case files and checked lists are unchanged. All six runs are to be repeated and labelled post-fix.

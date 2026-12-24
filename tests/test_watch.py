@@ -140,6 +140,29 @@ class Review(unittest.TestCase):
         self.watch(model, client).review([secret], TODAY)
         self.assertEqual(model.asked, [])
 
+    def test_a_cancellation_that_names_only_the_entry_is_still_proposed(self):
+        self.store.put("calendar", "r-1", "2030-05-04T10:00:00+00:00", org="O", matter="M")
+        first = self.document("notice", "court_notice", "Hearing on 5 May 2030 is cancelled.")
+        model = Model({first: [claim("hearing_date", "cancelled", "5 May 2030 is cancelled",
+                                     cancels=True)]},
+                      [[{"type": "cancel", "target": "r-1", "reason": "gone", "source": first}]])
+        made = self.watch(model).review([first], TODAY)
+        self.assertEqual([(d["type"], d["operation"]) for d in made["decisions"]],
+                         [("cancel", "cancel_calendar_reminder")])
+
+    def test_whoever_made_a_promise_may_move_it_even_if_the_model_does_not_say_who(self):
+        meeting = self.document("meeting", "document",
+                                "Sam: I will send the file by 3 May 2030.")
+        message = self.document("message", "client_message",
+                                "From: Sam.\nI will send the file on 7 May 2030 instead.")
+        model = Model({meeting: [claim("file_due", "2030-05-03",
+                                       "I will send the file by 3 May 2030")],
+                       message: [claim("file_due", "2030-05-07",
+                                       "I will send the file on 7 May 2030")]})
+        watch = Watch(self.store, self.lead, "M", model, names={"sam": "Sam"})
+        watch.baseline([meeting])
+        self.assertEqual(watch.review([message], TODAY)["changes"][0]["kind"], "changes")
+
     def test_a_question_is_asked_once(self):
         first = self.document("notice", "court_notice", "Hearing on 5 May 2030 in the morning.")
         ask = [{"type": "ask", "question": "When should the reminder be?", "reason": "unknown"}]

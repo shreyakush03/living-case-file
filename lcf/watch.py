@@ -62,7 +62,7 @@ DECIDE = {"name": "decide", "description": "Say what the team should do about th
                   "source": {**_TEXT, "description": "document_id:version that justifies it"},
                   "question": _TEXT,
                   "reason": _TEXT},
-              "required": ["type", "reason"]}}}, "required": ["decisions"]}}
+              "required": ["type", "reason", "source"]}}}, "required": ["decisions"]}}
 
 
 def _source(doc: dict) -> str:
@@ -196,9 +196,19 @@ class Watch:
                 continue
             kept.append({"subject": subject, "value": value, "quote": quote,
                          "cancels": claim.get("cancels") is True,
-                         "promised_by": str(claim.get("promised_by") or "") or None})
+                         "promised_by": str(claim.get("promised_by") or "")
+                         or self._speaker(doc["text"], quote)})
         self.store.set_value(name, kept)
         return kept
+
+    def _speaker(self, text: str, quote: str) -> str | None:
+        """Who made a first-person promise, read from the document and not left to the model."""
+        if not re.search(r"\bI(?:['\u2019]ll| will)\b", quote):
+            return None
+        at = text.find(quote)
+        known = {name.lower() for name in self.names.values()}
+        labels = [w for w in re.findall(r"^(\w+):", text[:max(at, 0)], re.M) if w.lower() in known]
+        return labels[-1] if at >= 0 and labels else _sender(text) or None
 
     def compare(self, doc: dict, claims: list[dict]) -> list[dict]:
         """Code ranks the sources. A newer version of the same document or a court
@@ -357,6 +367,7 @@ class Watch:
                 operation = proposal["operation"]
                 fields = {**proposal["payload"], **fields}
             elif kind in ("modify", "cancel"):
+                operation = operation or self._operation_for(kind, target)
                 area = CHANGES.get(operation)
                 if not area or target not in self.saved(area):
                     refuse = "there is no such saved entry or proposal"
@@ -387,6 +398,13 @@ class Watch:
                          "operation": operation, "payload": fields, "sources": [source],
                          "reason": reason})
         return made
+
+    def _operation_for(self, kind: str, target: str) -> str:
+        """The operation a change to this saved entry needs, when the model did not name it."""
+        verb = "cancel" if kind == "cancel" else "update"
+        if target in self.saved("calendar"):
+            return f"{verb}_calendar_reminder"
+        return f"{verb}_task" if target in self.saved("tasks") else ""
 
     def _question(self, question: str, source, readable: dict) -> dict:
         key = hashlib.sha256(memory._plain(question).encode()).hexdigest()[:12]
