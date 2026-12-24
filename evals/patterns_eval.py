@@ -49,6 +49,17 @@ def cases() -> dict[str, dict]:
                     "arrives": ("matter-a-response", "v2")}}
 
 
+# Fixed on 24 December, before any saved run was scored with it. A needed tool is one the
+# request cannot be answered without; a helpful one is a sound way to get there. Anything
+# else a run called counts against it.
+MATTER_WORK = {"needed": {"read_document", "search_judgments", "read_judgment"},
+               "helpful": {"list_documents", "search_documents", "read_memory", "list_tasks",
+                           "read_artifacts", "write_artifact", "read_unit"}}
+TOOLS_FOR = {"brief": MATTER_WORK, "arrival": MATTER_WORK,
+             "lookup": {"needed": {"read_document"},
+                        "helpful": {"list_documents", "search_documents"}}}
+
+
 class Arriving:
     """A model client that adds a document once the agents have read the old reply.
 
