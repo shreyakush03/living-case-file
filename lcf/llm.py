@@ -147,9 +147,18 @@ class GeminiClient:
 
 
 class OllamaClient:
+    """A model on this computer, or on Ollama's servers when OLLAMA_URL is https://ollama.com."""
+
     def __init__(self, settings: Settings):
         self.settings = settings
         self.model = settings.model
+        self.cloud = settings.ollama_url.rstrip("/") == "https://ollama.com"
+        self.headers = {}
+        if self.cloud:  # the key goes to Ollama's own address and nowhere else
+            key = os.environ.get("OLLAMA_API_KEY", "")
+            if not key:
+                raise LLMError("OLLAMA_API_KEY is missing. Add it to .env.")
+            self.headers = {"Authorization": f"Bearer {key}"}
 
     @staticmethod
     def chat_messages(system: str, messages: list[dict]) -> list[dict]:
@@ -183,7 +192,10 @@ class OllamaClient:
             system += (f"\n\nAnswer only with JSON for {wanted['name']}: "
                        f"{wanted.get('description', '')}\nIts form: "
                        f"{json.dumps(wanted['parameters'])}")
+        if wanted and not self.cloud:
             body["format"] = wanted["parameters"]
+        elif wanted:  # the cloud service may ignore a form, so offer the one tool
+            body["tools"] = [{"type": "function", "function": wanted}]
         else:
             body["tools"] = [{"type": "function", "function": t} for t in tools]
         body["messages"] = self.chat_messages(system, messages)
@@ -213,9 +225,10 @@ class OllamaClient:
 
     def send(self, body: dict, timeout: float) -> dict:
         try:
-            return post_json(f"{self.settings.ollama_url}/api/chat", body, {}, timeout)
+            return post_json(f"{self.settings.ollama_url.rstrip('/')}/api/chat", body, self.headers,
+                             timeout)
         except LLMError as error:
-            if str(error).startswith("HTTP 404"):
+            if str(error).startswith("HTTP 404") and not self.cloud:
                 raise LLMError(f"Ollama does not have {self.model}. "
                                f"Run: ollama pull {self.model}") from error
             if "does not support thinking" in str(error):  # an older model or Ollama

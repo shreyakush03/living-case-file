@@ -85,6 +85,21 @@ class Ollama(unittest.TestCase):
         self.assertTrue(self.ask().tool_calls)
         self.assertNotIn("think", self.asked[1])
 
+    def test_the_key_goes_only_to_ollamas_own_address(self):
+        with mock.patch.dict(os.environ, {"OLLAMA_API_KEY": "secret"}):
+            self.assertEqual(OllamaClient(self.client.settings).headers, {})
+            cloud = OllamaClient(Settings("ollama", "m", None, 4096, "https://ollama.com"))
+            self.assertEqual(cloud.headers, {"Authorization": "Bearer secret"})
+            with mock.patch("lcf.llm.post_json", return_value={"message": {
+                    "content": "", "tool_calls": [{"function": {
+                        "name": "finding", "arguments": {"date": "x"}}}]}}) as sent:
+                cloud.generate("Answer.", [{"role": "user", "text": "?"}], [TOOL], "finding", 5)
+            self.assertEqual(sent.call_args.args[0], "https://ollama.com/api/chat")
+            self.assertEqual(len(sent.call_args.args[1]["tools"]), 1)
+        with mock.patch.dict(os.environ, {"OLLAMA_API_KEY": ""}):
+            with self.assertRaisesRegex(LLMError, "OLLAMA_API_KEY"):
+                OllamaClient(Settings("ollama", "m", None, 4096, "https://ollama.com"))
+
     def test_local_models_get_longer_and_a_folder_windows_accepts(self):
         with mock.patch.dict(os.environ, {"LCF_PROVIDER": "ollama"}):
             self.assertEqual(allowed(60), 600)
