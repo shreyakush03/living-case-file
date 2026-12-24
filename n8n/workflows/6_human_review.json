@@ -1,0 +1,393 @@
+{
+  "id": "lcfReview0000001",
+  "name": "LCF 6: ask a lawyer",
+  "active": false,
+  "nodes": [
+    {
+      "id": "00b87511-3bc1-579c-a5a3-36f5d2348884",
+      "name": "About 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -280
+      ],
+      "parameters": {
+        "content": "**Trigger:** workflow 8 passes on a *needs review* event.\n**Action:** publish a form on this computer, give the engine its address, and wait up to 3 days.\n**Result:** the answer goes back and the investigation carries on from its checkpoint. The answer is kept as what that person said, not as proof.",
+        "width": 560,
+        "height": 220
+      }
+    },
+    {
+      "id": "955b31b7-3891-5bb7-be16-227f4d324b4c",
+      "name": "An investigation is stuck",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "d87ac7d2-b992-5e8a-942c-43c6befd7cce",
+      "name": "Ask what is disputed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'GET', path: `/reviews?actor_id=${encodeURIComponent($json.actor_id)}`}}];"
+      }
+    },
+    {
+      "id": "05bd6036-aaf7-5720-92a0-df0f368f4e37",
+      "name": "Get the question",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "127f4406-9733-55b9-9f21-27525aba8d2a",
+      "name": "Prepare the form",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const id = $('An investigation is stuck').first().json.investigation_id;\nconst review = ($json.body?.reviews || []).find(r => r.investigation_id === id);\nif (!review) return [];                         // already answered\nconst clean = t => String(t).replace(/[<>]/g, '');\nreturn [{json: {investigation_id: id, text: [clean(review.question), ...review.claims.map((c, i) => `${i + 1}. ${clean(c)}`)].join('\\n'),\n  method: 'POST', path: `/investigations/${id}/review-link`, body: {url: $execution.resumeFormUrl}}}];"
+      }
+    },
+    {
+      "id": "89c64b32-6bfa-5b8a-a024-bec9aaf63bff",
+      "name": "Say where to answer",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "989362c3-5f1e-58e9-b3e4-9ad07fc8e063",
+      "name": "Wait for the lawyer",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "resume": "form",
+        "formTitle": "An investigation needs your answer",
+        "formDescription": "={{ $('Prepare the form').first().json.text }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your ID",
+              "placeholder": "nisha",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Answer",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 3,
+        "resumeUnit": "days",
+        "options": {}
+      },
+      "webhookId": "d9f85245-b4b6-5831-8037-4764820dea53"
+    },
+    {
+      "id": "10348d1b-1d79-5cf2-ae35-91e73eaa1987",
+      "name": "Was it answered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "52590045-db28-540f-bc5c-fa984c6ed512",
+              "leftValue": "={{ !!$json['Answer'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2ed6a660-d8da-5581-b7dc-876da5d7b4a1",
+      "name": "Send the answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "const id = $('Prepare the form').first().json.investigation_id;\nreturn [{json: {method: 'POST', path: `/investigations/${id}/resume`,\n  body: {actor_id: String($json['Your ID']).trim().toLowerCase(), answer: $json['Answer']}}}];"
+      }
+    },
+    {
+      "id": "0be58d43-6d42-55dc-bae7-839f4b6eb9e4",
+      "name": "Resume it",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        -20
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "d1928e81-4431-5c57-95dd-8c657caad8d4",
+      "name": "Was it accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        -20
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b917124-66c6-5617-8fe9-4cb76f5ba9af",
+              "leftValue": "={{ $json.statusCode === 202 || $runIndex >= 4 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6de841cc-1b83-58fc-af9a-a86c30bf78d2",
+      "name": "Record the outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {investigation_id: $('Prepare the form').first().json.investigation_id,\n  result: $json.statusCode === 202 ? 'resumed' : ($json.body?.detail || 'no answer in 3 days')}}];"
+      }
+    }
+  ],
+  "connections": {
+    "An investigation is stuck": {
+      "main": [
+        [
+          {
+            "node": "Ask what is disputed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask what is disputed": {
+      "main": [
+        [
+          {
+            "node": "Get the question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the question": {
+      "main": [
+        [
+          {
+            "node": "Prepare the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare the form": {
+      "main": [
+        [
+          {
+            "node": "Say where to answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Say where to answer": {
+      "main": [
+        [
+          {
+            "node": "Wait for the lawyer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the lawyer": {
+      "main": [
+        [
+          {
+            "node": "Was it answered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Was it answered?": {
+      "main": [
+        [
+          {
+            "node": "Send the answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record the outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the answer": {
+      "main": [
+        [
+          {
+            "node": "Resume it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume it": {
+      "main": [
+        [
+          {
+            "node": "Was it accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Was it accepted?": {
+      "main": [
+        [
+          {
+            "node": "Record the outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for the lawyer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lcfErrors0000001"
+  },
+  "pinData": {}
+}

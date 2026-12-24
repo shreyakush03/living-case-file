@@ -210,3 +210,47 @@ Run it (it stops at the daily quota and carries on when run again):
 
 For n8n, run `n8n\setup.py` again to import the new workflow, then open *LCF 7: benchmark* and
 press *Execute workflow*. Use one or the other at a time, not both.
+
+## Phase 7: new evidence, re-investigation and human review
+
+| File | Job |
+| --- | --- |
+| `lcf/investigation/living.py` | The lasting matter file: takes in documents, finds affected findings, records what changed |
+| `n8n/workflows/2_new_evidence.json` | Documents arrive at `/webhook/evidence`; checks the request and stores them |
+| `n8n/workflows/3_recheck.json` | Starts the recheck when workflow 8 passes on an *evidence stored* event |
+| `n8n/workflows/6_human_review.json` | Publishes a form, waits up to 3 days, resumes the investigation |
+
+How new evidence travels:
+
+1. The engine checks the sender's permission, skips a document whose text is already stored, and
+   saves a changed one as a new version. Clients can send only client kinds of document.
+2. It sends an event holding IDs only. Workflow 8 passes it to workflow 3.
+3. Affected findings are found in two ways. Code marks every finding that quotes a replaced
+   version. The model may add others, but only with a quotation that is in the new document.
+4. The investigator and challenger recheck those findings only. Each becomes *upheld*, *revised*,
+   *withdrawn* or *unresolved*. Without a claim that passed the check, it can't be upheld or revised.
+5. The earlier wording stays in the finding's history.
+
+Ideas to be able to explain:
+
+- **Only runs started with `"remember": true` save findings.** The benchmark never does, so runs
+  can't affect each other.
+- **No endless loops.** One recheck per batch of evidence, and a recheck can't start another.
+- **A lawyer's answer is recorded as what that person said, not as proof.**
+- **Contradictions left at the end are recorded as events, not rerun**, to protect the quota.
+
+Limits: the review form trusts the ID typed into it, so it is safe only on this computer. It was
+tested with a scripted model, not yet with Gemini.
+
+### Try it
+
+Restart the API, run `n8n\setup.py` again, then in the same PowerShell window:
+
+    $token = (Select-String -Path .env -Pattern '^LCF_API_TOKEN=(.+)$').Matches[0].Groups[1].Value
+    $h = @{ 'X-API-Token' = $token }
+    # 1. an investigation whose findings are kept
+    Invoke-RestMethod -Method Post http://127.0.0.1:5678/webhook/research -Headers $h -ContentType 'application/json' -Body '{"actor_id":"arjun","question_id":"R01","strategy":"challenger","remember":true}' | ConvertTo-Json -Depth 5
+    # 2. Horizon's corrected response and the meeting notes arrive (R03)
+    Invoke-RestMethod -Method Post http://127.0.0.1:5678/webhook/evidence -Headers $h -ContentType 'application/json' -Body '{"actor_id":"arjun","matter":"A","story_documents":["matter-a-response:v2","matter-a-meeting:v2"],"question_id":"R03"}' | ConvertTo-Json -Depth 5
+    # 3. after a few minutes: the findings and their history
+    Invoke-RestMethod "http://127.0.0.1:8000/matters/A/findings?actor_id=arjun" -Headers $h | ConvertTo-Json -Depth 6

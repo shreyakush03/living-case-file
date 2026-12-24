@@ -25,13 +25,14 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from evals import research_benchmark as benchmark
 
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, load_env
+from lcf.investigation import living
 from lcf.investigation.runner import run_one
 from lcf.library import Library, read_jsonl
 from lcf.llm import make_client
-from lcf.story import load_actors
+from lcf.story import load_actors, make_actor
 
 from .jobs import Jobs
-from .schemas import BenchmarkRun, Resume, Start, WorkflowTime
+from .schemas import BenchmarkRun, Evidence, Resume, ReviewLink, Start, WorkflowTime
 
 MAX_RESUMES = 5
 
@@ -68,9 +69,10 @@ def post_event(event: dict) -> bool:
 class Engine:
     """Runs investigations one at a time, which also keeps the model's rate limit."""
 
-    def __init__(self, folder: Path, client_factory, notify, benchmark_root: Path):
+    def __init__(self, folder: Path, client_factory, notify, benchmark_root: Path,
+                 matter_root: Path):
         self.folder, self.client_factory, self.notify = folder, client_factory, notify
-        self.benchmark_root = benchmark_root
+        self.benchmark_root, self.matter_root = benchmark_root, matter_root
         self.benchmarks: dict[str, dict] = {}  # this process only; scores are on disk
         self.jobs = Jobs(folder / "jobs.db")
         self.queue: queue.Queue = queue.Queue()
@@ -81,7 +83,9 @@ class Engine:
         self.thread.start()
 
     def _event(self, kind: str, job: dict, status: str, reason: str = "") -> None:
-        event = self.jobs.emit(kind, job, status, reason)
+        self.tell(self.jobs.emit(kind, job, status, reason))
+
+    def tell(self, event: dict) -> None:
         if self.notify(event):
             self.jobs.delivered(event["event_id"])
 
@@ -104,19 +108,40 @@ class Engine:
         params = json.loads(job["params"])
         self.library = self.library or Library(DATA_ROOT)
         folder = self.folder / job["id"]
-        result = run_one(
-            params["strategy"], params["item"], params["profile"], self.library,
-            self.client_factory(), folder=folder, budget=params["budget"],
-            resume=resume and (folder / "state.db").exists(), answer=answer,
-            human_review=params["human_review"],
-            on_step=lambda text: self.jobs.progress(job["id"], text))
+        follow_up = params.get("kind") == "follow_up"
+        shared = {"folder": folder, "answer": answer, "human_review": params["human_review"],
+                  "resume": resume and (folder / "state.db").exists(),
+                  "on_step": lambda text: self.jobs.progress(job["id"], text)}
+        if follow_up:
+            result = living.follow_up(
+                params["documents"], matter=job["matter"], asked=params["asked"],
+                matter_folder=self.matter_root, library=self.library,
+                client=self.client_factory(), **shared)
+        else:
+            if params.get("remember"):
+                living.open_matter(self.matter_root).close()
+                shared["matter_file"] = self.matter_root / "state.db"
+            result = run_one(params["strategy"], params["item"], params["profile"], self.library,
+                             self.client_factory(), budget=params["budget"], **shared)
+            if params.get("remember") and result["status"] == "finished":
+                self._remember(job, params, result)
         status = result["status"]
         self.jobs.set(job["id"], status, result.get("error", ""))
         self._event(f"investigation.{status}", job, status,
                     reason_for(result.get("error", "")) if status == "paused" else "")
-        if status == "finished" and any(c["status"] == "contradicted"
+        # A follow-up never raises another one, so evidence cannot start an endless chain.
+        if status == "finished" and not follow_up and any(c["status"] == "contradicted"
                                         for c in result["state"].get("claims", [])):
             self._event("investigation.contradiction", job, status)
+
+    def _remember(self, job: dict, params: dict, result: dict) -> None:
+        store = living.open_matter(self.matter_root)
+        try:
+            actor = make_actor(load_actors(DATA_ROOT)[job["actor_id"]])
+            living.save_findings(store, actor, job["matter"], params["item"]["question"],
+                                 result["state"])
+        finally:
+            store.close()
 
     def _benchmark(self, key: str, body: dict) -> None:
         self.benchmarks[key] = {"status": "running"}
@@ -143,7 +168,8 @@ class Engine:
 
 
 def create_app(folder: Path | None = None, client_factory=None, notify=post_event,
-               benchmark_root: Path | None = None) -> FastAPI:
+               benchmark_root: Path | None = None,
+               matter_root: Path | None = None) -> FastAPI:
     load_env()
 
     @asynccontextmanager
@@ -153,7 +179,8 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         app.state.engine = Engine(
             folder or PROJECT_ROOT / "results/api",
             client_factory or (lambda: make_client(Settings.from_env())), notify,
-            benchmark_root or (folder / "benchmark" if folder else benchmark.OUT))
+            benchmark_root or (folder / "benchmark" if folder else benchmark.OUT),
+            matter_root or (folder / "matter" if folder else PROJECT_ROOT / "results/matter"))
         yield
         app.state.engine.stop()
 
@@ -213,8 +240,11 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         if matter not in who["allowed_matters"]:
             raise HTTPException(403, "This person may not work on that matter")
         item["matter_id"] = matter
+        if body.remember:
+            item.pop("context_versions", None)  # use what the matter file holds today
         params = {"item": item, "strategy": body.strategy, "profile": body.profile,
-                  "budget": body.budget.model_dump(), "human_review": body.human_review}
+                  "budget": body.budget.model_dump(), "human_review": body.human_review,
+                  "remember": body.remember}
         fingerprint = hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
         try:
             job, new = running.jobs.create(
@@ -238,7 +268,7 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         data = saved(running, job)
         return {**summary(job), "report": data["state"].get("report", {}),
                 "claims": data["state"].get("claims", []), "review": data.get("review"),
-                "usage": data["usage"]}
+                "usage": data["usage"], "changes": data.get("changes")}
 
     @app.get("/investigations/{investigation_id}/trace", dependencies=guard)
     def trace(investigation_id: str, actor_id: str, running: Engine = Depends(engine)) -> dict:
@@ -262,6 +292,98 @@ def create_app(folder: Path | None = None, client_factory=None, notify=post_even
         running.jobs.resumed(investigation_id)
         running.queue.put((investigation_id, True, answer))
         return {"investigation_id": investigation_id, "status": "queued"}
+
+    # --- the lasting matter file ----------------------------------------------
+    def member(actor_id: str, matter: str):
+        who = person(actor_id)
+        if matter not in who["allowed_matters"]:
+            raise HTTPException(403, "This person may not work on that matter")
+        return make_actor(who)
+
+    @app.post("/matters/{matter}/evidence", status_code=201, dependencies=guard)
+    def evidence(matter: str, body: Evidence, running: Engine = Depends(engine)) -> dict:
+        actor = member(body.actor_id, matter)
+        asked = None
+        if body.question_id:
+            asked = next((q["question"] for q in read_jsonl(DATA_ROOT / "research/questions.jsonl")
+                          if q["question_id"] == body.question_id and q["matter"] == matter), None)
+            if not asked:
+                raise HTTPException(404, "Unknown question_id")
+        store = living.open_matter(running.matter_root)
+        try:
+            documents = [living.from_story(name) for name in body.story_documents]
+            documents += [d.model_dump(exclude_none=True) for d in body.documents]
+            taken = living.take_in(store, actor, matter, documents)
+            if not taken["stored"]:
+                return {**taken, "intake_id": None}
+            intake_id = living.new_intake(store, {
+                "matter": matter, "documents": taken["stored"], "asked": asked,
+                "human_review": body.human_review})
+        except living.Refused as error:
+            raise HTTPException(422, str(error)) from error
+        finally:
+            store.close()
+        running.tell(running.jobs.emit_evidence(intake_id, matter, body.actor_id))
+        return {**taken, "intake_id": intake_id}
+
+    @app.post("/evidence/{intake_id}/review", status_code=202, dependencies=guard)
+    def review_evidence(intake_id: str, running: Engine = Depends(engine)) -> dict:
+        """Recheck the findings this evidence bears on. Asking twice starts one run."""
+        store = living.open_matter(running.matter_root)
+        try:
+            intake = store.get_value(f"intake:{intake_id}")
+            if not intake:
+                raise HTTPException(404, "No such evidence")
+            owner = store.get_value(f"last_researcher:{intake['matter']}")
+        finally:
+            store.close()
+        if not owner:
+            return {"status": "nothing_to_review", "investigation_id": None}
+        params = {"kind": "follow_up", "documents": intake["documents"], "asked": intake["asked"],
+                  "human_review": intake["human_review"]}
+        job, new = running.jobs.create(
+            actor_id=owner, matter=intake["matter"],
+            visibility=sorted(person(owner)["allowed_visibility"]),
+            request_key=f"evidence-{intake_id}",
+            fingerprint=hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest(),
+            params=params)
+        if new:
+            running.queue.put((job["id"], False, None))
+        return {**summary(job), "actor_id": owner, "duplicate": not new}
+
+    @app.get("/matters/{matter}/findings", dependencies=guard)
+    def saved_findings(matter: str, actor_id: str, running: Engine = Depends(engine)) -> dict:
+        actor = member(actor_id, matter)
+        store = living.open_matter(running.matter_root)
+        try:
+            return {"findings": living.history(store, actor, matter)}
+        finally:
+            store.close()
+
+    # --- questions waiting for a lawyer ----------------------------------------
+    @app.get("/reviews", dependencies=guard)
+    def reviews(actor_id: str, running: Engine = Depends(engine)) -> dict:
+        waiting = []
+        for job in running.jobs.waiting_for_review():
+            try:
+                readable(job["id"], actor_id, running)
+            except HTTPException:
+                continue
+            asked = saved(running, job).get("review") or {}
+            waiting.append({"investigation_id": job["id"], "question": asked.get("question"),
+                            "claims": asked.get("claims", []), "answer_here": job["review_url"]})
+        return {"reviews": waiting}
+
+    @app.post("/investigations/{investigation_id}/review-link", dependencies=guard)
+    def review_link(investigation_id: str, body: ReviewLink,
+                    running: Engine = Depends(engine)) -> dict:
+        address = urlparse(body.url)
+        if address.scheme != "http" or address.hostname not in LOCAL_HOSTS:
+            raise HTTPException(422, "Only an address on this computer is accepted")
+        if not running.jobs.get(investigation_id):
+            raise HTTPException(404, "No such investigation")
+        running.jobs.review_link(investigation_id, body.url)
+        return {"ok": True}
 
     # --- the comparison: numbers only, never the reference wording ------------
     @app.post("/benchmarks/runs", status_code=202, dependencies=guard)

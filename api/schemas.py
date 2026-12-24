@@ -26,6 +26,7 @@ class Start(Strict):
     question: str | None = Field(None, min_length=10, max_length=4000)
     budget: Budget = Budget()
     human_review: bool = False
+    remember: bool = False  # start from the lasting matter file and save the findings to it
     request_key: str | None = Field(None, min_length=1, max_length=100)
 
     @model_validator(mode="after")
@@ -33,6 +34,32 @@ class Start(Strict):
         if bool(self.question_id) == bool(self.question):
             raise ValueError("Give exactly one of question_id and question")
         return self
+
+
+class NewDocument(Strict):
+    document_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{2,59}$")
+    text: str = Field(min_length=20, max_length=50_000)
+    kind: Literal["document", "transcript", "court_notice", "court_order", "client_message",
+                  "client_email"] | None = None
+    visibility: Literal["matter_shared", "team_internal", "lawyer_private"] = "matter_shared"
+
+
+class Evidence(Strict):
+    actor_id: str = Field(min_length=1, max_length=60)
+    story_documents: list[str] = Field([], max_length=5)  # from the supplied bundle, ID:version
+    documents: list[NewDocument] = Field([], max_length=5)
+    question_id: str | None = Field(None, max_length=20)  # what to ask when rechecking
+    human_review: bool = True
+
+    @model_validator(mode="after")
+    def something(self):
+        if not self.story_documents and not self.documents:
+            raise ValueError("Give at least one document")
+        return self
+
+
+class ReviewLink(Strict):
+    url: str = Field(max_length=500)
 
 
 class BenchmarkRun(Strict):

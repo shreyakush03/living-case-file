@@ -49,7 +49,8 @@ def second_reader(challenger: Actor, requester: Actor) -> Actor:
 def question_text(item: dict, store: Store, actor: Actor) -> str:
     names = item.get("context_versions")
     if names is None:  # a new question: whatever is current and readable
-        current = {d["doc_id"]: d for d in store.documents(actor)}
+        current = {d["doc_id"]: d for d in store.documents(actor)
+                   if d["matter"] == item.get("matter_id", d["matter"])}
         documents = list(current.values())
     else:
         documents = [store.document(*name.split(":")) for name in names]
@@ -80,7 +81,8 @@ def given_passages(item: dict, retriever: Retriever) -> dict:
 
 def run_one(strategy: str, item: dict, profile: str, library: Library, client, *,
             folder: Path, budget=None, resume=False, answer=None, human_review=False,
-            on_step=None) -> dict:
+            on_step=None, matter_file: Path | None = None, knowledge: str = "") -> dict:
+    """matter_file is a lasting matter to start from. The run works on a copy of it."""
     people = load_actors(DATA_ROOT)
     actor = make_actor(people[item["actor_id"]])
     matter = item.get("matter_id") or people[item["actor_id"]]["allowed_matters"][0]
@@ -88,14 +90,15 @@ def run_one(strategy: str, item: dict, profile: str, library: Library, client, *
         store = Store(folder / "state.db")
     else:
         shutil.rmtree(folder, ignore_errors=True)
-        store = isolated_store(folder)
-        load_initial(store, DATA_ROOT)
-        deliver(store, CURRENT)
+        store = isolated_store(folder, matter_file)
+        if not matter_file:
+            load_initial(store, DATA_ROOT)
+            deliver(store, CURRENT)
     try:
         retriever = Retriever(library, store, actor, profile)
         state = new_state(question_text(item, store, actor), actor=actor, matter=matter,
                           strategy=strategy, profile=profile, budget=budget,
-                          investigation_id=folder.name)
+                          investigation_id=folder.name, matter_knowledge=knowledge)
         state["evidence"] = given_passages(item, retriever)
         challenger = second_reader(make_actor(people[CHALLENGER]), actor)
         deps = Deps(store, retriever, client, deadline(),

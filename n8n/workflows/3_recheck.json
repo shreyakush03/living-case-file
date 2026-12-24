@@ -1,0 +1,487 @@
+{
+  "id": "lcfRecheck000001",
+  "name": "LCF 3: recheck affected findings",
+  "active": false,
+  "nodes": [
+    {
+      "id": "dafc1221-b7f4-5719-bc0f-fa0091202b0c",
+      "name": "About 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -280
+      ],
+      "parameters": {
+        "content": "**Trigger:** workflow 8 passes on an *evidence stored* event.\n**Action:** the engine finds the findings it affects and investigates only those. This waits for it, at most an hour.\n**Result:** each finding as upheld, revised, withdrawn or unresolved. Old versions are kept. A recheck never starts another recheck.",
+        "width": 560,
+        "height": 220
+      }
+    },
+    {
+      "id": "dfa25410-bad7-560e-86d5-4f5f45246dd8",
+      "name": "New evidence was stored",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "9d1551d8-9be4-5186-89b3-af8edceded45",
+      "name": "Ask to recheck",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'POST', path: `/evidence/${$json.investigation_id}/review`}}];"
+      }
+    },
+    {
+      "id": "9bca9c81-a490-517a-94b3-8a231a37c533",
+      "name": "Start the recheck",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "e80f4d14-1a74-5837-b579-85e6add41d18",
+      "name": "Did it start?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "04fc149c-adde-53ad-9ca8-a84ff09be4a4",
+              "leftValue": "={{ $json.statusCode === 202 && !!$json.body.investigation_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8abf30c2-081c-5923-833f-4f5ece8ee941",
+      "name": "Nothing to recheck",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {status: $json.body?.status || 'refused', detail: $json.body?.detail || ''}}];"
+      }
+    },
+    {
+      "id": "9b8c37a7-85ec-5b1e-939b-6552764a1933",
+      "name": "Remember the run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {investigation_id: $json.body.investigation_id, actor_id: $json.body.actor_id, started: Date.now()}}];"
+      }
+    },
+    {
+      "id": "c379e657-cd5d-5a6a-9859-34e1f7bb1525",
+      "name": "Wait 20 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        -20
+      ],
+      "parameters": {
+        "amount": 20,
+        "unit": "seconds"
+      },
+      "webhookId": "fbd9c46f-474d-5ea3-bfcf-521c88a2184e"
+    },
+    {
+      "id": "fa9c8b8f-5b7c-5715-beda-d973e7e9092a",
+      "name": "Ask for status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "const run = $('Remember the run').first().json;\nreturn [{json: {method: 'GET', path: `/investigations/${run.investigation_id}?actor_id=${encodeURIComponent(run.actor_id)}`}}];"
+      }
+    },
+    {
+      "id": "a50e3eb4-68a9-554e-bdff-8675a2917b01",
+      "name": "Get status",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        -20
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "8fe17475-eeab-57cf-b000-22f75f390cfb",
+      "name": "Read status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "const run = $('Remember the run').first().json;\nlet status = $json.statusCode === 200 ? $json.body.status : 'unreachable';\nif (!['finished', 'failed'].includes(status))      // paused and review are handled by 8 and 6\n  status = Date.now() - run.started > 60 * 60000 ? 'still_' + status : 'waiting';\nreturn [{json: {...run, status}}];"
+      }
+    },
+    {
+      "id": "0ca93cfc-f272-5a45-818e-2f527869ca43",
+      "name": "What happened?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1980,
+        -20
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fa90a121-e53f-5462-9a98-87e1bae7ab9f",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "waiting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "waiting"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7715e257-cfc7-5699-8e7c-7d77cc41e296",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "finished",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "finished"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "e12f8b66-16b0-557d-af07-e62c84c12107",
+      "name": "Ask for the changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {method: 'GET', path: `/investigations/${$json.investigation_id}/result?actor_id=${encodeURIComponent($json.actor_id)}`}}];"
+      }
+    },
+    {
+      "id": "8c8b490b-9bdb-5e18-933f-a8e406a0290e",
+      "name": "Get the changes",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2420,
+        -20
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "711a6189-921e-5468-9f28-80963fa6dd62",
+      "name": "What changed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "const r = $json.body;\nreturn [{json: {investigation_id: r.investigation_id, conclusion: r.report?.conclusion,\n  documents: r.changes?.documents, findings: r.changes?.findings}}];"
+      }
+    },
+    {
+      "id": "93a85119-ff74-5c58-9040-3bdcd86e2dbd",
+      "name": "Record where it stopped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        200
+      ],
+      "parameters": {
+        "jsCode": "return [{json: $json}];"
+      }
+    }
+  ],
+  "connections": {
+    "New evidence was stored": {
+      "main": [
+        [
+          {
+            "node": "Ask to recheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask to recheck": {
+      "main": [
+        [
+          {
+            "node": "Start the recheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start the recheck": {
+      "main": [
+        [
+          {
+            "node": "Did it start?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did it start?": {
+      "main": [
+        [
+          {
+            "node": "Remember the run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing to recheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remember the run": {
+      "main": [
+        [
+          {
+            "node": "Wait 20 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 20 seconds": {
+      "main": [
+        [
+          {
+            "node": "Ask for status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for status": {
+      "main": [
+        [
+          {
+            "node": "Get status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get status": {
+      "main": [
+        [
+          {
+            "node": "Read status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read status": {
+      "main": [
+        [
+          {
+            "node": "What happened?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What happened?": {
+      "main": [
+        [
+          {
+            "node": "Wait 20 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask for the changes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record where it stopped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for the changes": {
+      "main": [
+        [
+          {
+            "node": "Get the changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the changes": {
+      "main": [
+        [
+          {
+            "node": "What changed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lcfErrors0000001"
+  },
+  "pinData": {}
+}

@@ -13,7 +13,7 @@
         -320
       ],
       "parameters": {
-        "content": "**Trigger:** an event from the engine, or every 5 minutes to collect ones n8n missed.\n**Action:** acknowledge it, then act on its type.\n**Result:** a paused run is resumed after 3 minutes, then 30, then at the next quota reset. After 3 tries, or for other errors, it is recorded and left.",
+        "content": "**Trigger:** an event from the engine, or every 5 minutes to collect ones n8n missed.\n**Action:** acknowledge it, then act on its type.\n**Result:** a paused run is resumed after 3 minutes, then 30, then at the next quota reset. After 3 tries, or for other errors, it is recorded and left. New evidence goes to workflow 3 and an unresolved contradiction to workflow 6.",
         "width": 560,
         "height": 220
       }
@@ -248,11 +248,107 @@
               },
               "renameOutput": true,
               "outputKey": "investigation.failed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0e27eed3-cf56-50be-8510-1235b33d98e3",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "evidence.stored",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "evidence.stored"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d061d8fd-2bff-522b-8085-0d37ccc65f14",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "investigation.needs_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "investigation.needs_review"
             }
           ]
         },
         "options": {
           "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "68bc15cd-d3d4-5292-80be-d88a0c236291",
+      "name": "Recheck what it affects",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        340
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfRecheck000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "32c3978f-b22f-5677-92ed-f4aab7a137f2",
+      "name": "Ask a lawyer",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        500
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfReview0000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -497,6 +593,42 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Recheck what it affects",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask a lawyer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Acknowledge each",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck what it affects": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge each",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask a lawyer": {
+      "main": [
         [
           {
             "node": "Acknowledge each",

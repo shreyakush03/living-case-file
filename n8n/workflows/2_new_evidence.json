@@ -1,0 +1,209 @@
+{
+  "id": "lcfEvidence00001",
+  "name": "LCF 2: new evidence arrives",
+  "active": false,
+  "nodes": [
+    {
+      "id": "05165d6f-a982-5050-a6f8-086414cc3c8a",
+      "name": "About 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ],
+      "parameters": {
+        "content": "**Trigger:** documents posted to `/webhook/evidence`.\n**Action:** check the request; the engine checks permission, skips duplicates and stores the new version.\n**Result:** what was stored. The engine then sends an event, which starts workflow 3.",
+        "width": 520,
+        "height": 200
+      }
+    },
+    {
+      "id": "f3814e0b-2dd0-5df9-bff5-2313c4d81852",
+      "name": "Documents arrive",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evidence",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lcfApiToken00001",
+          "name": "LCF API token"
+        }
+      },
+      "webhookId": "4f44283c-f307-557d-aca2-4a389290d7a5"
+    },
+    {
+      "id": "b8fb2426-afa1-5030-957b-db6a9d9acb71",
+      "name": "Check the request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nconst problems = [];\nif (typeof b.actor_id !== 'string' || !b.actor_id) problems.push('actor_id is required');\nif (typeof b.matter !== 'string' || !/^[A-Za-z0-9-]{1,40}$/.test(b.matter)) problems.push('matter is required');\nconst count = (b.story_documents || []).length + (b.documents || []).length;\nif (!count) problems.push('give story_documents or documents');\nconst {matter, ...body} = b;\nreturn [{json: {valid: problems.length === 0, problems, method: 'POST', path: `/matters/${matter}/evidence`, body}}];"
+      }
+    },
+    {
+      "id": "6ea5d83e-2b10-51b6-a849-8abd923ca9bf",
+      "name": "Is it valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c71eea33-bbd9-5f0a-9857-2c1e24fcf98a",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "50c6643b-21e9-542c-bae4-1dcf4e981de4",
+      "name": "Refuse it",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({error: $json.problems}) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "09ddb2bc-b637-572d-9d53-ee88ccc89c43",
+      "name": "Store the evidence",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        -20
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lcfApiCall000001",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "dfd59b7b-a0ce-5d47-9b10-585a837e64a8",
+      "name": "Say what was stored",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -20
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Documents arrive": {
+      "main": [
+        [
+          {
+            "node": "Check the request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the request": {
+      "main": [
+        [
+          {
+            "node": "Is it valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it valid?": {
+      "main": [
+        [
+          {
+            "node": "Store the evidence",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store the evidence": {
+      "main": [
+        [
+          {
+            "node": "Say what was stored",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lcfErrors0000001"
+  },
+  "pinData": {}
+}
