@@ -198,3 +198,14 @@ cases and experiment scripts.
   in the code or prompts, and the agent never opens that file.
 - **Tests use invented cases and a scripted model.** They check the machinery, not
   how well a real model does.
+
+## Metamorphic testing
+
+    python -m evals.metamorphic              # both systems; about 32 agent runs
+    python -m evals.metamorphic baseline     # one system
+
+`evals/metamorphic.py` changes one detail of an invented case (a date, a name, the document order, an
+unofficial email, a removed approval, a newer notice) and checks that the result changes only as that
+change requires. It uses no answer key and no model judge. The rules were written before any
+real-model run. A held rule shows consistency, not correctness, so whether each unchanged case was
+answered correctly is reported separately. Results: `results/metamorphic/<model>/results.csv`.
