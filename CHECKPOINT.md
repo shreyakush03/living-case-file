@@ -10,7 +10,7 @@ Updated 24 December 2026, about 2:20 PM IST. Deadline 28 December 11:00 AM IST.
 ## Pending, in order
 1. Task 3 benchmark: done, 16 of 16 (docs/FINDINGS.md).
 2. Task 4 first real run done, two faults fixed. Rerun `python -m evals.story_eval` after the quota resets (25 Dec, 1:30 PM IST), then `python -m evals.unseen_questions`.
-3. Task 5: built. Run `python -m evals.experiments all`, then check results/task5/labels.csv.
+3. Task 5: built. Run `python -m evals.experiments all`, then check results/task5/gemini-3.5-flash-lite/labels.csv.
 4. (Included in step 3: 36 common-case runs, stress cases, results.csv.) Finish README.
 5. Handwritten report and video (Shreya's own work).
 

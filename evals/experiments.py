@@ -22,11 +22,12 @@ from pathlib import Path
 
 from lcf import evaluate
 from lcf.agent import SYSTEM
-from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
+from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, model_folder
 from lcf.llm import LLMError, make_client
 from lcf.store import Store
 
-OUT = PROJECT_ROOT / "results/task5"
+# One folder per model, so that a saved run is never reused for a different model.
+OUT = PROJECT_ROOT / "results/task5" / model_folder(Settings.from_env().model)
 COMMON = DATA_ROOT / "common"
 SYSTEMS = {"baseline": ["baseline.py"], "proposed": ["proposed.py"]}
 TRACES = 20  # how many saved runs the evaluators judge
@@ -264,7 +265,7 @@ def table() -> None:
                 case_id=case, trial=1, model=model,
                 metric=metric, value=value, trace_path=path.relative_to(PROJECT_ROOT).as_posix())
     for task, pattern in (("2", "results/task2/*.csv"), ("3", "results/benchmark/*/runs.csv"),
-                          ("1", "results/task1.csv"), ("1", "results/patterns/patterns.csv"), ("5", "results/task5/evaluators.csv")):
+                          ("1", "results/task1.csv"), ("1", "results/patterns/patterns.csv"), ("5", "results/task5/*/evaluators.csv")):
         for path in sorted(PROJECT_ROOT.glob(pattern)):
             with path.open(encoding="utf-8") as handle:
                 for number, row in enumerate(csv.DictReader(handle), 1):
@@ -274,7 +275,8 @@ def table() -> None:
                         if re.fullmatch(r"-?\d+(\.\d+)?", value or "") and metric != "trial":
                             add(experiment=path.stem, task=task, approach=label,
                                 case_id=row.get("case") or row.get("request") or row.get("step")
-                                or number, model=row.get("model", ""), metric=metric, value=value,
+                                or number, model=row.get("model") or (path.parent.name if task == "5" else ""),
+                                metric=metric, value=value,
                                 trace_path=path.relative_to(PROJECT_ROOT).as_posix())
     if not rows:
         sys.exit("No saved results yet.")

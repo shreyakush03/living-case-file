@@ -2,6 +2,8 @@
 
     python free_model.py local      a model on this computer, through Ollama. No daily limit
     python free_model.py gemini     Gemini's free tier. 500 requests a day
+    python free_model.py groq       Groq's free tier. Needs GROQ_API_KEY in .env; good for trying
+                                    single cases, too small a daily limit for the experiments
     python free_model.py local MODEL    another Ollama model, for example qwen3.5:2b
 
 Only the lines naming the model in .env are changed. Keys are never shown or changed.
@@ -18,7 +20,8 @@ from pathlib import Path
 
 ENV = Path(__file__).resolve().parent / ".env"
 OLLAMA = "http://localhost:11434"
-CHOICES = {"local": ("ollama", "qwen3.5:4b"), "gemini": ("gemini", "gemini-3.5-flash-lite")}
+CHOICES = {"local": ("ollama", "qwen3.5:4b"), "gemini": ("gemini", "gemini-3.5-flash-lite"),
+           "groq": ("groq", "openai/gpt-oss-120b")}
 MANAGED = ("LCF_PROVIDER", "LCF_MODEL", "OLLAMA_URL", "LCF_QUICK_MODEL")
 
 
@@ -34,6 +37,14 @@ def write_env(path: Path, provider: str, model: str) -> None:
     temporary = path.with_name(".env.new")
     temporary.write_text(with_settings(text, provider, model), encoding="utf-8")
     os.replace(temporary, path)
+
+
+def has_key(path: Path, name: str) -> bool:
+    """Whether .env or this window gives the key a value. The value is never shown."""
+    lines = path.read_text(encoding="utf-8-sig").splitlines() if path.exists() else []
+    return bool(os.environ.get(name)) or any(
+        key.strip() == name and value.strip().strip("\"'")
+        for key, _, value in (line.partition("=") for line in lines))
 
 
 def installed_models() -> list[str] | None:
@@ -67,13 +78,15 @@ def main(arguments: list[str]) -> None:
     model = arguments[1] if len(arguments) > 1 else model
     if arguments[0] == "local":
         prepare_local(model)
+    if provider == "groq" and not has_key(ENV, "GROQ_API_KEY"):
+        sys.exit("Add your key to .env first, as a line GROQ_API_KEY=... Nothing was changed.")
     write_env(ENV, provider, model)
     print(f"The project now uses {model}. Restart the API and the app if they are open.")
     if held := [name for name in MANAGED if name in os.environ]:
         print(f"This window has its own {', '.join(held)}, which would win over .env. "
               "Close it and use a new window.")
-    if arguments[0] == "local":
-        print("Timing it now. The long step is about the size of one research step.", flush=True)
+    if arguments[0] != "gemini":
+        print("Trying the model now.", flush=True)
         for name in MANAGED:
             os.environ.pop(name, None)
         subprocess.run([sys.executable, "-X", "utf8", str(ENV.parent / "check_model.py")])

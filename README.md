@@ -124,8 +124,9 @@ command again. A step can also be run alone: `prompts`, `benchmark`, `ablation`,
   (`lcf/evaluate.py`). The supplied checker's pass or fail decides whether a change is kept.
 - **Final cases:** `stress/`, committed on 23 December and never used for tuning.
 - **Kept instructions:** `prompts/automatic.txt`, written by the run. `prompts/manual.txt` is ours.
-- **Labels:** before trusting the evaluator scores, check `results/task5/labels.csv`, correct any
-  wrong one, and run `evaluators` again (saved judgements are reused).
+- **Labels:** before trusting the evaluator scores, check `results/task5/gemini-3.5-flash-lite/labels.csv`, correct any
+  wrong one, and run `evaluators` again (saved judgements are reused). Everything for Task 5 is kept in a folder
+  per model under `results/task5/`.
 
 ## How it fits together
 
