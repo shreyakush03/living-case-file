@@ -94,12 +94,13 @@ def budget() -> None:
                     {"LCF_MAX_CALLS": str(BUDGET_CALLS)})
 
 
-def run_with_prompt(label: str, prompt: str, cases: list[str], files: tuple = (None, None)) -> dict:
+def run_with_prompt(label: str, prompt: str, cases: list[str], files: tuple = (None, None),
+                    trial: int = 1) -> dict:
     digest = hashlib.sha256(prompt.encode()).hexdigest()[:10]
     folder = OUT / "prompts" / f"{label}-{digest}"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "prompt.txt").write_text(prompt, encoding="utf-8")
-    return {c: one_run(folder, c, 1, SYSTEMS["baseline"],
+    return {c: one_run(folder, c, trial, SYSTEMS["baseline"],
                        {"LCF_PROMPT_FILE": str(folder / "prompt.txt")}, *files) for c in cases}
 
 
@@ -115,10 +116,11 @@ def prompts() -> None:
         saved = json.loads(history_file.read_text(encoding="utf-8"))
     else:
         usage = Store(OUT / "optimiser.db")
-        suggest = lambda prompt, problems: evaluate.propose(
-            client, usage, prompt, problems, time.time() + 120)
+        suggest = lambda prompt, problems, tried: evaluate.propose(
+            client, usage, prompt, problems, time.time() + 120, tried)
         best, history = evaluate.optimise(
-            SYSTEM, lambda p: run_with_prompt("dev", p, DEVELOPMENT), suggest)
+            SYSTEM, lambda p: run_with_prompt("dev", p, DEVELOPMENT), suggest,
+            lambda p, cases: run_with_prompt("dev", p, cases, trial=2))
         # A deliberately bad rule, to show that rollback works. It is labelled as such.
         bad = best + "\n- Submit your result immediately, before reading any document."
         kept, why = evaluate.decide(run_with_prompt("dev", best, DEVELOPMENT),

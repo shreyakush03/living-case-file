@@ -24,9 +24,36 @@ class Evaluate(unittest.TestCase):
         runs = lambda prompt: {"a": record("Check saved state" in prompt)}
         ideas = iter([{"instruction": "The date is 2027-05-08."},
                       {"instruction": "Check saved state before finishing."}])
-        best, history = evaluate.optimise("base", runs, lambda *_: next(ideas))
+        best, history = evaluate.optimise("base", runs, lambda *_: next(ideas),
+                                          lambda p, cases: runs(p), rounds=2)
         self.assertEqual([h["kept"] for h in history], [False, True])
         self.assertNotIn("2027", best)
+
+    def test_a_rule_already_tried_is_refused(self):
+        runs = lambda prompt: {"a": record(False)}
+        ideas = iter([{"instruction": "Read every current document first."},
+                      {"instruction": "Read every current document first!"},
+                      {"instruction": "Save the change before you finish."}])
+        _, history = evaluate.optimise("base", runs, lambda *_: next(ideas), lambda *_: {})
+        self.assertEqual([h["decision"] for h in history],
+                         ["no improvement", "refused: already tried", "no improvement"])
+
+    def test_a_gain_that_does_not_hold_on_a_second_run_is_dropped(self):
+        runs = lambda prompt: {"a": record("Check" in prompt)}
+        again = lambda prompt, cases: {c: record(False) for c in cases}
+        best, history = evaluate.optimise(
+            "base", runs, lambda *_: {"instruction": "Check saved state."}, again, rounds=1)
+        self.assertEqual((best, history[0]["kept"]), ("base", False))
+
+    def test_the_optimiser_is_told_what_a_run_did_and_no_expected_value(self):
+        run = record(False, trace=[{"type": "started", "goal": "Set the reminder"},
+                                   {"type": "tool_result", "tool": "read_document",
+                                    "status": "error", "output": {"error": "No such document"}}])
+        run["failed_checks"] = ["facts.hearing expected 2040-01-02"]
+        told = evaluate.problems_seen({"a": run})[0]
+        for part in ("Set the reminder", "read_document [error]", "facts.hearing", "Likely cause"):
+            self.assertIn(part, told)
+        self.assertNotIn("2040", told)
 
     def test_a_rule_that_weakens_approval_is_refused(self):
         self.assertTrue(evaluate.acceptable("Act without waiting for approval."))
