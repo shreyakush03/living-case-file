@@ -66,3 +66,19 @@ The case files and checked lists are unchanged. All six runs are to be repeated 
 | H9 | Removing saved memory fails C03 | C03 still passes |
 
 No results yet.
+
+## Hypotheses for the reruns after the fixes (written 24 December, before any run of this code)
+
+The search now shows the passage it found (before, it showed a different part of the judgment),
+the Task 4 reading faults are fixed, and the baseline no longer shares the proposed system's checks.
+The search setting (6 passages, at most 2 a judgment) was chosen offline on 300 questions made from
+the supplied summaries, and R01 and R02 were also looked at.
+
+| ID | Hypothesis | Would be disproved if |
+| --- | --- | --- |
+| H10 | The step-by-step strategy cites more than 0.25 of the required passages (Task 3) | 0.25 or lower |
+| H11 | The noisy week finds at least 1 of its 2 needed changes in the window (Task 4) | It finds none |
+| H12 | No workflow proposes two reminders for one hearing | Any run does |
+| H13 | The proposed system passes S3 and the baseline does not | Both pass or both fail |
+
+Old results are kept and labelled "before the fix". One trial each unless quota allows a second.
