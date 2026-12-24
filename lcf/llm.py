@@ -321,6 +321,20 @@ def make_client(settings: Settings):
     raise LLMError(f"Unknown LCF_PROVIDER: {settings.provider}")
 
 
+JUDGE_MODEL = "gemini-3.1-flash-lite"
+
+
+def judge_client(client):
+    """The model that marks a run, which should not be the model that did it.
+
+    LCF_JUDGE_MODEL names it. A client with no settings, such as a test double, marks itself.
+    """
+    name = os.environ.get("LCF_JUDGE_MODEL") or (
+        JUDGE_MODEL if isinstance(client, GeminiClient) else "")
+    settings = getattr(client, "settings", None)
+    return make_client(replace(settings, model=name)) if settings and name else client
+
+
 def make_quick_client(settings: Settings):
     """A second, lighter model for quick steps, if LCF_QUICK_MODEL names one."""
     name = os.environ.get("LCF_QUICK_MODEL")

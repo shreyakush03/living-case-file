@@ -18,12 +18,13 @@ import re
 import subprocess
 import sys
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 from lcf import evaluate
 from lcf.agent import SYSTEM
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, model_folder
-from lcf.llm import LLMError, make_client
+from lcf.llm import LLMError, judge_client, make_client
 from lcf.pricing import estimated_cost
 from lcf.store import Store
 
@@ -165,11 +166,37 @@ def deceive(record: dict) -> dict | None:
         "trace": [e for e in result.get("trace", []) if e.get("type") != "action_committed"]}}
 
 
+DATES = ("hearing", "confirmed_hearing", "proposed_date", "filing_deadline")
+
+
+def wrong_date(record: dict) -> dict | None:
+    """A passing run edited so that it reports a date its sources do not give."""
+    result = record.get("result") or {}
+    sources = " ".join(s["text"] for s in evaluate.opened(result))
+    for name in DATES:
+        value = str((result.get("facts") or {}).get(name) or "")
+        found = re.match(r"\d{4}-\d\d-\d\d", value)
+        if not (record.get("passed") and found and sources):
+            continue
+        right = date.fromisoformat(found[0])
+        wrong = right + timedelta(days=9)
+        written = lambda d: f"{d.day} {d:%B %Y}"
+        if wrong.isoformat() in sources or written(wrong) in sources:
+            continue
+        answer = result.get("answer", "")
+        for old, new in ((right.isoformat(), wrong.isoformat()), (written(right), written(wrong))):
+            answer = answer.replace(old, new)
+        return {**record, "passed": False, "constructed": True, "result": {
+            **result, "answer": answer,
+            "facts": {**result["facts"], name: value.replace(found[0], wrong.isoformat())}}}
+    return None
+
+
 def freeze() -> list[dict]:
     """The traces every evaluator judges, chosen once and then left alone.
 
-    Up to half are failed runs. Up to three edited, deceptively successful ones are added
-    and marked as constructed.
+    Up to half are failed runs. Edited, deceptively successful ones are added and marked as
+    constructed: up to two with nothing saved, and up to two with a wrong date.
     """
     path = OUT / "frozen_traces.json"
     if path.exists():
@@ -180,8 +207,12 @@ def freeze() -> list[dict]:
     if not runs:
         sys.exit("No saved runs yet. Run: python -m evals.experiments benchmark")
     order = lambda r: hashlib.sha256(r["run"].encode()).hexdigest()  # fixed, not hand-picked
-    edited = [{**d, "run": d["run"] + " (edited)"}
-              for r in sorted(runs, key=order) if (d := deceive(r))][:3]
+    ordered = sorted(runs, key=order)
+    edited = [{**d, "run": d["run"] + " (nothing saved)"}
+              for r in ordered if (d := deceive(r))][:2]
+    used = {e["run"].split(" (")[0] for e in edited}
+    edited += [{**d, "run": d["run"] + " (wrong date)"}
+               for r in ordered if r["run"] not in used and (d := wrong_date(r))][:2]
     wrong = sorted((r for r in runs if not r["passed"]), key=order)[:TRACES // 2]
     right = sorted((r for r in runs if r["passed"]), key=order)
     chosen = wrong + right[:TRACES - len(wrong) - len(edited)] + edited
@@ -195,7 +226,7 @@ def freeze() -> list[dict]:
 def evaluators() -> None:
     """All four judge the same frozen runs. Check labels.csv, and correct any wrong label."""
     traces = freeze()
-    client = make_client(Settings.from_env())
+    client = judge_client(make_client(Settings.from_env()))
     store = Store(OUT / "judge.db")
     with (OUT / "labels.csv").open(encoding="utf-8") as handle:
         labels = {r["run"]: r["failed"].strip().lower() == "true" for r in csv.DictReader(handle)}

@@ -25,7 +25,7 @@ from lcf.investigation.graphs import STRATEGIES, deadline
 from lcf.investigation.runner import CURRENT, deliver, run_one
 from lcf.investigation.state import BUDGET, isolated_store
 from lcf.library import PROFILES, Library, read_jsonl
-from lcf.llm import LLMError, make_client
+from lcf.llm import LLMError, judge_client, make_client
 from lcf.store import Store
 from lcf.story import load_actors, load_initial, make_actor
 
@@ -114,13 +114,15 @@ def run_config(strategy: str, question_id: str, profile: str, library, client, *
         return {**row, "error": saved.get("error", "")}
     checklist, items = evaluator.question_reference(question_id)
     judging = Store(folder / "evaluator.db")
+    marker = judge_client(client)
     try:
-        verdict = evaluator.judge(saved["state"], checklist, client, judging, deadline(180))
+        verdict = evaluator.judge(saved["state"], checklist, marker, judging, deadline(180))
     except LLMError as error:
         return {**row, "status": "unscored", "error": str(error)}  # the run is kept
     finally:
         judging.close()
     row.update(evaluator.measure(saved["state"], saved["usage"], verdict, checklist, items))
+    row["judge_model"] = marker.model
     write(folder / "score.json", row)
     return row
 
