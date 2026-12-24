@@ -57,8 +57,9 @@ FACTS = {
     "description": "Only the fields this goal asks about. Dates are YYYY-MM-DD. "
                    "List a field in unknown_facts if it is asked for but not established.",
     "properties": {
-        "hearing": {**TEXT, "description": "Current hearing date"},
-        "confirmed_hearing": {**TEXT, "description": "Hearing date, if asked whether a court confirmed it"},
+        "hearing": {**TEXT, "description": "Current hearing date, including one a court has confirmed"},
+        "confirmed_hearing": {**TEXT, "description": "Only if the goal asks whether a court confirmed "
+                                                     "a date. Unknown if it has not"},
         "proposed_date": {**TEXT, "description": "Date of an action that now needs approval"},
         "filing_deadline": {**TEXT, "description": "Filing date or deadline"},
         "required_documents": {**STRINGS, "description": "Document types, one or two words each"},
@@ -532,6 +533,12 @@ class Tools:
         facts = dict(facts)
         for name in unknown_facts or []:
             facts[name] = None
+        if outcome == "needs_approval" and not facts.get("proposed_date"):
+            # The date waiting for approval is on file. Report it, so a person sees it.
+            dates = [p["payload"]["date"] for p in self.store.proposals(self.actor)
+                     if p["status"] == "needs_approval" and p["payload"].get("date")]
+            if dates:
+                facts["proposed_date"] = dates[-1]
         if isinstance(facts.get("required_documents"), list):
             facts["required_documents"] = sorted(facts["required_documents"])
         seen = self._seen_sources() - set(unread)

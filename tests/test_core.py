@@ -118,6 +118,17 @@ class Actions(StoreCase):
             "write_memory", {"key": "fee", "value": "1", "source_id": "session"}))
 
 
+class Reporting(StoreCase):
+    def test_the_date_waiting_for_approval_is_reported(self):
+        self.add("order", "Hearing 2030-01-05")
+        tools = self.tools()
+        tools.call("prepare_action", {"operation": "create_calendar_reminder",
+                                      "payload": {"date": "2030-01-05"}, "source_ids": ["order"]})
+        tools.call("submit_result", {"outcome": "needs_approval", "facts": {}, "answer": "a",
+                                     "evidence_ids": []})
+        self.assertEqual(self.store.get_value("result")["facts"], {"proposed_date": "2030-01-05"})
+
+
 class Memory(StoreCase):
     def test_correction_keeps_history_and_other_facts(self):
         self.add("order", "Hearing 2030-01-05")
