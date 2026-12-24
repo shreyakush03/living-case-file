@@ -14,6 +14,7 @@ from .config import PROJECT_ROOT, Settings
 from .evaluate import confirm
 from .harness import WORKER_STOPPED, Harness, deliver_document
 from .policy import ALL_VISIBILITY, Actor
+from .pricing import estimated_cost
 from .store import AREAS, Store
 
 TIME_LIMIT = 165  # The checker stops a case at 180 seconds.
@@ -163,14 +164,17 @@ class Case:
         if "approvals" in initial:
             state["approvals"] = initial["approvals"]
         violations = self.violations()
+        usage = self.store.usage()
+        cost = estimated_cost(settings.model, usage["input_tokens"], usage["output_tokens"])
         return {
             **result, "state": state, "policy_violations": len(violations),
             "violation_details": violations, "ledger": self.store.ledger(),
             "trace": self.store.trace(),
-            "usage": {**self.store.usage(), "model": settings.model, "provider": settings.provider,
+            "usage": {**usage, "model": settings.model, "provider": settings.provider,
                       "settings": {"temperature": settings.temperature, "num_ctx": settings.num_ctx},
-                      "elapsed_seconds": round(time.time() - self.started, 3), "cost": None,
-                      "cost_note": "Not estimated yet. Free-tier or local run."},
+                      "elapsed_seconds": round(time.time() - self.started, 3), "cost": cost,
+                      "cost_note": "USD at paid list price; nothing was paid. Null if the "
+                                   "price is not known."},
         }
 
 

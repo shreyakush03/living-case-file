@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lcf import evaluate  # noqa: E402
 from lcf.llm import http_error  # noqa: E402
+from lcf.pricing import estimated_cost  # noqa: E402
 
 
 def record(passed, **result):
@@ -48,6 +49,12 @@ class Evaluate(unittest.TestCase):
         body = "x" * 900 + "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
         self.assertIn("per day", str(http_error(429, body)))
         self.assertNotIn("per day", str(http_error(429, "RequestsPerMinute")))
+
+    def test_cost_is_estimated_only_for_known_prices(self):
+        self.assertEqual(estimated_cost("gemini-3.5-flash-lite", 1_000_000, 100_000), 0.55)
+        self.assertEqual(estimated_cost("openai_gpt-oss-120b", 1_000_000, 0), 0.33)
+        self.assertIsNone(estimated_cost("qwen3.5:4b", 10, 10))
+        self.assertIsNone(estimated_cost("gemini-3.5-flash-lite", None, 10))
 
     def test_scores(self):
         rows = [{"failed": True, "x": ["p"]}, {"failed": True, "x": []},

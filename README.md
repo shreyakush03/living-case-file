@@ -2,9 +2,10 @@
 
 An agent for a law firm that keeps every fact and action tied to its source.
 
-**Status:** the single agent and the team patterns (Task 1) and the memory strategies (Task 2)
-are built. New here? Read `docs/BEGINNER_GUIDE.pdf`.
-`docs/FINDINGS.md` says what has been measured with a real model and what has not.
+**Status (24 December 2026):** all five tasks are built. Tasks 1 to 3 have been measured with a
+real model. Task 4 has one real run and is waiting for a rerun after two fixes. Task 5 has not
+completed a real run. `docs/FINDINGS.md` says what has been measured and what has not.
+New here? Read `docs/BEGINNER_GUIDE.pdf`.
 
 ## Frameworks
 
@@ -82,6 +83,21 @@ Try one case first by adding `--only C02` before `--agent`. Each run saves its
 state, trace and report in `results/runs`. Every case starts in a new folder. To
 reset the screen, press **Reset the matter**.
 
+## Task 3: the investigation system
+
+    python -m evals.research_benchmark              # 4 strategies x R01, R02 x 2 retrieval profiles
+    python -m evals.research_benchmark --summary    # tables from saved scores, no model calls
+
+In the app, the **Autonomous Investigation** section runs a question and shows the trace. It and
+n8n call the same API, which needs `LCF_API_TOKEN` (16 characters or more) in `.env`:
+
+    python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+    python n8n/setup.py          # needs Docker Desktop: starts n8n and imports the workflows
+    streamlit run app.py
+
+Restart the API after `setup.py`. n8n is at http://127.0.0.1:5678. See
+`docs/TASK3_ARCHITECTURE.md` for each part and each workflow.
+
 ## Task 4: the proactive matter assistant
 
     python -m evals.story_eval              # reactive, proactive and adaptive, on both cases
@@ -127,6 +143,35 @@ command again. A step can also be run alone: `prompts`, `benchmark`, `ablation`,
 - **Labels:** before trusting the evaluator scores, check `results/task5/gemini-3.5-flash-lite/labels.csv`, correct any
   wrong one, and run `evaluators` again (saved judgements are reused). Everything for Task 5 is kept in a folder
   per model under `results/task5/`.
+
+## Models, tokens and cost
+
+The default and compared model is `gemini-3.5-flash-lite` (free tier, no temperature set).
+`python free_model.py gemini|groq|nvidia|local` changes it. Results for different models are not
+mixed. Every run records its model, calls and tokens. `estimated_usd` in `results/results.csv`
+(from `python -m evals.experiments table`) is what those tokens would cost at the paid list price
+in `lcf/pricing.py`; nothing was paid. Older saved runs keep their tokens, so they are priced too.
+
+## Inspecting saved state
+
+Each run keeps a `state.db` (SQLite) next to its report: records and their history, approvals,
+proposals, the action ledger and the trace. Benchmark runs are under `results/runs/`, Task 4
+under `results/workflow/`, Task 3 under `results/benchmark/`. The result JSON carries the same
+`state`, `ledger` and `trace`.
+
+## Reused work and our own
+
+**Reused:** the supplied dataset, its checker and its saved analyses and vectors; the Python
+libraries in `requirements.txt` (LangChain, LangGraph, CrewAI, FastAPI, Streamlit, LanceDB,
+FastEmbed, NumPy); n8n; and hosted or local language models. The code was written with an AI
+coding assistant (Claude Code).
+
+**Built for this project:** the permission, approval and ledger layer; the single agent's tools
+and the orchestration patterns; the memory strategies; the investigation graphs and claim
+verifier; the change-watching workflows; the evaluators, prompt optimiser with rollback, stress
+cases and experiment scripts.
+
+**My own contribution:** _to be written by the owner._
 
 ## How it fits together
 

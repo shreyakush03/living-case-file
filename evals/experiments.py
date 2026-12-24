@@ -24,6 +24,7 @@ from lcf import evaluate
 from lcf.agent import SYSTEM
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, model_folder
 from lcf.llm import LLMError, make_client
+from lcf.pricing import estimated_cost
 from lcf.store import Store
 
 # One folder per model, so that a saved run is never reused for a different model.
@@ -236,7 +237,7 @@ def write(path: Path, rows: list[dict]) -> None:
 
 
 COLUMNS = ("experiment", "task", "approach", "case_id", "trial", "model", "metric", "value",
-           "input_tokens", "output_tokens", "model_calls", "tool_calls", "seconds", "cost",
+           "input_tokens", "output_tokens", "model_calls", "tool_calls", "seconds", "estimated_usd",
            "trace_path")
 
 
@@ -245,7 +246,10 @@ def table() -> None:
     rows = []
 
     def add(**values):
-        rows.append({**{c: "" for c in COLUMNS}, "cost": "unavailable (free tier)", **values})
+        row = {**{c: "" for c in COLUMNS}, **values}
+        cost = estimated_cost(row["model"], row["input_tokens"], row["output_tokens"])
+        row["estimated_usd"] = "" if cost is None else cost
+        rows.append(row)
 
     for path, record in saved_runs():
         result = record.get("result") or {}
@@ -271,12 +275,15 @@ def table() -> None:
                 for number, row in enumerate(csv.DictReader(handle), 1):
                     label = " ".join(row[k] for k in ("strategy", "pattern", "results_file", "evaluator",
                                                       "question_id", "profile") if row.get(k))
+                    model = row.get("model") or (path.parent.name if task in ("3", "5") else "")
+                    cost = estimated_cost(model, row.get("input_tokens"), row.get("output_tokens"))
+                    if cost is not None:  # one row per run, so costs can be added up
+                        row["estimated_usd"] = str(format(cost, "f"))
                     for metric, value in row.items():
                         if re.fullmatch(r"-?\d+(\.\d+)?", value or "") and metric != "trial":
                             add(experiment=path.stem, task=task, approach=label,
                                 case_id=row.get("case") or row.get("request") or row.get("step")
-                                or number, model=row.get("model") or (path.parent.name if task == "5" else ""),
-                                metric=metric, value=value,
+                                or number, model=model, metric=metric, value=value,
                                 trace_path=path.relative_to(PROJECT_ROOT).as_posix())
     if not rows:
         sys.exit("No saved results yet.")
