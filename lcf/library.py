@@ -9,6 +9,8 @@ import hashlib
 import json
 import re
 import sqlite3
+import statistics
+from collections import Counter
 from functools import cached_property
 from pathlib import Path
 
@@ -28,12 +30,63 @@ def read_jsonl(path: Path):
                 yield json.loads(line)
 
 
+PIECE = 40  # letters and digits matched at a time when a passage is not found whole
+CLOSING = ".,;:!?)]\"'\u201d\u2019"
+
+
+def _closed(text_end: int, original: str) -> int:
+    """Include the full stop or closing quote that follows the last matched letter."""
+    while text_end < len(original) and original[text_end] in CLOSING:
+        text_end += 1
+    return text_end
+
+
+def squeeze(text: str) -> tuple[str, list[int]]:
+    """Letters and digits only, in lower case, and where each one came from."""
+    letters, places = [], []
+    for place, character in enumerate(text):
+        if character.isalnum():
+            letters.append(character.lower()[0])
+            places.append(place)
+    return "".join(letters), places
+
+
+def locate_passage(squeezed: tuple[str, list[int]], passage: str) -> tuple[int, int] | None:
+    """Where a passage of one version of a judgment sits in another version of it.
+
+    Positions never carry over between versions, so the words are matched. An exact
+    match of letters and digits wins. Otherwise short pieces that occur only once
+    vote on where the passage starts. None if they cover less than half of it.
+    """
+    text, places = squeezed
+    wanted = squeeze(passage)[0]
+    if not wanted:
+        return None
+    first = text.find(wanted)
+    if first >= 0:
+        return places[first], places[first + len(wanted) - 1] + 1
+    votes, covered = [], 0
+    for offset in range(0, len(wanted), PIECE):
+        piece = wanted[offset:offset + PIECE]
+        at = text.find(piece)
+        if at >= 0 and text.find(piece, at + 1) < 0:
+            votes.append(at - offset)
+            covered += len(piece)
+    if covered * 2 < len(wanted):
+        return None
+    first = max(0, min(int(statistics.median(votes)), len(text) - 1))
+    last = max(0, min(first + len(wanted) - 1, len(text) - 1))
+    return places[first], places[last] + 1
+
+
 class Library:
     def __init__(self, root: Path | str):
         self.root = Path(root)
         self._units: dict[str, dict] = {}
         self._profiles: dict[str, dict] = {}
         self._encoder = None
+        self._squeezed: dict[str, tuple] = {}
+        self._spans: dict[tuple, tuple | None] = {}
 
     @cached_property
     def judgments(self) -> dict[str, dict]:
@@ -109,13 +162,16 @@ class Library:
                 revision=settings["compatible_query_encoder_revision"])
         return self._encoder.encode(query, normalize_embeddings=True, convert_to_numpy=True)
 
-    def search_vector(self, vector, profile: str = "plain", limit: int = 5) -> list[dict]:
+    def search_vector(self, vector, profile: str = "plain", limit: int = 5,
+                      per_document: int = 1) -> list[dict]:
         import numpy as np
 
         scores = self._vectors(profile) @ (vector / np.linalg.norm(vector))
-        return self._top(profile, ((int(i), float(scores[i])) for i in np.argsort(-scores)), limit)
+        return self._top(profile, ((int(i), float(scores[i])) for i in np.argsort(-scores)), limit,
+                         per_document)
 
-    def search_words(self, query: str, profile: str = "plain", limit: int = 5) -> list[dict]:
+    def search_words(self, query: str, profile: str = "plain", limit: int = 5,
+                     per_document: int = 1) -> list[dict]:
         """Keyword search (BM25). Needs no model download."""
         words = re.findall(r"\w+", query)
         if not words:
@@ -124,29 +180,53 @@ class Library:
         rows = self._profile(profile)["index"].execute(
             "SELECT rowid, bm25(chunks) FROM chunks WHERE chunks MATCH ? ORDER BY bm25(chunks)",
             (match,))
-        return self._top(profile, ((row, -score) for row, score in rows), limit)
+        return self._top(profile, ((row, -score) for row, score in rows), limit,
+                         per_document)
 
     def search(self, query: str, profile: str = "plain", method: str = "words",
-               limit: int = 5) -> list[dict]:
+               limit: int = 5, per_document: int = 1) -> list[dict]:
         if method == "meaning":
-            return self.search_vector(self.encode(query), profile, limit)
-        return self.search_words(query, profile, limit)
+            return self.search_vector(self.encode(query), profile, limit, per_document)
+        return self.search_words(query, profile, limit, per_document)
 
-    def _top(self, profile: str, ranked, limit: int) -> list[dict]:
-        """Best passage from each judgment, so one long case cannot fill the list."""
+    def clean_span(self, profile: str, row: int) -> tuple[int, int] | None:
+        """Where one indexed passage is in the clean judgment text."""
+        if (profile, row) not in self._spans:
+            chunk = self._profile(profile)["chunks"][row]
+            document_id = chunk["document_id"]
+            if document_id not in self._squeezed:
+                self._squeezed[document_id] = squeeze(self.judgment(document_id)["text"])
+            text = self.judgment(document_id)["text"]
+            place = locate_passage(self._squeezed[document_id], chunk["text"])
+            self._spans[profile, row] = place and (place[0], _closed(place[1], text))
+        return self._spans[profile, row]
+
+    def _top(self, profile: str, ranked, limit: int, per_document: int = 1) -> list[dict]:
+        """Best passages, few from each judgment, so one long case cannot fill the list.
+
+        The text and positions returned are those of the clean judgment. The index was
+        built from another version of the text, whose positions are kept apart.
+        """
         chunks = self._profile(profile)["chunks"]
-        hits, seen = [], set()
+        hits, taken = [], Counter()
         for row, score in ranked:
             chunk = chunks[row]
-            if chunk["document_id"] in seen:
+            document_id = chunk["document_id"]
+            if taken[document_id] >= per_document:
                 continue
-            seen.add(chunk["document_id"])
-            judgment = self.judgment(chunk["document_id"])
+            place = self.clean_span(profile, row)
+            if place is None:
+                continue  # the clean text does not hold this passage
+            taken[document_id] += 1
+            judgment = self.judgment(document_id)
+            start, end = place
             hits.append({
-                "document_id": chunk["document_id"], "title": judgment["title"],
+                "document_id": document_id, "title": judgment["title"],
                 "decision_date": judgment["decision_date"],
-                "source_version": chunk["source_version"], "start": chunk["source_start"],
-                "end": chunk["source_end"], "score": round(score, 4), "text": chunk["text"]})
+                "source_version": judgment["source_version"], "start": start, "end": end,
+                "score": round(score, 4), "text": judgment["text"][start:end],
+                "index_version": chunk["source_version"], "index_start": chunk["source_start"],
+                "index_end": chunk["source_end"]})
             if len(hits) == limit:
                 break
         return hits

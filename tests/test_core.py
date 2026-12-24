@@ -323,17 +323,19 @@ class RealData(StoreCase):
         for unit in UNITS:
             self.assertEqual(self.library.unit(unit, document_id)["unit_id"], unit)
 
-    def test_search_offsets_match_their_own_version(self):
+    def test_search_passages_are_the_clean_text_at_their_positions(self):
         for profile in ("plain", "metadata"):
-            texts = {}
-            with (DATA_ROOT / f"rag/{profile}/documents.jsonl").open(encoding="utf-8") as lines:
-                for line in lines:
-                    row = json.loads(line)
-                    texts[row["document_id"]] = row["text"]
+            chunks = self.library._profile(profile)["chunks"]
+            dropped = 0
+            for row, chunk in enumerate(chunks):
+                if self.library.clean_span(profile, row) is None:
+                    dropped += 1
+            self.assertLess(dropped, len(chunks) // 50)
             hits = self.library.search_words("certificate signed under coercion", profile)
             self.assertEqual(len({h["document_id"] for h in hits}), 5)
             for hit in hits:
-                self.assertEqual(texts[hit["document_id"]][hit["start"]:hit["end"]], hit["text"])
+                text = self.library.judgment(hit["document_id"])["text"]
+                self.assertEqual(text[hit["start"]:hit["end"]], hit["text"])
 
     def test_saved_question_vectors_search(self):
         import numpy as np

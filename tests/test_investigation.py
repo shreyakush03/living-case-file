@@ -38,7 +38,7 @@ class Shelf:
     def unit(self, unit_id, document_id):
         raise LibraryError("no annotations here")
 
-    def search(self, query, profile="plain", limit=5):
+    def search(self, query, profile="plain", limit=5, per_document=1):
         return [{"document_id": d, "start": 0, "end": len(r["text"])}
                 for d, r in self.judgments.items()][:limit]
 
