@@ -157,7 +157,10 @@ def show_report(result: dict) -> None:
 def show_run(run_id: str, actor_id: str) -> None:
     status = client.call("GET", f"/investigations/{run_id}", actor_id=actor_id)
     st.info(RUN.get(status["status"], status["status"]))
-    if status["error"]:
+    if (status["error"] or "").startswith("HTTP 429"):
+        st.warning("Gemini's free requests have run out. The daily limit resets at about 1:30 PM "
+                   "India time. What was done so far is saved: press Carry on after that.")
+    elif status["error"]:
         st.caption(safe(status["error"]))
     if status["status"] in BUSY and status["progress"]:
         st.text("\n".join(status["progress"][-6:]))
@@ -205,6 +208,9 @@ def new_investigation(actor) -> None:
     own = st.text_area("Your question", key="ai-own") if chosen == "own" else ""
     if chosen != "own":
         st.caption(safe(questions[chosen]))
+    else:
+        st.caption("Best for legal questions the judgments can answer. To ask what the matter is "
+                   "about, use the Ask tab.")
     left, right = st.columns(2)
     strategy = left.selectbox("Strategy", STRATEGIES, format_func=STRATEGIES.get, key="ai-way")
     profile = right.selectbox("Search text", PROFILES, format_func=PROFILES.get, key="ai-profile")
