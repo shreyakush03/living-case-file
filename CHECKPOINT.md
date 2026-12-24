@@ -1,6 +1,6 @@
 # Checkpoint
 
-Updated 24 December 2026, about 1:10 PM IST. Deadline 28 December 11:00 AM IST.
+Updated 24 December 2026, about 2:20 PM IST. Deadline 28 December 11:00 AM IST.
 
 ## Done
 - Tasks 1 and 2 built and measured (one trial each). See docs/FINDINGS.md.
@@ -8,8 +8,8 @@ Updated 24 December 2026, about 1:10 PM IST. Deadline 28 December 11:00 AM IST.
 - Task 4 built: safety fixes, `lcf/watch.py`, three workflows, second case, scorer, Matter inbox. Tested with a stand-in model only.
 
 ## Pending, in order
-1. After 1:30 PM IST: `free_model.py gemini`, then `python -m evals.research_benchmark` (16 runs).
-2. `python -m evals.story_eval` (6 runs, roughly 150 requests or more), then `python -m evals.unseen_questions`.
+1. Task 3 benchmark: done, 16 of 16 (docs/FINDINGS.md).
+2. `python -m evals.story_eval` (6 runs), then `python -m evals.unseen_questions`.
 3. Task 5.
 4. 36 common-case runs (the shared tools changed, so rerun); two frozen stress cases; results.csv; README.
 5. Handwritten report and video (Shreya's own work).

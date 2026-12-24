@@ -225,3 +225,24 @@ Probed with invented data before any Task 4 code. Two approvals for the same rem
 twice, and a separate court order that did not say "supersedes" did not block an older approval.
 Both are now blocked in code (`lcf/tools.py`, `tests/test_safety.py`). These tools are shared, so
 common-case results saved before this change should be rerun.
+
+## Task 3 benchmark, 16 of 16 runs (24 December)
+
+`gemini-3.5-flash-lite`, one trial each, R01 and R02 with both retrieval profiles. Files in
+`docs/results/task3/`. Means of 4 runs per strategy:
+
+| Strategy | Required findings addressed | Required passages cited | Supported statements missed | Unsupported accepted | Model calls | Tokens |
+| --- | --- | --- | --- | --- | --- | --- |
+| Retrieve and verify | 0.58 | 0.25 | 0.375 | 0 | 4.25 | 10,338 |
+| Plan and execute | 0.50 | 0.125 | 0.25 | 0 | 7.25 | 14,455 |
+| ReAct | 0.75 | 0.25 | 0.125 | 0 | 8.75 | 21,923 |
+| Investigator and challenger | 0.50 | 0.25 | 0.375 | 0 | 11.75 | 33,055 |
+
+- ReAct did best on findings and missed the fewest supported statements, at about twice the baseline's tokens.
+- The challenger used about three times the baseline's tokens and did no better on this sample.
+- No strategy asserted a statement labelled unsupported, but all cited few of the required passages.
+  That is the main weakness.
+- The sample is small (two questions, one trial), so one missed item moves a score a lot. The judge is
+  the same model as the investigators. Workflow orchestration latency was not measured.
+- One run (plan and execute, R01, metadata) stalled for about 17 minutes after a "model busy" error
+  and ran out of time. It was run again from scratch with `--again`. The cause of the stall is unknown.

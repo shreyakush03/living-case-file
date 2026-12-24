@@ -1,0 +1,5 @@
+question_id,profile,false_acceptance,false_acceptance_count,false_rejection,false_rejection_count
+R01,plain,0.0,0/2,0.0,0/1
+R01,metadata,0.0,0/2,0.0,0/1
+R02,plain,0.0,0/1,0.0,0/2
+R02,metadata,0.0,0/1,0.0,0/2
