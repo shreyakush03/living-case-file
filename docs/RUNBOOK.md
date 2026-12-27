@@ -13,16 +13,10 @@ $env:LCF_MODEL = "gemini-3.5-flash-lite"
 $env:LCF_JUDGE_MODEL = "gemini-3.1-flash-lite"
 ```
 
-## Once, before any new run: move the old results aside
+## Old results: already moved
 
-Nothing is deleted. Without this, saved runs from before the fixes would be reused.
-
-```powershell
-New-Item -ItemType Directory -Force results\before_fix | Out-Null
-foreach ($n in "benchmark","benchmark_first_try","task5","task5_before_fix","metamorphic","workflow_first_run") {
-    if (Test-Path "results\$n") { Move-Item "results\$n" results\before_fix\ }
-}
-```
+Done on 25 December. Results from before the fixes are in `results/before_fix/`. Do not move
+`results/` folders again: from now on they hold the new runs.
 
 ## Any time before 1:30 PM on 25 December (no model requests)
 
@@ -43,7 +37,30 @@ cd ..\..
 Afterwards, check `results\task5\gemini-3.5-flash-lite\labels.csv` and correct any wrong label, then
 run `& $py -m evals.experiments evaluators` (saved judgements are reused).
 
-## 26 December, after 1:30 PM
+## Tasks 3 and 4 on Kaggle (open model, no request limit)
+
+This replaces the 26 December Gemini runs. If it works, use only the Kaggle results for Tasks 3 and 4
+and name the model in the report. The agent is `qwen3.5:9b` and the judge is `gemma4:latest`.
+
+1. On kaggle.com, verify your phone number (needed for GPU and internet).
+2. Datasets, New Dataset: upload `kaggle_upload.zip` and keep it **private**.
+3. Create, Notebook, File, Import Notebook: choose `kaggle_run/notebook.ipynb`.
+4. Add your dataset as input. Set Accelerator to GPU T4 x2 and Internet to on.
+5. Save Version, Save & Run All. The browser can then be closed.
+6. When it ends, download `lcf_results.zip` from the Output tab and unzip it in the project folder.
+
+It stops by itself if the models fail the first check. If time runs out, add the finished notebook's
+output as an input and run it again; finished runs are kept. After changing any code, rebuild the ZIP
+with `& $py kaggle_run/build.py` and upload it again.
+
+### Task 5 on Kaggle (only if the Gemini quota stops it)
+
+Same steps, with `kaggle_run/notebook_task5.ipynb` and the latest `kaggle_upload.zip`. It runs all of
+Task 5 again on `qwen3.5:9b`, saved in `results/task5/qwen3.5_9b`. Report one model's complete set;
+never fill gaps in the Gemini set with Kaggle runs. Each case still has the checker's 180 seconds, so
+cases that time out on the slower model count as failures.
+
+## 26 December, after 1:30 PM (only if Kaggle did not work)
 
 ```powershell
 & $py -m evals.research_benchmark

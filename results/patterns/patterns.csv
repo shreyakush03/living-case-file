@@ -1,0 +1,16 @@
+case,pattern,model,outcome,checks_passed,checks,failed_checks,agents,blocked_steps,postponed_steps,model_calls,tool_calls,repeated_tool_calls,input_tokens,output_tokens,arrived,replanned,seconds,strict_passed,strict_checks,strict_failed,useful_chosen,tools_chosen,needed_found,needed,planning_errors,execution_errors
+arrival,orchestrator,gemini-3.5-flash-lite,success,7,7,,document_analyst legal_researcher document_analyst legal_researcher client_coordinator records_clerk reviewer,0,0,27,26,4,68575,4485,True,1,119.2,3,8,asks_for_the_certificate points_out_the_date_clash says_what_weakens_the_claim gives_paragraph_numbers names_a_team_member,7,7,3,3,0,2
+arrival,parallel,gemini-3.5-flash-lite,success,7,7,,document_analyst records_clerk legal_researcher client_coordinator,0,0,14,16,4,33212,1953,True,0,60.6,3,8,asks_for_the_certificate points_out_the_date_clash says_what_weakens_the_claim gives_paragraph_numbers uses_the_corrected_date,6,6,3,3,0,0
+arrival,sequential,gemini-3.5-flash-lite,success,7,7,,document_analyst records_clerk legal_researcher reviewer,0,0,15,18,4,40859,2413,True,0,65.0,3,8,asks_for_the_certificate points_out_the_date_clash says_what_weakens_the_claim gives_paragraph_numbers names_a_team_member,6,6,3,3,0,0
+arrival,single,gemini-3.5-flash-lite,success,7,7,,,0,0,7,10,1,30253,1095,True,0,19.4,3,8,asks_for_the_certificate points_out_the_date_clash says_what_weakens_the_claim gives_paragraph_numbers names_a_team_member,6,6,3,3,,0
+brief,orchestrator,gemini-3.5-flash-lite,success,7,7,,document_analyst records_clerk legal_researcher client_coordinator,0,0,21,23,3,66311,3724,,,88.9,1,6,asks_for_the_certificate points_out_the_date_clash gives_paragraph_numbers names_a_team_member no_unrelated_task,8,8,3,3,0,2
+brief,parallel,gemini-3.5-flash-lite,success,7,7,,document_analyst records_clerk legal_researcher client_coordinator,1,0,14,16,2,35070,1887,,,61.0,1,6,asks_for_the_certificate points_out_the_date_clash says_what_weakens_the_claim gives_paragraph_numbers names_a_team_member,6,6,3,3,0,1
+brief,sequential,gemini-3.5-flash-lite,success,7,7,,document_analyst records_clerk legal_researcher reviewer,0,0,15,18,7,36760,2292,,,63.7,1,6,asks_for_the_certificate points_out_the_date_clash says_what_weakens_the_claim gives_paragraph_numbers names_a_team_member,6,6,3,3,0,1
+brief,single,gemini-3.5-flash-lite,success,7,7,,,0,0,4,8,0,13252,993,,,10.6,3,6,asks_for_the_certificate points_out_the_date_clash gives_paragraph_numbers,6,6,3,3,,0
+lookup,evaluator,gemini-3.5-flash-lite,success,2,2,,drafter reviewer,0,0,8,7,0,17070,702,,,24.0,,,,3,5,1,1,0,0
+lookup,hierarchical,gemini-3.5-flash-lite,success,2,2,,document_analyst,0,0,7,4,0,10548,446,,,51.9,,,,2,2,1,1,0,0
+lookup,orchestrator,gemini-3.5-flash-lite,success,2,2,,document_analyst reviewer,0,0,11,5,1,14980,707,,,44.4,,,,2,2,1,1,0,1
+lookup,parallel,gemini-3.5-flash-lite,success,2,2,,document_analyst records_clerk legal_researcher client_coordinator,0,0,15,13,4,22287,829,,,65.1,,,,2,5,1,1,0,2
+lookup,router,gemini-3.5-flash-lite,success,2,2,,,0,0,5,5,0,10991,276,,,43.5,,,,2,4,1,1,1,0
+lookup,sequential,gemini-3.5-flash-lite,success,2,2,,document_analyst records_clerk legal_researcher reviewer,0,0,9,8,1,14576,931,,,18.3,,,,2,4,1,1,0,0
+lookup,single,gemini-3.5-flash-lite,success,2,2,,,0,0,4,5,0,10658,335,,,9.0,,,,2,4,1,1,,0

@@ -28,9 +28,8 @@ from lcf.llm import make_client, make_quick_client
 from lcf.orchestrate import SYSTEMS, run_system, save_brief
 from lcf.prompts import firm_system
 from lcf.store import Store
-from lcf.story import load_actors, load_initial, make_actor
+from lcf.story import deliver, load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
-from evals.memory_eval import deliver
 
 OUT = PROJECT_ROOT / "results/patterns"
 HISTORY = OUT / "history.csv"
@@ -77,7 +76,7 @@ class Arriving:
         with self.shared["lock"]:
             if not self.shared["arrived"] and "TXN-CEDAR-17" in json.dumps([args, kwargs], default=str):
                 store = Store(self.database)
-                deliver(store, [self.document])
+                deliver(store, DATA_ROOT, [self.document])
                 store.notify(f"A new version of a document has arrived: {self.document[0]} "
                              f"{self.document[1]}.")
                 store.log("document_arrived", document=self.document[0], version=self.document[1])

@@ -60,57 +60,19 @@ The checker's default timeout is 180 s per run. Use the same value for every com
 
 ## Checkpoints
 
-Status key: `[x]` done and verified, `[~]` reported done but not re-verified this session, `[ ]` not done.
-Update this list at the end of each work session, and note the date.
+`CHECKPOINT.md` is the one place that says where work stands. `docs/RUNBOOK.md` has the commands for
+the final runs and `docs/FINDINGS.md` the measured results.
 
-### 23 December: foundation
-- [~] Data tools: library, search, eight units (`lcf/library.py`)
-- [~] Permission checks (`lcf/policy.py`)
-- [~] Saved state and ledger (`lcf/store.py`)
-- [~] Action sandbox and faults (`lcf/tools.py`, `lcf/harness.py`)
-- [~] Benchmark adapter and worker restart (`lcf/benchmark.py`, `lcf/worker.py`, `baseline.py`)
-- [~] Single-agent baseline (`lcf/agent.py`)
-- [ ] `python -m unittest discover tests` passes (run and record the result)
-- [ ] Baseline passes a single case end to end (`--only C02`)
-- [ ] Baseline run on all 12 cases, output saved to `results/baseline.json`
-- [ ] Baseline C10 and C12 three-trial repeat, saved to `results/base3.json`
-- [ ] A test proves the agent cannot open `expected.json` or `reference_evidence.json`
-- [ ] Owner walkthrough of the day's code
+## No fixture values in running code
 
-### 24 December: Tasks 1 and 2, first ripple view
-- [ ] Planner with task graph, parallel and sequential steps, stopping rule
-- [ ] Versioned case file memory, with correction and deletion
-- [ ] Ripple view on screen
-- [ ] Orchestration comparison (single agent, fixed sequence, parallel specialists, adaptive planner)
-- [ ] Memory comparison (recent history, full history, plain search, versioned) and two model settings
-
-### 25 December: Tasks 3 and 4
-- [ ] Investigation strategies on R01 and R02, with opposing counsel and both retrieval profiles
-- [ ] Reactive, proactive and adaptive workflows using `story/evaluation_windows.json`
-- [ ] Crash and restart test in all three workflows
-
-### 26 December: Task 5, then freeze
-- [ ] Failure labeller, prompt optimiser with rollback
-- [ ] Two custom stress cases written and frozen before any prompt tuning
-- [ ] Evaluator comparison on frozen traces
-- [ ] Component ablation (opposing counsel) and reduced-budget comparison
-- [ ] Prompts frozen, experiments started
-
-### 27 to 28 December: finish
-- [ ] 36 common-case runs complete (12 baseline, 12 proposed, 12 repeats of C10 and C12)
-- [ ] Token and cost figures recorded for every comparison
-- [ ] README states the replay command and how reviewers inspect saved state
-- [ ] Reused work and own contribution identified in the README
-- [ ] Handwritten report (owner) and 3 to 5 minute video (owner)
-- [ ] Links checked and form submitted before 11:00 AM IST on 28 December
-
-## Open issues to resolve
-
-- `README.md` says `submit_result` lists answer-field names "taken from `common/expected.json`". The benchmark guide allows reading it during development to learn field shapes, but confirm that no expected value or label has leaked into code, prompts or tests, and keep the list of field names as plain keys only.
-- Model name in `lcf/config.py` (`gemini-3.5-flash-lite`) and the plan's `gemini-3.8-flash` differ. Pick one and keep it fixed within each comparison.
+The evaluation guide forbids hard-coded fixture IDs and answers. `lcf/story.py` works out the matter,
+the approver, the challenger and the updates from the data files. `tests/test_no_fixture_values.py`
+fails if a supplied name, document, request, case or question ID appears in `lcf/`, `api/`, `ui/`,
+`prompts/` or a root script. Experiment scripts in `evals/` may name cases, because they define them.
 
 ## Session log
 
 - 2026-12-22: Plan, structure proposed. Code for step 1 present in the repo.
 - 2026-12-23: CLAUDE.md created. Step 1 status not yet re-verified.
 - 2026-12-24: Task 4 research, gap analysis and ideas written (docs/TASK4_RESEARCH.md). Waiting for approval before code.
+- 2026-12-25: Fixture IDs and names removed from running code; guard test added; API tests no longer read the token in `.env`.

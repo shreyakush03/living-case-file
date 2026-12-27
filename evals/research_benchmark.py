@@ -23,12 +23,12 @@ from pathlib import Path
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, model_folder
 from lcf.investigation.evidence import Retriever
 from lcf.investigation.graphs import STRATEGIES, deadline
-from lcf.investigation.runner import CURRENT, deliver, run_one
+from lcf.investigation.runner import open_file, run_one
 from lcf.investigation.state import BUDGET, isolated_store
 from lcf.library import PROFILES, Library, read_jsonl
 from lcf.llm import LLMError, judge_client, make_client
 from lcf.store import Store
-from lcf.story import load_actors, load_initial, make_actor
+from lcf.story import load_actors, make_actor
 
 from . import research_evaluator as evaluator
 
@@ -68,8 +68,7 @@ def verifier_test(model: str, question_id: str, profile: str, library, client, r
     shutil.rmtree(work, ignore_errors=True)
     store = isolated_store(work)
     try:
-        load_initial(store, DATA_ROOT)
-        deliver(store, CURRENT)
+        open_file(store)
         item = questions()[question_id]
         actor = make_actor(load_actors(DATA_ROOT)[item["actor_id"]])
         result = evaluator.check_verifier(question_id, Retriever(library, store, actor, profile),

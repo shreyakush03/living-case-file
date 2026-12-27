@@ -118,9 +118,9 @@ Never quote or cite from memory. If the material cannot answer something, say so
 A claim says what its passage establishes, never what a document fails to say.
 Answer by calling the function you are given."""
 
-ARJUN = RULES + "\nYou are Arjun, the investigator."
-KAVYA = RULES + """
-You are Kavya, an independent challenger. Do your own searching. Do not invent objections:
+INVESTIGATOR = RULES + "\nYou are the investigator."
+CHALLENGER = RULES + """
+You are an independent challenger. Do your own searching. Do not invent objections:
 if a claim holds, leave it alone."""
 
 
@@ -142,7 +142,7 @@ class Deps:
         return (state["budget"]["model_calls"]
                 - (used["model_calls"] - used["failed_model_calls"]))
 
-    def ask(self, state: dict, tool: dict, prompt: str, system: str = ARJUN) -> dict:
+    def ask(self, state: dict, tool: dict, prompt: str, system: str = INVESTIGATOR) -> dict:
         """The arguments of the model's call, or nothing once the budget is used up."""
         if self.remaining(state) <= 0:
             return {}  # the graph goes on to its report instead of stopping for good
@@ -524,7 +524,7 @@ def nodes(deps: Deps) -> dict:
     def challenger_search(state):
         answer = deps.ask(state, ENQUIRIES, (
             f"Question: {asked(state)}\nConclusion: {state['findings'].get('conclusion')}\n"
-            f"Claims:\n{listed(state['claims'])}\nGive up to 3 searches."), system=KAVYA)
+            f"Claims:\n{listed(state['claims'])}\nGive up to 3 searches."), system=CHALLENGER)
         reader = deps.challenger or deps.retriever
         found, history, missing = {}, [], []
         for query in answer.get("queries", [])[:3]:
@@ -540,7 +540,7 @@ def nodes(deps: Deps) -> dict:
         answer = deps.ask(state, CHALLENGE, (
             f"Question: {asked(state)}\nConclusion: {state['findings'].get('conclusion')}\n"
             f"Claims:\n{listed(state['claims'])}\n\nPassages:\n{shown(state['evidence'])}"),
-            system=KAVYA)
+            system=CHALLENGER)
         objections = []
         for objection in answer.get("objections", []):
             quote = str(objection.get("quote", ""))

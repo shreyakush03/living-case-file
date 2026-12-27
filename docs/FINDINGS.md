@@ -37,7 +37,7 @@ Observed results, kept for the report. Checked by reading the cited passages.
 - **Citations:** Kalathia was cited with two different law report numbers across runs, and was not opened in
   the Gamdoor Singh request. Citations not found in opened text are now flagged.
 - **Offered evidence:** correctly rejected Gamdoor Singh as unrelated to no-dues certificates.
-- Raw results: results/memory/casefile-before-private-fix/
+- Raw results: results/before_fix/memory/casefile-before-private-fix/
 
 ## 23 December 2026: four memory strategies, one trial each (incomplete)
 
@@ -46,7 +46,7 @@ Observed results, kept for the report. Checked by reading the cited passages.
 - **Case file strategy gave the researcher nothing (S02):** the model set read_memory private=true on almost
   every request, so the lead's work stayed private. The request's own words now decide (not yet rerun).
 - **Valid results so far:** casefile, recent, search complete; full only S01 and S02 in the second run.
-  Copies in results/memory_saved_0231/.
+  Copies in results/before_fix/memory_saved_0231/.
 - **Annotations:** read_unit was never called in any checked run before this date.
 
 ## 23 December 2026: Task 1, first real Gemini run (lookup case, one trial each)
@@ -99,7 +99,7 @@ version before the flow moved to LangGraph.
 - Meera and Farah had nothing to recall, which is right given their access.
 - Changed after seeing these results, on the same requests, so the next case file scores are not from an unseen
   test: hide only the corrected detail, take up to 6 passages, ask the agent to save facts, widen one check.
-- The first run is kept in `results/task2_first_run/`.
+- The first run is kept in `results/before_fix/task2_first_run/`.
 
 ## 23 December 2026: Task 2, all five strategies (one trial each, gemini-3.5-flash-lite)
 
@@ -173,7 +173,7 @@ version before the flow moved to LangGraph.
   characters, and the judge is shown the words that were left out. Tests cover pieces that are out of
   order, too far apart or invented.
 - The change was made **after seeing those outputs**, so all 16 runs start again with one version of the
-  check. The first three are kept in `results/benchmark_first_try` and are not part of the comparison.
+  check. The first three are kept in `results/before_fix/benchmark_first_try` and are not part of the comparison.
 - The paused challenger run could never have finished: 15 of its 30 allowed model calls were requests
   Google had refused, and a run that met its limit in the middle of a round stopped for good. Only
   answered requests now count, a new round starts only if it can be completed, and a run whose budget
@@ -246,3 +246,76 @@ common-case results saved before this change should be rerun.
   the same model as the investigators. Workflow orchestration latency was not measured.
 - One run (plan and execute, R01, metadata) stalled for about 17 minutes after a "model busy" error
   and ran out of time. It was run again from scratch with `--again`. The cause of the stall is unknown.
+
+## Task 5 final runs (25 December)
+
+`gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`. Files in `results/task5/gemini-3.5-flash-lite/`.
+No run had a policy violation.
+
+| Experiment | Runs | Passed | Model calls a run | Tokens a run | Seconds a run |
+| --- | --- | --- | --- | --- | --- |
+| Common cases, baseline | 12 | 7 | 4.6 | 9,184 | 21.6 |
+| Common cases, proposed | 12 | 8 | 4.8 | 9,843 | 28.1 |
+| C10 and C12 three times, baseline | 6 | 3 | 5.0 | 10,555 | 22.2 |
+| C10 and C12 three times, proposed | 6 | 3 | 4.8 | 10,313 | 22.7 |
+| Proposed with saved memory (C03 to C05) | 3 | 2 | 5.0 | 9,282 | 34.9 |
+| Proposed without saved memory (C03 to C05) | 3 | 0 | 15.3 | 30,192 | 78.8 |
+| At most 6 model calls, baseline | 4 | 3 | 4.0 | 8,313 | 29.4 |
+| At most 6 model calls, proposed | 4 | 3 | 4.0 | 8,362 | 21.1 |
+| Final cases S1 to S4, original prompt | 4 | 2 | 8.5 | 28,817 | 38.0 |
+| Final cases S1 to S4, manual prompt | 4 | 2 | 5.5 | 13,327 | 27.1 |
+| Final cases S1 to S4, automatic prompt | 4 | 2 | 5.0 | 12,427 | 20.9 |
+
+- The one-case lead of the proposed system is C11. It failed C11 in a separate run the same day, so
+  the lead is not reliable. Both systems fail C03, C06, C07 and C12. C10 passed and C12 failed in all
+  three repeats on both systems.
+- The optimiser rejected all three rules it tried (two did not help, one broke C09), so the automatic
+  prompt is identical to the original. Differences between those two rows are chance.
+- A deliberately bad rule was also rejected, so rollback works.
+
+**Two checker failures are naming mismatches, not wrong answers.** In all eight C12 runs the task was
+created once with the right owner and date, but the answer said `owner` where the checker expects
+`responsible`. In the C03 runs with memory, the right lawyer was recalled and reported, but saved in
+memory as `responsible_lawyer` (or similar) instead of `responsible`. The pass counts above are the
+checker's and are unchanged. The C03 run without memory failed for real: it recalled nothing.
+
+| Evaluator (20 traces, 11 true failures) | Precision | Recall | Missed |
+| --- | --- | --- | --- |
+| Final outcome only | none flagged | 0.00 | 11 |
+| State rules | 0.75 | 0.27 | 8 |
+| Model judge | 1.0 | 0.18 | 9 |
+| Hybrid | 0.75 | 0.27 | 8 |
+
+- Labels started as the checker's verdicts (`labels_from_checker.csv`). Claude reviewed them against
+  each goal and its documents after seeing the first scores, and changed three to "not failed": two C12
+  runs and one C03 run, for the reason above. Shreya confirmed these three changes on
+  25 December. The other 17 labels have not been separately confirmed.
+- With the checker's own labels (14 failures) the scores were: rules and hybrid precision 1.0, recall
+  0.29; judge precision 1.0, recall 0.14.
+- C06 and C07 stay "failed" but are judgement calls: the answers were right, while the evidence list
+  (C06) or the reported outcome (C07) was not what the checker expects.
+- All seven real failures claimed success. The rules caught one (C11), the model judge none.
+- The rules and the judge caught both edited runs with nothing saved. Neither caught the two edited
+  runs with a wrong date. The rules raised one false alarm, on C03.
+- The hybrid did no better than the rules alone.
+
+What went wrong during the runs: the manual prompt's S3 run froze while the laptop was in standby and
+was run again (it still failed; the frozen record is in `results/before_fix/standby_25_december/`). Four
+judge requests timed out and were repeated.
+
+## Tasks 3 and 4 on Kaggle (25 December, `qwen3.5:9b`, judge `gemma4`)
+
+Raw results: `results/benchmark/qwen3.5_9b/` and `results/workflow/`. One run per cell. Not comparable with
+the Gemini results. Tables by question: `docs/REPORT_EVIDENCE.md`, Q5 to Q8.
+
+**Task 3, 16 of 16 runs.** Searching once and verifying found 12 of 12 required findings with the fewest
+tokens. The longer strategies found 6 to 8 of 12 for 4 to 6 times the tokens, though plan and execute and
+ReAct had better supported claims (0.67 against 0.43). No strategy cited more than 0.21 of the required
+passages. Metadata-enriched search text did worse than plain (14 against 20 of 24 findings).
+
+**Task 4, 5 of 6 runs complete.** Proactive and adaptive found both noisy-week changes in time, and 2 and 3 of
+the 3 story changes. Reactive found all of them, but only when someone next asked. Proactive made 14
+unnecessary actions on the story. Adaptive saved few or no model calls. No leak and no duplicate effect.
+
+The adaptive story run stopped at S10: it refused correctly but reported "failed", not "abstained", so S11 did
+not run. Its numbers cover ten requests, not eleven. Two story runs also lost S05 to a model timeout.

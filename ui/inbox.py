@@ -3,33 +3,34 @@ from __future__ import annotations
 
 import streamlit as st
 
-from evals.memory_eval import deliver
-from lcf.config import Settings
+from lcf.config import DATA_ROOT, Settings
 from lcf.llm import LLMError, make_client
 from lcf.watch import ASSERTIONS, FLAGS, QUESTIONS, Watch
+from lcf.story import deliver, supplied, updates
 from lcf.tools import MATTER_TOOLS, Tools
 
-MATTER = "A"
-UPDATES = (  # the supplied documents that arrive after the matter opens, in story order
-    ("Horizon's corrected reply and the meeting", [("matter-a-response", "v2"),
-                                                   ("matter-a-meeting", "v2")]),
-    ("Court notice and two client messages", [("matter-a-court-notice", "v1"),
-                                              ("matter-a-informal-date", "v1"),
-                                              ("matter-a-bank-update", "v1")]),
-    ("Amended court notice", [("matter-a-court-notice", "v2")]),
-)
+
+def arrivals(matter: str) -> list[dict]:
+    """The supplied updates to this matter, in story order."""
+    about = {key: doc["matter"] for key, doc in supplied(DATA_ROOT).items()}
+    return [u for u in updates(DATA_ROOT) if all(about[key] == matter for key in u["documents"])]
 
 
-def inbox_screen(store, actor, names: dict, today: str) -> None:
-    watch = Watch(store, actor, MATTER, None, names=names)
+def inbox_screen(store, actor, names: dict, opened: str) -> None:
+    """opened is when the matter opened: the date used until an update has arrived."""
+    matter = actor.allowed_matters[0]
+    watch = Watch(store, actor, matter, None, names=names)
     on_file = [f"{d['doc_id']}:{d['version']}" for d in store.documents(actor)
-               if d["matter"] == MATTER]
-    unread = [s for s in on_file if store.get_value(f"read:{MATTER}:{s}") is None]
+               if d["matter"] == matter]
+    unread = [s for s in on_file if store.get_value(f"read:{matter}:{s}") is None]
     read_before = len(unread) < len(on_file)
 
-    waiting = next((u for u in UPDATES if not store.document(*u[1][-1])), None)
-    if waiting and st.button(f"Deliver the next update: {waiting[0]}"):
-        deliver(store, waiting[1])
+    planned = arrivals(matter)
+    waiting = [u for u in planned if not all(store.document(*key) for key in u["documents"])]
+    today = max([opened, *(u["at"] for u in planned if u not in waiting)])
+    if waiting and st.button("Deliver the next update: "
+                             + ", ".join(" ".join(key) for key in waiting[0]["documents"])):
+        deliver(store, DATA_ROOT, waiting[0]["documents"])
         st.rerun()
 
     if unread:
@@ -96,7 +97,7 @@ def inbox_screen(store, actor, names: dict, today: str) -> None:
                 yes, no = st.columns(2)
                 if yes.button("Approve", key=f"inbox-yes-{number}"):
                     tools = Tools(store, actor, available=MATTER_TOOLS, max_calls=0,
-                                  matter=MATTER)
+                                  matter=matter)
                     outcome = tools.approve(number)
                     st.session_state["inbox-note"] = outcome.get("reason") or outcome["status"]
                     st.rerun()

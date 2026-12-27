@@ -13,6 +13,9 @@ results/task2/
 results/api/
 results/investigations/
 results/benchmark*/
+results/before_fix/
 results/matter/
 evidence.zip
 results_before_*/
+kaggle_upload.zip
+kaggle_upload/

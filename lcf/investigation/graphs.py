@@ -3,7 +3,7 @@
 retrieve_verify  one search, findings, check
 plan_execute     issues, plan, each search in parallel, findings per issue, check
 react            the model picks each next action until it stops, then check
-challenger       Arjun investigates, Kavya challenges on her own searches, Arjun looks again
+challenger       one agent investigates, a second challenges on its own searches, the first looks again
 
 All four end in the same check and the same report step.
 

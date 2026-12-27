@@ -24,11 +24,13 @@ from lcf.agents import team_for
 from lcf.orchestrate import run_system, save_brief
 from lcf.prompts import firm_system
 from lcf.store import AREAS, Store
-from lcf.story import load_actors, load_initial, make_actor
+from lcf.story import (deliver, load_actors, load_initial, make_actor, opening_request,
+                       supplied, updates)
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
-from evals.memory_eval import deliver
 from evals.patterns_eval import HISTORY, table as pattern_table
+from ui.flows import diagram
 from ui.research import benchmark_screen, investigation_screen
+from ui.results import results_screen, workflow_charts
 
 def plain(text: str) -> str:
     """Stop text written by a model from loading images or hiding links.
@@ -89,7 +91,7 @@ def show_plan(events: list[dict]) -> None:
             st.text(lead["findings"])
 
 
-st.set_page_config(page_title="Living Case File", layout="wide")
+st.set_page_config(page_title="Living Case File", page_icon=":material/balance:", layout="wide")
 STATE = PROJECT_ROOT / "results/ui/state.db"
 
 
@@ -107,27 +109,60 @@ def open_store() -> Store:
     return store
 
 
+# What the matter's input boxes hold after a reset.
+BLANK = {"goal": "", "way": next(iter(WAYS)), "keep": False, "recall": next(iter(MEMORY)), "news": "",
+         "fact-name": "", "fact-value": "", "unwanted": ""}
+
+
+def reset_matter() -> None:
+    """Put the matter back to its first day and empty the boxes about it."""
+    fresh = open_store()
+    fresh.wipe()
+    fresh.close()
+    for key in list(st.session_state):
+        if str(key).startswith(("last-", "memory-", "review", "inbox-note", "saved-note",
+                                "forgotten-note", "approval-note")):
+            del st.session_state[key]
+    # Setting each value, not deleting it, is what makes the browser clear the box.
+    st.session_state.update(BLANK)
+    st.session_state["reset-note"] = True
+
+
+if not (DATA_ROOT / "story/characters.json").exists():
+    st.error("The assignment data is missing. Put the supplied data folder here, then refresh:")
+    st.code(str(DATA_ROOT), language=None)
+    st.stop()
 people = load_actors(DATA_ROOT)
+opening = opening_request(DATA_ROOT)
+MATTER = people[opening["actor_id"]]["allowed_matters"][0]  # the matter the story is about
 with st.sidebar:
-    st.title("Living Case File")
-    person = people[st.selectbox("You are", list(people), format_func=lambda p: people[p]["name"])]
-    st.caption(person["role"])
+    st.title("Living Case File", icon=":material/balance:")
+    st.caption("Every fact and action stays tied to its source.")
+    person = people[st.selectbox("You are", list(people), format_func=lambda p: people[p]["name"],
+                                 icon=":material/person:")]
+    st.markdown(person["role"])
+    st.markdown(f":blue-badge[:material/folder: Matter {', '.join(person['allowed_matters'])}] "
+                + (":green-badge[:material/check: Can approve]"
+                   if person["may_approve_story_sandbox_actions"]
+                   else ":gray-badge[:material/block: Cannot approve]"))
+    st.caption("Can read")
+    st.markdown(" ".join(f":gray-badge[:material/visibility: {v.replace('_', ' ')}]"
+                         for v in person["allowed_visibility"]))
     st.caption(f"Model: {Settings.from_env().model}")
-    st.caption("Can read: " + ", ".join(v.replace("_", " ") for v in person["allowed_visibility"])
-               + f" (matter {', '.join(person['allowed_matters'])})")
-    st.caption("Can approve actions" if person["may_approve_story_sandbox_actions"]
-               else "Cannot approve actions")
-    if st.button("Reset the matter", disabled=not person["may_approve_story_sandbox_actions"]):
-        fresh = open_store()
-        fresh.wipe()
-        fresh.close()
-        st.session_state.clear()
-        st.rerun()
+    may_reset = person["may_approve_story_sandbox_actions"]
+    st.button("Reset the matter", icon=":material/restart_alt:", on_click=reset_matter,
+              disabled=not may_reset,
+              help="Puts the documents, facts, tasks and proposals back to the first day. Saved "
+                   "results and investigations are kept.")
+    if not may_reset:
+        st.caption("Only someone who can approve may reset the matter.")
+    if st.session_state.pop("reset-note", False):
+        st.success("The matter is back to its first day.")
 
 actor = make_actor(person)
 store = open_store()
-ask, autonomous, inbox, comparison, investigation, story, documents, workspace, court = st.tabs(
-    ["Ask", "Autonomous investigation", "Matter inbox", "Benchmark", "Earlier research runs",
+ask, results, autonomous, inbox, comparison, investigation, story, documents, workspace, court = st.tabs(
+    ["Ask", "Results", "Autonomous investigation", "Matter inbox", "Benchmark", "Earlier research runs",
      "Story runs", "Documents", "Workspace", "Court library"])
 
 
@@ -179,15 +214,20 @@ def show_report(folder) -> None:
             st.text("\n".join(f"- {v}" for v in value) if isinstance(value, list) else value)
 
 with ask:
-    if actor.can_see_actions(actor.org, "A") and st.button("Use Nisha's request: prepare matter A for review"):
-        st.session_state["goal"] = next(
-            r["text"] for r in read_jsonl(DATA_ROOT / "story/requests.jsonl")
-            if r["request_id"] == "S01")
-    goal = st.text_area("What do you need?", key="goal",
-                        placeholder="Compare both sides' accounts of the payment.")
-    way = st.selectbox("How the agents work together", list(WAYS), format_func=lambda w: WAYS[w][0])
-    st.caption(WAYS[way][1])
-    keep = st.checkbox("Save the answer as the preliminary brief", disabled=not
+    if actor.can_see_actions(actor.org, MATTER) and st.button(
+            f"Use {people[opening['actor_id']]['name']}'s opening request"):
+        st.session_state["goal"] = opening["text"]
+    left, right = st.columns(2, gap="large")
+    with left:
+        goal = st.text_area("What do you need?", key="goal", height=150,
+                            placeholder="Compare both sides' accounts of the payment.")
+        way = st.selectbox("How the agents work together", list(WAYS), key="way",
+                           format_func=lambda w: WAYS[w][0])
+    with right.card(WAYS[way][0], icon=":material/account_tree:", caption="How this way works"):
+        picture, says = diagram(way)
+        st.mermaid_chart(picture, alt=says, width="content")
+        st.caption(WAYS[way][1])
+    keep = st.checkbox("Save the answer as the preliminary brief", key="keep", disabled=not
                        actor.can_see_actions(actor.org, actor.allowed_matters[0]))
     with st.expander("Who can do what"):
         st.table([{"Person": p["name"], "Role": p["role"], "Matter": ", ".join(p["allowed_matters"]),
@@ -201,11 +241,11 @@ with ask:
         st.caption(f"Agents that can work for {person['name']}")
         st.table([{"Agent": n.replace("_", " "), "Job": a["job"], "Tools": ", ".join(a["tools"])}
                   for n, a in mine.items()])
-    recall = st.selectbox("Memory of earlier work", list(MEMORY), format_func=MEMORY.get)
+    recall = st.selectbox("Memory of earlier work", list(MEMORY), key="recall", format_func=MEMORY.get)
     with st.expander("New information arriving while it works (only the orchestrator replans)"):
-        news = st.text_area("Text of a new client email",
-                            placeholder="Our bank now says the payment reached us on 2 April.")
-    if st.button("Run", type="primary", disabled=not goal.strip()):
+        news = st.text_area("Text of a new client email", key="news",
+                            placeholder="Paste the message here.")
+    if st.button("Run", type="primary", icon=":material/play_arrow:", disabled=not goal.strip()):
         try:
             client = make_client(Settings.from_env())
         except LLMError as error:
@@ -250,7 +290,7 @@ with ask:
                                        team=way != "single", on_step=progress)
                 result, earlier, used_memory = turn["result"], turn["block"], turn["stats"]
                 spent = {k: (v or 0) - (used[k] or 0) for k, v in store.usage().items()}
-                if matter == "A":
+                if matter == MATTER:
                     history.add(HISTORY, [{
                         **spent, "source": "app", "case": "asked on screen", "pattern": way,
                         "model": client.model, "person": actor.actor_id,
@@ -280,12 +320,18 @@ with ask:
             st.caption("Sources: " + ", ".join(result["evidence_ids"]))
         with st.expander(f"Trace ({len(steps)} steps)"):
             st.json(steps, expanded=False)
-    if actor.can_see_actions(actor.org, "A") and (compared := pattern_table()):
+    if actor.can_see_actions(actor.org, MATTER) and (compared := pattern_table()):
         with st.expander("Pattern comparison (saved runs of python -m evals.patterns_eval)"):
             st.dataframe(compared, hide_index=True)
-    if actor.can_see_actions(actor.org, "A") and (runs := history.read(HISTORY)):
+    if actor.can_see_actions(actor.org, MATTER) and (runs := history.read(HISTORY)):
         with st.expander(f"Every run so far ({len(runs)})"):
             st.dataframe(runs[::-1], hide_index=True)
+
+with results:
+    if actor.can_see_actions(actor.org, MATTER):
+        results_screen()
+    else:
+        st.caption(f"Only the matter {MATTER} team can see the results.")
 
 with autonomous:
     if "team_internal" in actor.allowed_visibility:
@@ -294,22 +340,22 @@ with autonomous:
         st.caption("Only the firm's team can run investigations here.")
 
 with inbox:
-    if actor.can_see_actions(actor.org, "A"):
+    if actor.can_see_actions(actor.org, MATTER):
         inbox_screen(store, actor, {k: v["name"] for k, v in people.items()},
-                     "2026-04-09T10:00:00+05:30")
+                     opening["issued_at"])
     else:
-        st.caption("Only the matter A team can see the inbox.")
+        st.caption(f"Only the matter {MATTER} team can see the inbox.")
 
 with comparison:
-    if actor.can_see_actions(actor.org, "A"):
+    if actor.can_see_actions(actor.org, MATTER):
         benchmark_screen(actor)
     else:
-        st.caption("Only the matter A team can see the comparison.")
+        st.caption(f"Only the matter {MATTER} team can see the comparison.")
 
 with investigation:
-    # The research questions belong to matter A's team, so others see nothing here.
-    if not actor.can_see_actions(actor.org, "A"):
-        st.caption("Only the matter A team can see this research.")
+    # The research questions belong to that matter's team, so others see nothing here.
+    if not actor.can_see_actions(actor.org, MATTER):
+        st.caption(f"Only the matter {MATTER} team can see this research.")
     else:
         questions = {q["question_id"]: q
                      for q in read_jsonl(DATA_ROOT / "research/questions.jsonl")}
@@ -329,10 +375,10 @@ with investigation:
             st.caption("No saved run for this choice yet.")
 
 with story:
-    # These runs contain the whole matter A story, including internal work.
+    # These runs contain the whole story, including internal work.
     saved = sorted(WORKFLOWS.glob("*/report.json"))
-    if not actor.can_see_actions(actor.org, "A") or "lawyer_private" not in actor.allowed_visibility:
-        st.caption("Only a matter A lawyer with full access can see these runs.")
+    if not actor.can_see_actions(actor.org, MATTER) or "lawyer_private" not in actor.allowed_visibility:
+        st.caption(f"Only a matter {MATTER} lawyer with full access can see these runs.")
     elif not saved:
         st.caption("No runs yet. In a terminal: python -m evals.story_eval")
     else:
@@ -347,7 +393,10 @@ with story:
                     "recall_in_window", "precision", "unnecessary", "missed_changes",
                     "duplicate_effects", "leaks", "model_calls", "seconds")}})
         st.subheader("Comparison")
-        st.table(rows)
+        if rows:
+            workflow_charts(rows)
+            with st.expander("All measures as a table"):
+                st.table(rows)
         if reports:
             picked = st.selectbox("Timeline of one run", list(reports))
             if reports[picked]["stopped"]:
@@ -364,9 +413,13 @@ with story:
                         st.text("Changed: " + ", ".join(turn["changed"]))
 
 with documents:
-    if (person["allowed_matters"][0] == "A" and not store.document("matter-a-response", "v2")
-            and st.button("A corrected reply arrives from Horizon")):
-        deliver(store, [("matter-a-response", "v2")])
+    # The first supplied update that corrects a document already on file.
+    correction = next((key for u in updates(DATA_ROOT) for key in u["documents"]
+                       if supplied(DATA_ROOT)[key]["supersedes"] and store.document(key[0])
+                       and not store.document(*key)), None)
+    if (correction and person["allowed_matters"][0] == MATTER
+            and st.button(f"A corrected version arrives: {' '.join(correction)}")):
+        deliver(store, DATA_ROOT, [correction])
         st.rerun()
     for doc in store.documents(actor):
         replaced = store.superseded_by(doc, actor)
@@ -385,8 +438,8 @@ with workspace:
     if actor.can_see_actions(actor.org, actor.allowed_matters[0]):
         with st.expander("Save a fact yourself"):
             current = [d["doc_id"] for d in store.documents(actor) if not store.superseded_by(d)]
-            name = st.text_input("Name", placeholder="payment_date")
-            value = st.text_input("Value", placeholder="28 March 2026")
+            name = st.text_input("Name", key="fact-name", placeholder="payment_date")
+            value = st.text_input("Value", key="fact-value", placeholder="as the document gives it")
             source = st.selectbox("Proved by", current)
             if st.button("Save fact", disabled=not (name and value)):
                 memory.allow_again(store, actor.allowed_matters[0], value)
@@ -411,7 +464,7 @@ with workspace:
         with st.expander("Forget something everywhere"):
             st.caption("Removes it from saved facts, earlier answers and summaries. The audit "
                        "trace is kept. An agent cannot save it again.")
-            unwanted = st.text_input("Value to forget", placeholder="28 March 2026")
+            unwanted = st.text_input("Value to forget", key="unwanted", placeholder="as the document gives it")
             if st.button("Forget it", disabled=len(unwanted.strip()) < 4):
                 gone = memory.forget(store, actor, actor.allowed_matters[0], unwanted)
                 st.session_state["forgotten-note"] = (
@@ -468,13 +521,14 @@ with workspace:
             st.caption("Nothing you can see here yet.")
 
 with court:
-    query = st.text_input("Search 230 judgments", placeholder="no-dues certificate signed under pressure")
+    query = st.text_input("Search 230 judgments", placeholder="words from the point you are researching")
     left, right = st.columns(2)
     profile = left.selectbox("Index", PROFILES)
     method = right.selectbox("Method", ("words", "meaning"))
     if query:
         try:
-            hits = library().search(query, profile, method)
+            with st.spinner("Searching. The first search by meaning takes up to a minute."):
+                hits = library().search(query, profile, method)
         except LibraryError as error:
             st.error(str(error))
             hits = []

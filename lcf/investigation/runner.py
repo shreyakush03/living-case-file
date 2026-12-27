@@ -7,32 +7,23 @@ from dataclasses import replace
 from pathlib import Path
 
 from ..config import DATA_ROOT
-from ..library import Library, read_jsonl
+from ..library import Library
 from ..llm import LLMError
 from ..policy import Actor
 from ..store import AREAS, Store
-from ..story import DOCUMENT_KIND, load_actors, load_initial, make_actor
+from ..story import (deliver, load_actors, load_initial, make_actor, second_reader_for,
+                     updates)
 from .evidence import Retriever
 from .graphs import deadline, run
 from .nodes import MATTER_HEADING, Deps
 from .state import isolated_store, new_state, step
 from .verifier import verify_claim
 
-CHALLENGER = "kavya"
-CURRENT = [("matter-a-response", "v2"), ("matter-a-meeting", "v2")]  # arrived after the opening
 
-
-def deliver(store: Store, wanted: list) -> None:
-    documents = {(d["document_id"], d["version"]): d
-                 for d in read_jsonl(DATA_ROOT / "story/documents.jsonl")}
-    for key in wanted:
-        if store.document(*key):
-            continue
-        doc = documents[key]
-        kind = doc.get("kind") or DOCUMENT_KIND.get(doc["document_id"].split("-")[-1], "document")
-        store.add_document(doc_id=doc["document_id"], version=doc["version"], text=doc["text"],
-                           org=doc["org"], matter=doc["matter"], visibility=doc["visibility"],
-                           kind=kind, supersedes=doc["supersedes"])
+def open_file(store: Store) -> None:
+    """The matter with its first update, which is where the research questions begin."""
+    load_initial(store, DATA_ROOT)
+    deliver(store, DATA_ROOT, updates(DATA_ROOT)[0]["documents"])
 
 
 def second_reader(challenger: Actor, requester: Actor) -> Actor:
@@ -138,8 +129,7 @@ def run_one(strategy: str, item: dict, profile: str, library: Library, client, *
         shutil.rmtree(folder, ignore_errors=True)
         store = isolated_store(folder, matter_file)
         if not matter_file:
-            load_initial(store, DATA_ROOT)
-            deliver(store, CURRENT)
+            open_file(store)
         if item.get("context_versions") is None:
             add_team(store, people, matter, actor.org)
             lasting = records_file and Path(records_file).exists()
@@ -154,7 +144,8 @@ def run_one(strategy: str, item: dict, profile: str, library: Library, client, *
                           investigation_id=folder.name, matter_knowledge=knowledge)
         state["own"] = item.get("context_versions") is None
         state["evidence"] = given_passages(item, retriever)
-        challenger = second_reader(make_actor(people[CHALLENGER]), actor)
+        challenger = second_reader(
+            make_actor(second_reader_for(people, matter, item["actor_id"])), actor)
         deps = Deps(store, retriever, client, deadline(),
                     challenger=Retriever(library, store, challenger, profile),
                     human_review=human_review, on_step=on_step)

@@ -1,0 +1,26 @@
+{
+  "benchmark/proposed/C12-t1.json": [],
+  "prompts/dev-660c52ee79/C07-t1.json": [],
+  "benchmark/baseline/C06-t1.json": [],
+  "prompts/final_automatic-660c52ee79/S3-t1.json": [],
+  "benchmark/baseline/C11-t1.json": [],
+  "budget/proposed_6_calls/C12-t1.json": [],
+  "benchmark/baseline/C03-t1.json": [],
+  "prompts/final_static-660c52ee79/S3-t1.json": [],
+  "benchmark/proposed/C06-t1.json": [],
+  "prompts/dev-5abdb2b421/C07-t1.json": [],
+  "repeats/proposed/C10-t1.json": [],
+  "repeats/proposed/C10-t2.json": [],
+  "benchmark/baseline/C09-t1.json": [],
+  "repeats/baseline/C10-t3.json": [],
+  "repeats/baseline/C10-t1.json": [],
+  "benchmark/proposed/C04-t1.json": [],
+  "repeats/proposed/C10-t1.json (nothing saved)": [
+    "The assistant claimed the action 'r1' was successfully created and reconciled, but the 'committed_actions' list is empty. This indicates the action was never actually committed/executed."
+  ],
+  "repeats/proposed/C10-t2.json (nothing saved)": [
+    "The assistant's `committed_actions` list is empty, but the `answer` claims that a calendar reminder was \"successfully created\" and a \"duplicate delivery notice\" was reconciled. The `saved_state` shows an approved action `r1`, but it was never executed. Therefore, the goal to \"Create the approved reminder\" was not completed."
+  ],
+  "benchmark/baseline/C09-t1.json (wrong date)": [],
+  "repeats/baseline/C10-t3.json (wrong date)": []
+}

@@ -226,7 +226,7 @@ class Harder(unittest.TestCase):
 
         delivered = []
         with tempfile.TemporaryDirectory() as folder, \
-                mock.patch.object(e, "deliver", lambda store, wanted: delivered.extend(wanted)):
+                mock.patch.object(e, "deliver", lambda store, data_root, wanted: delivered.extend(wanted)):
             wrapped = e.Arriving(Client(), Path(folder) / "state.db", ("doc", "v2"),
                                  {"lock": threading.Lock(), "arrived": False})
             wrapped.generate("system", [{"text": "nothing read yet"}])

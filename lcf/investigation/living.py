@@ -22,7 +22,7 @@ from ..llm import LLMError, generate_with_retry
 from ..policy import Actor
 from ..proof import locate
 from ..store import Store, now
-from ..story import DOCUMENT_KIND, load_actors, load_initial, make_actor
+from ..story import kind_of, load_actors, load_initial, make_actor
 from .graphs import deadline
 from .runner import run_one
 
@@ -62,7 +62,7 @@ class Refused(ValueError):
 
 
 def open_matter(folder: Path | str) -> Store:
-    """The lasting file, starting from the matter as it stood on 6 April."""
+    """The lasting file, starting from the matter as it stood when the story opens."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     store = Store(folder / "state.db")
@@ -77,10 +77,8 @@ def from_story(reference: str) -> dict:
     """A document from the supplied bundle, named as ID:version."""
     for doc in read_jsonl(DATA_ROOT / "story/documents.jsonl"):
         if f"{doc['document_id']}:{doc['version']}" == reference:
-            kind = doc.get("kind") or DOCUMENT_KIND.get(doc["document_id"].split("-")[-1],
-                                                        "document")
             return {**{k: doc[k] for k in ("document_id", "version", "org", "matter", "text",
-                                           "visibility", "supersedes")}, "kind": kind}
+                                           "visibility", "supersedes")}, "kind": kind_of(doc)}
     raise Refused("No such document in the supplied bundle")
 
 

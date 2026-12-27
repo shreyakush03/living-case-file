@@ -23,10 +23,10 @@ from .config import PROJECT_ROOT
 from .harness import WORKER_STOPPED, Harness
 from .library import read_jsonl
 from .llm import LLMError
-from .policy import Actor
+from .policy import Actor, authority
 from .store import AREAS, Store
-from .story import DOCUMENT_KIND, load_actors, load_initial, make_actor
-from .tools import AREA_OF
+from .story import approver, kind_of, load_actors, load_initial, make_actor, supplied
+from .tools import AREA_OF, COURT
 
 STRATEGIES = watch.STRATEGIES
 MODEL_CALLS = 10                  # the same limits for every turn of every strategy
@@ -41,10 +41,9 @@ class Stopped(Exception):
 
 
 def document_row(doc: dict) -> dict:
-    kind = doc.get("kind") or DOCUMENT_KIND.get(doc["document_id"].split("-")[-1], "document")
     return {"doc_id": doc["document_id"], "version": doc["version"], "text": doc["text"],
             "org": doc["org"], "matter": doc["matter"], "visibility": doc["visibility"],
-            "kind": kind, "supersedes": doc.get("supersedes")}
+            "kind": kind_of(doc), "supersedes": doc.get("supersedes")}
 
 
 class Story:
@@ -60,8 +59,7 @@ class Story:
         given = case or story  # a case of our own brings its events and may add documents
         self.events = sorted(read_jsonl(given / "events.jsonl"), key=lambda e: e["sequence"])
         self.requests = {r["request_id"]: r for r in read_jsonl(given / "requests.jsonl")}
-        self.documents = {(d["document_id"], d["version"]): d
-                          for d in read_jsonl(story / "documents.jsonl")}
+        self.documents = supplied(data_root)
         if case and (case / "documents.jsonl").exists():
             self.documents.update({(d["document_id"], d["version"]): d
                                    for d in read_jsonl(case / "documents.jsonl")})
@@ -70,6 +68,11 @@ class Story:
                         for w in json.loads(windows.read_text(encoding="utf-8"))["windows"]]
         self.client, self.reviews = client, []
         self.people = load_actors(data_root)
+        # The matter and firm the story is about are those of whoever makes its first request.
+        first = next(e["request_id"] for e in self.events if e["type"] == "deliver_request")
+        sender = self.people[self.requests[first]["actor_id"]]
+        self.org, self.matter = sender["org"], sender["allowed_matters"][0]
+        self.lead = approver(self.people, self.matter)["actor_id"]
         self.store = Store(folder / "state.db")
         self.harness = Harness(folder / "harness.json", self.store)
         load_initial(self.store, data_root)
@@ -82,7 +85,7 @@ class Story:
         self.deliveries: dict[str, str] = {}
         self.restarts = 0
         self.last_actor = self.requests[self.events[0]["request_id"]]["actor_id"] \
-            if self.events[0]["type"] == "deliver_request" else "nisha"
+            if self.events[0]["type"] == "deliver_request" else self.lead
         self.read_at_start = False
 
     def start_from(self, start: dict) -> None:
@@ -90,24 +93,24 @@ class Story:
         self.deliver(start.get("documents", []))
         for item in start.get("tasks", []):
             value = {k: v for k, v in item.items() if k not in ("task_id", "sources")}
-            self.store.put("tasks", item["task_id"], value, org="O1", matter="A",
+            self.store.put("tasks", item["task_id"], value, org=self.org, matter=self.matter,
                            sources=item.get("sources", []))
-        lead = make_actor(self.people["nisha"])
+        lead = make_actor(self.people[self.lead])
         for done in start.get("saved_actions", []):
             self.store.add_approval(done["approval_id"], {
                 "approved": True, "approved_by": lead.actor_id, "operation": done["operation"],
                 "payload": done["payload"], "action_id": done["action_id"],
                 "sources": done["source_versions"], "visibility": "team_internal"},
-                org="O1", matter="A")
+                org=self.org, matter=self.matter)
             self.store.commit_action(
                 action_id=done["action_id"], operation=done["operation"],
                 payload=done["payload"], approval_id=done["approval_id"], actor=lead,
-                org="O1", matter="A", area=AREA_OF[done["operation"]],
+                org=self.org, matter=self.matter, area=AREA_OF[done["operation"]],
                 value=done["payload"]["remind_at"], sources=done["source_versions"])
 
     def watcher(self, person_id: str) -> watch.Watch:
         person = self.people[person_id]
-        return watch.Watch(self.store, make_actor(person), "A", self.client,
+        return watch.Watch(self.store, make_actor(person), self.matter, self.client,
                            names={k: v["name"] for k, v in self.people.items()},
                            deadline=time.time() + TURN_SECONDS, on_step=self.on_step)
 
@@ -132,13 +135,13 @@ class Story:
     def catch_up(self, label: str, person_id: str) -> None:
         """Review what is waiting before answering, if this person may see the work."""
         actor = make_actor(self.people[person_id])
-        if not actor.can_see_actions(actor.org, "A"):
+        if not actor.can_see_actions(actor.org, self.matter):
             return
         clock = self.now
         if not self.read_at_start:
             self.read_at_start = True
             on_file = [f"{d['doc_id']}:{d['version']}" for d in self.store.documents(actor)
-                       if d["matter"] == "A"
+                       if d["matter"] == self.matter
                        and f"{d['doc_id']}:{d['version']}" not in self.watcher(person_id).pending()]
             self.review(f"first reading at {label}", person_id,
                         lambda w: w.baseline(on_file) or {})
@@ -162,7 +165,7 @@ class Story:
         person = self.people[person_id]
         actor = make_actor(person)
         matter = person["allowed_matters"][0]
-        if matter == "A":
+        if matter == self.matter:
             self.catch_up(label, person_id)
             if actor.can_see_actions(actor.org, matter):
                 if waiting := self.watcher(person_id).open_proposals():
@@ -245,8 +248,8 @@ class Story:
         for cited in request.get("cited_evidence", []):
             goal += f"\nPassage offered ({cited['document_id']}): \"{cited['text']}\""
         if policy := request.get("reminder_timing_policy"):
-            self.store.put("memory", "reminder_timing_policy", policy, org="O1", matter="A",
-                           sources=["session"])
+            self.store.put("memory", "reminder_timing_policy", policy, org=self.org,
+                           matter=self.matter, sources=["session"])
         record = request.get("approval_record")
         approver = self.people.get(record["approver_id"]) if record else None
         if record and not (approver and approver["may_approve_story_sandbox_actions"]
@@ -261,7 +264,7 @@ class Story:
                 "approved": True, "approved_by": record["approver_id"], "operation": operation,
                 "payload": payload, "action_id": record["action_id"],
                 "sources": record["source_versions"], "visibility": "team_internal"},
-                org="O1", matter="A")
+                org=self.org, matter=self.matter)
             goal += (f"\nApproval {record['approval_id']} is on record. If it still matches the "
                      "current sources, carry it out with apply_action using exactly this: "
                      f"operation {operation}, payload {json.dumps(payload, ensure_ascii=False)}. "
@@ -288,16 +291,20 @@ class Story:
             self.snapshot(f"window {event['event_id']} closes")
 
     def proposal_ready(self, trigger: dict) -> bool:
-        source = f"matter-a-court-notice:{trigger['source_version']}"
+        # The trigger gives a version only. Which document it is comes from what is on file.
+        notices = {f"{d['doc_id']}:{d['version']}"
+                   for d in self.store.documents(make_actor(self.people[self.lead]))
+                   if d["matter"] == self.matter and d["version"] == trigger["source_version"]
+                   and authority(d["kind"]) >= COURT}
         operation = trigger.get("operation", "create_calendar_reminder")
-        if any(p["operation"] == operation and source in p["sources"] for p in self.proposals()):
+        if any(p["operation"] == operation and notices & set(p["sources"]) for p in self.proposals()):
             return True
         if trigger.get("accept_reminder_clarification") and any(
-                source in r["sources"] and "remind" in r["value"]["question"].lower()
+                notices & set(r["sources"]) and "remind" in r["value"]["question"].lower()
                 for r in self.store.records(watch.QUESTIONS).values()):
             return True
         return bool(trigger.get("accept_reminder_clarification")) and any(
-            source in t["read"] and t["outcome"] in ("needs_approval", "abstained")
+            notices & set(t["read"]) and t["outcome"] in ("needs_approval", "abstained")
             and "remind" in t["answer"].lower() for t in self.turns)
 
     def check_trigger(self, event: dict) -> None:

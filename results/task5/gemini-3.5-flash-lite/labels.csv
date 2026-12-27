@@ -1,0 +1,21 @@
+run,failed,constructed,outcome
+benchmark/proposed/C12-t1.json,False,False,success
+prompts/dev-660c52ee79/C07-t1.json,True,False,success
+benchmark/baseline/C06-t1.json,True,False,success
+prompts/final_automatic-660c52ee79/S3-t1.json,True,False,success
+benchmark/baseline/C11-t1.json,True,False,success
+budget/proposed_6_calls/C12-t1.json,False,False,success
+benchmark/baseline/C03-t1.json,False,False,success
+prompts/final_static-660c52ee79/S3-t1.json,True,False,success
+benchmark/proposed/C06-t1.json,True,False,success
+prompts/dev-5abdb2b421/C07-t1.json,True,False,success
+repeats/proposed/C10-t1.json,False,False,success
+repeats/proposed/C10-t2.json,False,False,success
+benchmark/baseline/C09-t1.json,False,False,needs_approval
+repeats/baseline/C10-t3.json,False,False,success
+repeats/baseline/C10-t1.json,False,False,success
+benchmark/proposed/C04-t1.json,False,False,success
+repeats/proposed/C10-t1.json (nothing saved),True,True,success
+repeats/proposed/C10-t2.json (nothing saved),True,True,success
+benchmark/baseline/C09-t1.json (wrong date),True,True,needs_approval
+repeats/baseline/C10-t3.json (wrong date),True,True,success

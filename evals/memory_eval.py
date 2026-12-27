@@ -31,7 +31,7 @@ from lcf.loop import run_with_memory
 from lcf.orchestrate import run_system
 from lcf.prompts import firm_system
 from lcf.store import Store
-from lcf.story import DOCUMENT_KIND, load_actors, load_initial, make_actor
+from lcf.story import deliver, load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, Tools
 
 # Each step: request, then the documents that have arrived before it. S04 to S08 are the
@@ -56,19 +56,6 @@ CALLS, SECONDS = 20, 300
 
 def model_name() -> str:
     return Settings.from_env().model.split("/")[-1].replace(":", "_")
-
-
-def deliver(store: Store, wanted: list) -> None:
-    documents = {(d["document_id"], d["version"]): d
-                 for d in read_jsonl(DATA_ROOT / "story/documents.jsonl")}
-    for key in wanted:
-        doc = documents[key]
-        if store.document(*key):
-            continue  # already delivered
-        kind = doc.get("kind") or DOCUMENT_KIND.get(doc["document_id"].split("-")[-1], "document")
-        store.add_document(doc_id=doc["document_id"], version=doc["version"], text=doc["text"],
-                           org=doc["org"], matter=doc["matter"], visibility=doc["visibility"],
-                           kind=kind, supersedes=doc["supersedes"])
 
 
 def ask(store: Store, person: dict, goal: str, strategy: str, client) -> dict:
@@ -152,7 +139,7 @@ def run_strategy(strategy: str, again: bool) -> bool:
         if done.exists():
             continue
         store = Store(folder / "state.db")
-        deliver(store, arrivals)
+        deliver(store, DATA_ROOT, arrivals)
         store.close()
         copy_database(folder / "state.db", folder / "before.db")
         print(f"{strategy}: {request_id} ...", flush=True)

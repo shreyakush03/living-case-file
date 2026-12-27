@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from evals.research_benchmark import QUESTIONS
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Strategy = Literal["retrieve_verify", "plan_execute", "react", "challenger"]
@@ -75,7 +76,7 @@ class ReviewLink(Strict):
 
 class BenchmarkRun(Strict):
     strategy: Strategy
-    question_id: Literal["R01", "R02"]
+    question_id: Literal[QUESTIONS]
     profile: Literal["plain", "metadata"]
     again: bool = False
 

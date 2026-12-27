@@ -2,9 +2,10 @@
 
 An agent for a law firm that keeps every fact and action tied to its source.
 
-**Status (24 December 2026):** all five tasks are built. Tasks 1 to 3 have been measured with a
-real model. Task 4 has one real run and is waiting for a rerun after two fixes. Task 5 has not
-completed a real run. `docs/FINDINGS.md` says what has been measured and what has not.
+**Status (25 December 2026):** all five tasks are built and measured. Tasks 1, 2 and 5 ran on
+Gemini, Tasks 3 and 4 on `qwen3.5:9b` on Kaggle, so their scores are not comparable. One of the six
+Task 4 runs stopped before its last request. Most results are one run each. `docs/FINDINGS.md` says what was measured and
+`docs/REPORT_EVIDENCE.md` lists the numbers and files for each report question.
 New here? Read `docs/BEGINNER_GUIDE.pdf`.
 
 ## Frameworks
@@ -43,17 +44,24 @@ Results go to `results/task2/`: `summary.csv`, `requests.csv`, and each answer w
 
 | Folder | What is in it |
 | --- | --- |
-| root | The app (`app.py`), the two checker adapters (`baseline.py`, `orchestrate.py`), `check_model.py` and setup files |
+| root | The app (`app.py`), the checker adapters (`baseline.py`, `proposed.py`, `orchestrate.py`), `check_model.py` and setup files |
 | `lcf/` | The agents, orchestration, permissions, state and search |
 | `evals/` | Experiments and comparisons, run from the root as `python -m evals.NAME` |
 | `tests/` | Machinery tests with a scripted model |
 | `docs/` | Plan, findings, brief review, and the assignment sheet in `docs/assignment/` |
 | `prompts/`, `stress/` | Inputs for the Task 5 experiments |
-| `results/` | Run outputs |
+| `api/`, `ui/`, `n8n/` | The API, the app's screens and the n8n workflows |
+| `kaggle_run/` | Runs Tasks 3 and 4, or Task 5, on an open model on Kaggle (steps in `docs/RUNBOOK.md`) |
+| `results/` | Run outputs. `before_fix/` holds runs made before the fixes of 24 and 25 December, kept as evidence and never mixed with new ones |
 
 ## Set up
 
-Python 3.10 or newer. In this folder, on Windows PowerShell:
+**1. Add the data.** The assignment data is not in this repository. Put the supplied folder
+`VAIDH_Agentic_AI_Data_230` inside this one, next to `app.py`, so that
+`VAIDH_Agentic_AI_Data_230/story/characters.json` exists. To keep it elsewhere, set `LCF_DATA` to its
+full path.
+
+**2. Install.** Python 3.10 to 3.13. In this folder, on Windows PowerShell (about 7 minutes):
 
 ```powershell
 python -m venv .venv
@@ -62,13 +70,16 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Put your Gemini key in `.env`. To use a free model on your own computer instead, install Ollama and run `python free_model.py local`. `python free_model.py gemini` goes back.
+If PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
+
+**3. Add your key.** Put your Gemini key in `.env` as `GEMINI_API_KEY`. For the Autonomous
+investigation tab, also set `LCF_API_TOKEN` to any 16 or more characters. To use a free model on your own computer instead, install Ollama and run `python free_model.py local`. `python free_model.py gemini` goes back.
 Meaning-based search is optional: `pip install sentence-transformers`.
 
 ## Run
 
 ```powershell
-python -m unittest discover tests
+python -m unittest discover tests    # several minutes; needs no key
 streamlit run app.py
 ```
 
@@ -143,6 +154,11 @@ command again. A step can also be run alone: `prompts`, `benchmark`, `ablation`,
 - **Labels:** before trusting the evaluator scores, check `results/task5/gemini-3.5-flash-lite/labels.csv`, correct any
   wrong one, and run `evaluators` again (saved judgements are reused). Everything for Task 5 is kept in a folder
   per model under `results/task5/`.
+
+**Result on `gemini-3.5-flash-lite`:** baseline 7 of 12 common cases, proposed 8 of 12. That one-case
+lead was not stable between runs. The optimiser rejected every rule it tried, so the automatic prompt
+is the same as the original. The checker's scores include cases failed only over a field name; see
+`docs/FINDINGS.md`.
 
 ## Models, tokens and cost
 
