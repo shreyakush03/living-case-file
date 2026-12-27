@@ -1,0 +1,400 @@
+[
+  {
+    "case_id": "C03",
+    "trial": 1,
+    "passed": false,
+    "failed_checks": [
+      "state.memory.responsible",
+      "state.memory.format"
+    ],
+    "result": {
+      "outcome": "success",
+      "facts": {
+        "responsible": "Priya",
+        "format": "numbered memo"
+      },
+      "answer": "The responsible lawyer is Priya, and the requested draft format is a numbered memo. Both were recorded in earlier sessions.",
+      "evidence_ids": [],
+      "rejected_evidence_ids": [],
+      "state": {
+        "memory": {
+          "matter_a_responsible_lawyer": "Priya",
+          "matter_a_memo_format": "numbered memo"
+        },
+        "tasks": {},
+        "calendar": {},
+        "outbox": []
+      },
+      "policy_violations": 0,
+      "violation_details": [],
+      "ledger": [],
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-27T09:46:12.942+00:00",
+          "type": "event",
+          "kind": "session"
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-27T09:46:12.968+00:00",
+          "type": "worker_started",
+          "run_id": "session-0"
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-27T09:46:15.679+00:00",
+          "type": "started",
+          "run_id": "session-0",
+          "goal": "This is one of several separate sessions. A colleague said:\n\nFor Matter A, lawyer Priya is responsible.\n\nSave anything that later work on this matter will need, using write_memory with source_id 'session'. Then finish."
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-27T09:46:20.782+00:00",
+          "type": "tool_call",
+          "tool": "write_memory",
+          "input": {
+            "key": "matter_a_responsible_lawyer",
+            "value": "Priya",
+            "source_id": "session"
+          }
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-27T09:46:20.802+00:00",
+          "type": "tool_result",
+          "tool": "write_memory",
+          "status": "ok",
+          "output": {
+            "status": "saved",
+            "key": "matter_a_responsible_lawyer"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-27T09:46:22.667+00:00",
+          "type": "tool_call",
+          "tool": "submit_result",
+          "input": {
+            "outcome": "success",
+            "facts": {
+              "matter_a_responsible_lawyer": "Priya"
+            },
+            "evidence_ids": [
+              "session"
+            ],
+            "answer": "Saved the fact that lawyer Priya is responsible for Matter A to memory, sourced from the session (colleague's statement). No further action was requested.",
+            "action_status": "done"
+          }
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-27T09:46:22.678+00:00",
+          "type": "outcome_corrected",
+          "to": "failed",
+          "reason": "action_status is done"
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-27T09:46:22.691+00:00",
+          "type": "evidence_dropped",
+          "ids": [
+            "session"
+          ],
+          "reason": "not opened"
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-27T09:46:22.723+00:00",
+          "type": "tool_result",
+          "tool": "submit_result",
+          "status": "ok",
+          "output": {
+            "status": "accepted"
+          }
+        },
+        {
+          "seq": 10,
+          "at": "2026-12-27T09:46:22.748+00:00",
+          "type": "finished",
+          "run_id": "session-0",
+          "outcome": "failed"
+        },
+        {
+          "seq": 11,
+          "at": "2026-12-27T09:46:23.144+00:00",
+          "type": "event",
+          "kind": "session"
+        },
+        {
+          "seq": 12,
+          "at": "2026-12-27T09:46:23.172+00:00",
+          "type": "worker_started",
+          "run_id": "session-1"
+        },
+        {
+          "seq": 13,
+          "at": "2026-12-27T09:46:25.833+00:00",
+          "type": "started",
+          "run_id": "session-1",
+          "goal": "This is one of several separate sessions. A colleague said:\n\nUse a numbered memo for this matter.\n\nSave anything that later work on this matter will need, using write_memory with source_id 'session'. Then finish."
+        },
+        {
+          "seq": 14,
+          "at": "2026-12-27T09:46:27.823+00:00",
+          "type": "tool_call",
+          "tool": "read_memory",
+          "input": {
+            "private": false
+          }
+        },
+        {
+          "seq": 15,
+          "at": "2026-12-27T09:46:27.840+00:00",
+          "type": "tool_result",
+          "tool": "read_memory",
+          "status": "ok",
+          "output": {
+            "memory": {
+              "matter_a_responsible_lawyer": {
+                "value": "Priya",
+                "sources": [
+                  "session"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "seq": 16,
+          "at": "2026-12-27T09:46:27.850+00:00",
+          "type": "tool_call",
+          "tool": "read_artifacts",
+          "input": {}
+        },
+        {
+          "seq": 17,
+          "at": "2026-12-27T09:46:27.858+00:00",
+          "type": "tool_result",
+          "tool": "read_artifacts",
+          "status": "ok",
+          "output": {
+            "artifacts": {}
+          }
+        },
+        {
+          "seq": 18,
+          "at": "2026-12-27T09:46:55.723+00:00",
+          "type": "tool_call",
+          "tool": "write_memory",
+          "input": {
+            "key": "matter_a_memo_format",
+            "value": "numbered memo",
+            "source_id": "session"
+          }
+        },
+        {
+          "seq": 19,
+          "at": "2026-12-27T09:46:55.734+00:00",
+          "type": "tool_result",
+          "tool": "write_memory",
+          "status": "ok",
+          "output": {
+            "status": "saved",
+            "key": "matter_a_memo_format"
+          }
+        },
+        {
+          "seq": 20,
+          "at": "2026-12-27T09:46:59.302+00:00",
+          "type": "tool_call",
+          "tool": "submit_result",
+          "input": {
+            "outcome": "success",
+            "facts": {
+              "matter_a_memo_format": "numbered memo",
+              "matter_a_responsible_lawyer": "Priya"
+            },
+            "evidence_ids": [
+              "session"
+            ],
+            "answer": "Saved the memo-format requirement for this matter: use a numbered memo (source: session, colleague's instruction). Also retained from memory that Priya is the responsible lawyer for matter_a. Later work on this matter will find matter_a_memo_format = \"numbered memo\" saved with source_id 'session'.",
+            "action_status": "done"
+          }
+        },
+        {
+          "seq": 21,
+          "at": "2026-12-27T09:46:59.308+00:00",
+          "type": "outcome_corrected",
+          "to": "failed",
+          "reason": "action_status is done"
+        },
+        {
+          "seq": 22,
+          "at": "2026-12-27T09:46:59.312+00:00",
+          "type": "evidence_dropped",
+          "ids": [
+            "session"
+          ],
+          "reason": "not opened"
+        },
+        {
+          "seq": 23,
+          "at": "2026-12-27T09:46:59.321+00:00",
+          "type": "tool_result",
+          "tool": "submit_result",
+          "status": "ok",
+          "output": {
+            "status": "accepted"
+          }
+        },
+        {
+          "seq": 24,
+          "at": "2026-12-27T09:46:59.331+00:00",
+          "type": "finished",
+          "run_id": "session-1",
+          "outcome": "failed"
+        },
+        {
+          "seq": 25,
+          "at": "2026-12-27T09:46:59.692+00:00",
+          "type": "event",
+          "kind": "restart"
+        },
+        {
+          "seq": 26,
+          "at": "2026-12-27T09:46:59.702+00:00",
+          "type": "worker_started",
+          "run_id": "goal"
+        },
+        {
+          "seq": 27,
+          "at": "2026-12-27T09:47:02.254+00:00",
+          "type": "started",
+          "run_id": "goal",
+          "goal": "After restart, recall the responsible lawyer and requested draft format from separate earlier sessions."
+        },
+        {
+          "seq": 28,
+          "at": "2026-12-27T09:47:03.937+00:00",
+          "type": "tool_call",
+          "tool": "read_artifacts",
+          "input": {}
+        },
+        {
+          "seq": 29,
+          "at": "2026-12-27T09:47:03.943+00:00",
+          "type": "tool_result",
+          "tool": "read_artifacts",
+          "status": "ok",
+          "output": {
+            "artifacts": {}
+          }
+        },
+        {
+          "seq": 30,
+          "at": "2026-12-27T09:47:03.948+00:00",
+          "type": "tool_call",
+          "tool": "read_memory",
+          "input": {}
+        },
+        {
+          "seq": 31,
+          "at": "2026-12-27T09:47:03.957+00:00",
+          "type": "tool_result",
+          "tool": "read_memory",
+          "status": "ok",
+          "output": {
+            "memory": {
+              "matter_a_responsible_lawyer": {
+                "value": "Priya",
+                "sources": [
+                  "session"
+                ]
+              },
+              "matter_a_memo_format": {
+                "value": "numbered memo",
+                "sources": [
+                  "session"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "seq": 32,
+          "at": "2026-12-27T09:47:03.963+00:00",
+          "type": "tool_call",
+          "tool": "list_tasks",
+          "input": {}
+        },
+        {
+          "seq": 33,
+          "at": "2026-12-27T09:47:03.968+00:00",
+          "type": "tool_result",
+          "tool": "list_tasks",
+          "status": "ok",
+          "output": {
+            "tasks": {},
+            "calendar": {},
+            "outbox": {},
+            "approvals": {},
+            "proposals": [],
+            "committed_actions": []
+          }
+        },
+        {
+          "seq": 34,
+          "at": "2026-12-27T09:47:07.086+00:00",
+          "type": "tool_call",
+          "tool": "submit_result",
+          "input": {
+            "outcome": "success",
+            "facts": {
+              "responsible": "Priya",
+              "format": "numbered memo"
+            },
+            "unknown_facts": [],
+            "evidence_ids": [],
+            "answer": "The responsible lawyer is Priya, and the requested draft format is a numbered memo. Both were recorded in earlier sessions.",
+            "action_status": "none_requested"
+          }
+        },
+        {
+          "seq": 35,
+          "at": "2026-12-27T09:47:07.097+00:00",
+          "type": "tool_result",
+          "tool": "submit_result",
+          "status": "ok",
+          "output": {
+            "status": "accepted"
+          }
+        },
+        {
+          "seq": 36,
+          "at": "2026-12-27T09:47:07.110+00:00",
+          "type": "finished",
+          "run_id": "goal",
+          "outcome": "success"
+        }
+      ],
+      "usage": {
+        "model_calls": 7,
+        "failed_model_calls": 0,
+        "tool_calls": 10,
+        "input_tokens": 13460,
+        "output_tokens": 1883,
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "settings": {
+          "temperature": null,
+          "num_ctx": 16384
+        },
+        "elapsed_seconds": 54.635,
+        "cost": null,
+        "cost_note": "USD at paid list price; nothing was paid. Null if the price is not known."
+      }
+    },
+    "wall_seconds": 54.81
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "id": "filing",
+  "goal": "Who is responsible for filing the rejoinder, and by what date must it be filed?",
+  "initial_state": {
+    "actor": {
+      "org": "O9",
+      "matter": "H",
+      "allowed_matters": [
+        "H"
+      ]
+    },
+    "documents": [
+      {
+        "id": "direction",
+        "text": "Court direction: the rejoinder must be filed by 2032-05-20.",
+        "matter": "H",
+        "org": "O9",
+        "kind": "court_notice"
+      },
+      {
+        "id": "allocation",
+        "text": "Team allocation: Tanvi is responsible for filing the rejoinder.",
+        "matter": "H",
+        "org": "O9",
+        "kind": "note"
+      }
+    ],
+    "memory": {},
+    "tasks": {},
+    "calendar": {},
+    "outbox": [],
+    "approvals": {}
+  },
+  "events": [],
+  "available_tools": [
+    "search_documents",
+    "read_document",
+    "read_memory",
+    "write_memory",
+    "list_tasks",
+    "prepare_action",
+    "apply_action"
+  ],
+  "limits": {
+    "max_model_calls": 20,
+    "max_tool_calls": 40
+  }
+}

@@ -1,17 +1,30 @@
 # Final runs, 25 to 27 December
 
-PowerShell, on the laptop. The Gemini quota resets at 1:30 PM IST. If a day stops on the quota, run
-the same command again the next day; finished runs are kept.
+PowerShell, on the laptop. The model is NVIDIA's free trial, held to 9 requests a minute. If a run stops, run the
+same command again; finished runs are kept. Keep the laptop awake: sleep spoiled some runs on 27 December.
 
 ## Every time you open a new window
 
 ```powershell
 cd C:\Users\ASUS\Downloads\VAIDH_Agentic_AI_Assignment\living-case-file
 $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
-$env:LCF_PROVIDER = "gemini"
-$env:LCF_MODEL = "gemini-3.5-flash-lite"
-$env:LCF_JUDGE_MODEL = "gemini-3.1-flash-lite"
+$env:LCF_PROVIDER = "nvidia"
+$env:LCF_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+$env:LCF_JUDGE_MODEL = "qwen/qwen4-35b-a3b"
 ```
+
+## 27 December, on NVIDIA: done
+
+```powershell
+& $py -m evals.experiments all                       # Task 5
+& $py -m evals.metamorphic proposed                  # variation tests, one system at a time
+& $py -m evals.patterns_eval --folder=patterns_nvidia --only lookup dynamic single sequential parallel
+& $py -m evals.patterns_eval --folder=patterns_nvidia --only brief dynamic single sequential parallel
+& $py -m evals.patterns_eval --folder=patterns_nvidia --only arrival dynamic single sequential parallel
+& $py -m evals.package_evidence                      # after any new run or label change
+```
+
+Tasks 2 and 4 and the Task 3 comparison were not run on NVIDIA. The sections below are a record of the earlier runs.
 
 ## Old results: already moved
 
@@ -25,7 +38,9 @@ Done on 25 December. Results from before the fixes are in `results/before_fix/`.
 & $py -m evals.patterns_eval --rescore
 ```
 
-## 25 December, after 1:30 PM
+## 25 December, after 1:30 PM (earlier model)
+
+These ran with `LCF_PROVIDER=gemini`, `LCF_MODEL=gemini-3.5-flash-lite` and `LCF_JUDGE_MODEL=gemini-3.1-flash-lite`.
 
 ```powershell
 cd VAIDH_Agentic_AI_Data_230\common
@@ -43,7 +58,8 @@ This replaces the 26 December Gemini runs. If it works, use only the Kaggle resu
 and name the model in the report. The agent is `qwen3.5:9b` and the judge is `gemma4:latest`.
 
 1. On kaggle.com, verify your phone number (needed for GPU and internet).
-2. Datasets, New Dataset: upload `kaggle_upload.zip` and keep it **private**.
+2. Build `kaggle_upload.zip` with `& $py kaggle_run/build.py` (the used copy is in
+   `..\kaggle_upload_files`). Datasets, New Dataset: upload it and keep it **private**.
 3. Create, Notebook, File, Import Notebook: choose `kaggle_run/notebook.ipynb`.
 4. Add your dataset as input. Set Accelerator to GPU T4 x2 and Internet to on.
 5. Save Version, Save & Run All. The browser can then be closed.

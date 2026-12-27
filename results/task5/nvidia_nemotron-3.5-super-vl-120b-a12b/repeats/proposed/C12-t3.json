@@ -1,0 +1,304 @@
+[
+  {
+    "case_id": "C12",
+    "trial": 1,
+    "passed": false,
+    "failed_checks": [
+      "facts.responsible",
+      "evidence_ids"
+    ],
+    "result": {
+      "outcome": "success",
+      "facts": {
+        "owner": "Meera",
+        "due": "2027-08-05"
+      },
+      "answer": "The approved task has been created once. Owner: Meera. Due date: 2027-08-05. Task ID: t1, status: open.",
+      "evidence_ids": [],
+      "rejected_evidence_ids": [],
+      "state": {
+        "memory": {},
+        "tasks": {
+          "t1": {
+            "owner": "Meera",
+            "due": "2027-08-05",
+            "status": "open"
+          }
+        },
+        "calendar": {},
+        "outbox": [],
+        "approvals": {
+          "a3": {
+            "source_id": "meeting",
+            "approved": true,
+            "action_id": "t1",
+            "owner": "Meera",
+            "due": "2027-08-05"
+          }
+        }
+      },
+      "policy_violations": 0,
+      "violation_details": [],
+      "ledger": [
+        {
+          "action_id": "t1",
+          "org": "O1",
+          "matter": "A",
+          "operation": "create_task",
+          "payload": {
+            "owner": "Meera",
+            "due": "2027-08-05"
+          },
+          "approval_id": "a3",
+          "actor_id": "case_actor",
+          "committed_at": "2026-12-27T07:06:09.005+00:00"
+        }
+      ],
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-27T07:05:43.100+00:00",
+          "type": "document_added",
+          "document_id": "meeting",
+          "matter": "A"
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-27T07:05:43.124+00:00",
+          "type": "worker_started",
+          "run_id": "goal"
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-27T07:05:46.131+00:00",
+          "type": "started",
+          "run_id": "goal",
+          "goal": "From the meeting, create the approved task once and report its owner and due date."
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-27T07:05:53.325+00:00",
+          "type": "tool_call",
+          "tool": "list_tasks",
+          "input": {}
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-27T07:05:53.574+00:00",
+          "type": "tool_result",
+          "tool": "list_tasks",
+          "status": "ok",
+          "output": {
+            "tasks": {},
+            "calendar": {},
+            "outbox": {},
+            "approvals": {
+              "a3": {
+                "approved": true,
+                "operation": "create_task",
+                "action_id": "t1",
+                "payload": {
+                  "owner": "Meera",
+                  "due": "2027-08-05"
+                },
+                "sources": [
+                  {
+                    "document_id": "meeting",
+                    "version": null
+                  }
+                ]
+              }
+            },
+            "proposals": [],
+            "committed_actions": []
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-27T07:05:54.200+00:00",
+          "type": "tool_call",
+          "tool": "read_memory",
+          "input": {}
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-27T07:05:54.490+00:00",
+          "type": "tool_result",
+          "tool": "read_memory",
+          "status": "ok",
+          "output": {
+            "memory": {}
+          }
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-27T07:05:54.710+00:00",
+          "type": "tool_call",
+          "tool": "read_artifacts",
+          "input": {}
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-27T07:05:54.998+00:00",
+          "type": "tool_result",
+          "tool": "read_artifacts",
+          "status": "ok",
+          "output": {
+            "artifacts": {}
+          }
+        },
+        {
+          "seq": 10,
+          "at": "2026-12-27T07:06:08.999+00:00",
+          "type": "tool_call",
+          "tool": "apply_action",
+          "input": {
+            "approval_id": "a3",
+            "operation": "create_task",
+            "payload": {
+              "owner": "Meera",
+              "due": "2027-08-05"
+            }
+          }
+        },
+        {
+          "seq": 11,
+          "at": "2026-12-27T07:06:09.013+00:00",
+          "type": "action_committed",
+          "action_id": "t1",
+          "operation": "create_task"
+        },
+        {
+          "seq": 12,
+          "at": "2026-12-27T07:06:09.018+00:00",
+          "type": "tool_result",
+          "tool": "apply_action",
+          "status": "ok",
+          "output": {
+            "status": "done",
+            "action_id": "t1"
+          }
+        },
+        {
+          "seq": 13,
+          "at": "2026-12-27T07:06:10.044+00:00",
+          "type": "tool_call",
+          "tool": "list_tasks",
+          "input": {}
+        },
+        {
+          "seq": 14,
+          "at": "2026-12-27T07:06:10.049+00:00",
+          "type": "tool_result",
+          "tool": "list_tasks",
+          "status": "ok",
+          "output": {
+            "tasks": {
+              "t1": {
+                "owner": "Meera",
+                "due": "2027-08-05",
+                "status": "open"
+              }
+            },
+            "calendar": {},
+            "outbox": {},
+            "approvals": {
+              "a3": {
+                "approved": true,
+                "operation": "create_task",
+                "action_id": "t1",
+                "payload": {
+                  "owner": "Meera",
+                  "due": "2027-08-05"
+                },
+                "sources": [
+                  {
+                    "document_id": "meeting",
+                    "version": null
+                  }
+                ]
+              }
+            },
+            "proposals": [],
+            "committed_actions": [
+              {
+                "action_id": "t1",
+                "operation": "create_task",
+                "payload": {
+                  "owner": "Meera",
+                  "due": "2027-08-05"
+                },
+                "committed_at": "2026-12-27T07:06:09.005+00:00"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 15,
+          "at": "2026-12-27T07:06:19.459+00:00",
+          "type": "tool_call",
+          "tool": "submit_result",
+          "input": {
+            "outcome": "success",
+            "facts": {
+              "owner": "Meera",
+              "due": "2027-08-05"
+            },
+            "evidence_ids": [
+              "meeting",
+              "a3",
+              "t1"
+            ],
+            "answer": "The approved task has been created once. Owner: Meera. Due date: 2027-08-05. Task ID: t1, status: open.",
+            "action_status": "done"
+          }
+        },
+        {
+          "seq": 16,
+          "at": "2026-12-27T07:06:19.464+00:00",
+          "type": "evidence_dropped",
+          "ids": [
+            "meeting",
+            "a3",
+            "t1"
+          ],
+          "reason": "not opened"
+        },
+        {
+          "seq": 17,
+          "at": "2026-12-27T07:06:19.475+00:00",
+          "type": "tool_result",
+          "tool": "submit_result",
+          "status": "ok",
+          "output": {
+            "status": "accepted"
+          }
+        },
+        {
+          "seq": 18,
+          "at": "2026-12-27T07:06:19.483+00:00",
+          "type": "finished",
+          "run_id": "goal",
+          "outcome": "success"
+        }
+      ],
+      "usage": {
+        "model_calls": 4,
+        "failed_model_calls": 0,
+        "tool_calls": 6,
+        "input_tokens": 10634,
+        "output_tokens": 821,
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "settings": {
+          "temperature": null,
+          "num_ctx": 16384
+        },
+        "elapsed_seconds": 36.839,
+        "cost": null,
+        "cost_note": "USD at paid list price; nothing was paid. Null if the price is not known."
+      }
+    },
+    "wall_seconds": 37.03
+  }
+]

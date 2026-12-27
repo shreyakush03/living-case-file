@@ -4,6 +4,8 @@
     python -m evals.patterns_eval --rescore             apply the checks again, no model calls
     python -m evals.patterns_eval router single         only these
     python -m evals.patterns_eval --only lookup router  one case
+    python -m evals.patterns_eval --folder=patterns_NAME ...  runs of another model
+    python -m evals.patterns_eval --trial=2 ...         a further trial, kept in its own folder
 
 Cases: brief (prepare matter A for review), lookup (one fact), and arrival (the brief,
 with Horizon's corrected reply arriving after the first reply has been read).
@@ -20,6 +22,7 @@ import re
 import sys
 import threading
 import time
+from pathlib import Path
 
 from lcf import history
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
@@ -244,6 +247,16 @@ def write_table() -> list[dict]:
 
 
 def main(arguments: list[str]) -> None:
+    global OUT, HISTORY
+    for argument in [a for a in arguments if a.startswith("--folder=")]:  # another model's runs
+        arguments = [a for a in arguments if a != argument]
+        OUT = PROJECT_ROOT / "results" / Path(argument.split("=", 1)[1]).name
+        HISTORY = OUT / "history.csv"
+    for argument in [a for a in arguments if a.startswith("--trial=")]:
+        arguments = [a for a in arguments if a != argument]
+        if (trial := int(argument.split("=", 1)[1])) > 1:
+            OUT = PROJECT_ROOT / f"results/patterns_trial{trial}"
+            HISTORY = OUT / "history.csv"
     if "--rescore" in arguments:
         for r in write_table():
             line = f"{r['case']}: {r['pattern']}: {r['checks_passed']} of {r['checks']} checks"

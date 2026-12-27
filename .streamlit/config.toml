@@ -5,14 +5,28 @@ address = "localhost"
 [browser]
 gatherUsageStats = false
 
+# A paper casebook: serif headings on warm paper, one deep red for the main action.
 [theme]
-baseRadius = "0.6rem"
+baseRadius = "0.5rem"
 paddingTop = "1rem"
+headingFont = "serif"
+headingFontSizes = ["2.1rem", "1.7rem", "1.35rem", "1.12rem", "1rem", "0.9rem"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
 
 [theme.light]
-primaryColor = "#1b64be"
+primaryColor = "#7d2a35"
+backgroundColor = "#fcfaf5"
+secondaryBackgroundColor = "#f3eee3"
+textColor = "#23262e"
+borderColor = "#d8d0bf"
+linkColor = "#1f5a9e"
 chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 
 [theme.dark]
-primaryColor = "#2b7bd9"
+primaryColor = "#bd5563"
+backgroundColor = "#17181c"
+secondaryBackgroundColor = "#212329"
+textColor = "#ecebe6"
+borderColor = "#41434b"
+linkColor = "#8db3ee"
 chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]

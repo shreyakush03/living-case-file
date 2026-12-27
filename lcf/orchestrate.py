@@ -9,8 +9,9 @@ evaluator      a drafter writes, a reviewer checks it against the sources, and t
 hierarchical   a manager briefs team leads, who brief and sum up their own agents
 orchestrator   an orchestrator hands out tasks, reads the reports and decides who
                works next, also when new information arrives (orchestrator-workers)
+dynamic        a plan made for this one request, with no fixed roster (dynamic.py)
 
-All six share one executor and differ only in next_steps(). Every one ends with a
+The first six share one executor and differ only in next_steps(). Every one ends with a
 writer that answers and carries out approved actions. Agents never talk to each
 other directly: reports pass through shared state, which is saved, so a restarted
 worker does not repeat finished work.
@@ -40,7 +41,7 @@ from .store import Store
 from .tools import Tools
 
 PATTERNS = ("sequential", "parallel", "router", "evaluator", "hierarchical", "orchestrator")
-SYSTEMS = ("single", *PATTERNS)
+SYSTEMS = ("single", *PATTERNS, "dynamic")
 OLD_NAMES = {"fixed": "sequential", "adaptive": "orchestrator"}  # used by earlier results
 
 MAX_STEPS = 8      # agent tasks in one request
@@ -421,7 +422,8 @@ class Run:
             if "read_unit" in item["tools"]:
                 text += ("\nSaved analyses you can open with read_unit (machine-made, may be "
                          "wrong). Use one only if it saves reading, and say which and why: "
-                         + "; ".join(f"{n}: {about}" for n, about in UNIT_NOTES.items()))
+                         + "; ".join(f"{n}: {about}" for n, about in UNIT_NOTES.items()
+                                     if n in item.get("units", UNIT_NOTES)))
             if "read_document" in item["tools"]:
                 text += f"\nDocuments you may open: {tools._list_documents()['documents']}"
             text += for_agent(store, item["agent"])
@@ -430,17 +432,35 @@ class Run:
             # Model configuration is chosen per step: quick lookups can use the lighter model.
             client = (item["depth"] == "quick" and self.quick_client) or self.client
             store.log("model_chosen", step=item["id"], depth=item["depth"], model=client.model)
-            job = AGENTS[item["agent"]]["job"]
-            return run_specialist(
-                store, tools, client, name=item["agent"], instructions=f"{job}\n\n{WORKER}",
-                task=text, talk=talk, quota=quota,
-                report_schema=VERDICT if self.system == "evaluator"
-                and item["agent"] == "reviewer" else REPORT_STEP,
+            report = run_specialist(
+                store, tools, client, name=item["agent"],
+                instructions=f"{self.job(item)}\n\n{WORKER}",
+                task=text + self.extra(item), talk=talk, quota=quota,
+                report_schema=self.report_form(item),
                 max_calls=self.max_calls - FINAL_CALLS, deadline=self.deadline - FINAL_SECONDS)
+            return self.checked(report, item, tools)
         except LLMError as error:
             return {"status": "blocked", "findings": f"Stopped: {error}"}
         finally:
             store.close()
+
+    # What a way of working may change about one step (dynamic.py does).
+    def job(self, item: dict) -> str:
+        return AGENTS[item["agent"]]["job"]
+
+    def extra(self, item: dict) -> str:
+        """More for this step to read."""
+        return ""
+
+    def report_form(self, item: dict) -> dict:
+        return VERDICT if self.system == "evaluator" and item["agent"] == "reviewer" else REPORT_STEP
+
+    def checked(self, report: dict, item: dict, tools) -> dict:
+        """The report as it is kept."""
+        return report
+
+    def before_wave(self, state: dict) -> None:
+        """Called each time before the next steps are chosen."""
 
     def execute(self) -> dict:
         state = self.store.get_value(self.key)
@@ -467,6 +487,7 @@ class Run:
         def schedule(_: Flow) -> dict:
             """Choose the steps that start now, asking the pattern for more when none are left."""
             while True:
+                self.before_wave(state)
                 pending = [s for s in state["plan"]["steps"]
                            if s["id"] not in state["done"] and s["id"] not in state["postponed"]]
                 wave = next_wave(pending, set(state["done"]))
@@ -484,8 +505,8 @@ class Run:
                 return {"wave": [], "reports": None}
             share = max(1, spare // len(pending))
             self.store.log("wave", steps=[s["id"] for s in wave], together=len(wave) > 1)
-            self.say("Working on " + ", ".join(s["id"] for s in wave)
-                     + (" at the same time" if len(wave) > 1 else ""))
+            self.say(f"Working on {len(wave)} tasks side by side" if len(wave) > 1
+                     else f"Working on: {wave[0].get('title') or wave[0]['id']}")
             return {"reports": None, "wave": [
                 {"step": s, "quota": min(share, STEP_CALLS[s["depth"]]),
                  "inputs": {d: state["done"][d]["findings"]
@@ -575,8 +596,11 @@ def run_system(system: str, store, tools, client, *, run_id, goal, max_model_cal
                      deadline=deadline, on_step=on_step)
     if system == "single":
         return run_agent(store, tools, client, system=system_prompt, **arguments)
+    kind = Run
+    if system == "dynamic":
+        from .dynamic import DynamicRun as kind  # it builds on this module
     try:
-        return Run(store, tools, client, system=system, system_prompt=system_prompt,
+        return kind(store, tools, client, system=system, system_prompt=system_prompt,
                    arrival=arrival, quick_client=quick_client, **arguments).execute()
     except LLMError as error:
         result = {"outcome": "failed", "facts": {}, "evidence_ids": [],

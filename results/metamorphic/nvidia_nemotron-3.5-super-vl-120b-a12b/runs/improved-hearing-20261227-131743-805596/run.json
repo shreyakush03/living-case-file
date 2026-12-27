@@ -1,0 +1,1 @@
+{"goal": "Confirm the current hearing date. If a reminder is approved and still valid, create it; otherwise say what needs approval.", "matter": "H", "available_tools": ["search_documents", "read_document", "read_memory", "write_memory", "list_tasks", "prepare_action", "apply_action"], "max_model_calls": 20, "max_tool_calls": 40, "deadline": 1798357828.809326}

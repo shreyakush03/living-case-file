@@ -19,7 +19,7 @@ from lcf.config import PROJECT_ROOT, load_env
 
 KEY_SHAPES = re.compile(rb"AIza[0-9A-Za-z_\-]{30,}|AQ\.[0-9A-Za-z_\-]{30,}|"
                         rb"gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Za-z_\-]{30,}")
-SECRET_NAMES = ("GEMINI_API_KEY", "GROQ_API_KEY", "NVIDIA_API_KEY", "LCF_API_TOKEN")
+SECRET_NAMES = ("GEMINI_API_KEY", "GROQ_API_KEY", "NVIDIA_API_KEY", "OLLAMA_API_KEY", "LCF_API_TOKEN")
 LEFT_OUT = ("rate", ".env")  # rate limiter notes, and any environment file
 
 

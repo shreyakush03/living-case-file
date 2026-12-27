@@ -565,6 +565,8 @@ def nodes(deps: Deps) -> dict:
             return False, OUT_OF_BUDGET
         contradicted = [c for c in state["claims"] if c["status"] == "contradicted"]
         if not (contradicted or state.get("enquiries") or problems(state)):
+            if not state["claims"]:
+                return False, "No claim was put forward, so nothing was checked"
             return False, "Every claim passed the check and nothing called for more searching"
         if state["rounds"] >= state["budget"]["rounds"]:
             return False, "The limit on rounds of re-investigation was reached"

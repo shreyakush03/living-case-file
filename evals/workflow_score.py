@@ -23,7 +23,8 @@ def score(report: dict, case: str) -> dict:
     actions = [(w, d) for w, r in by_window.items() for d in r.get("decisions", [])]
     later = [d for r in report["reviews"] if not r["at"].startswith("window-")
              for d in r.get("decisions", [])]
-    later += [{"type": "propose", **p} for t in report["turns"] for p in t["new_proposals"]]
+    later += [{"type": "cancel" if str(p.get("operation")).startswith("cancel") else "propose", **p}
+              for t in report["turns"] for p in t["new_proposals"]]
     later += [{"type": "ask", "question": t["answer"]} for t in report["turns"]
               if t["outcome"] in ("needs_approval", "abstained")]
     used, found, timing = set(), 0, {}

@@ -89,7 +89,7 @@ def team_for(actor: Actor, available) -> dict[str, dict]:
 
 def narrowed(actor: Actor, agent: str) -> Actor:
     """The person's own access, cut down further if the agent has a lower clearance."""
-    clearance = AGENTS[agent].get("clearance")
+    clearance = AGENTS.get(agent, {}).get("clearance")
     if not clearance:
         return actor
     return replace(actor, allowed_visibility=tuple(

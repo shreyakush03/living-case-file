@@ -2,11 +2,21 @@
 
 An agent for a law firm that keeps every fact and action tied to its source.
 
-**Status (25 December 2026):** all five tasks are built and measured. Tasks 1, 2 and 5 ran on
-Gemini, Tasks 3 and 4 on `qwen3.5:9b` on Kaggle, so their scores are not comparable. One of the six
-Task 4 runs stopped before its last request. Most results are one run each. `docs/FINDINGS.md` says what was measured and
-`docs/REPORT_EVIDENCE.md` lists the numbers and files for each report question.
-New here? Read `docs/BEGINNER_GUIDE.pdf`.
+**Status (27 December 2026):** all five tasks are built and measured. The app and all new work use NVIDIA's
+`nvidia/nemotron-3.5-super-vl-120b-a12b`. `docs/FINDINGS.md` says what was measured and `docs/REPORT_EVIDENCE.md` lists
+the numbers and files for each report question. New here? Read `docs/guide/BEGINNER_GUIDE.md`.
+
+**Which model produced which results.** Scores from different models are not comparable.
+
+| Task | NVIDIA | Other models |
+| --- | --- | --- |
+| 1 | Adaptive plan, single, sequential and parallel, on three requests | All seven older approaches, on `gemini-3.5-flash-lite` |
+| 2 | Not run | Five memory strategies on `gemini-3.5-flash-lite`; one also on `gemini-3.1-flash-lite` |
+| 3 | One investigation (R01) finished; the recheck after new evidence did not | Full comparison on `qwen3.5:9b` (Kaggle) |
+| 4 | Not run | Full comparison on `qwen3.5:9b` (Kaggle); noisy week also on `gemini-3.5-flash-lite` |
+| 5 | Every part, plus the improved version | Every part except the improved version, on `gemini-3.5-flash-lite` |
+
+Most results are one run each. One of the six Task 4 runs stopped before its last request.
 
 ## Frameworks
 
@@ -20,15 +30,27 @@ Install with `pip install -r requirements.txt` on Python 3.10 to 3.13, ideally i
 
 `single`, `sequential`, `parallel`, `router`, `evaluator`, `hierarchical` and `orchestrator`, all in
 `lcf/orchestrate.py` (the flow runs as a LangGraph graph), with the agents and their tools in `lcf/agents.py`. Choose one on the Ask
-tab, or compare them: `python -m evals.patterns_eval` (see `docs/TASK1_PLAN.md`). Every run is added to
+tab, or compare them: `python -m evals.patterns_eval` (see `docs/plans/TASK1_PLAN.md`). Every run is added to
 `results/patterns/history.csv`; `--again` repeats a saved run. `--rescore` applies the checks again to saved runs without model calls.
+
+### The Casebook and the adaptive plan
+
+The app opens on the Casebook: ask a question on the matter, and the plan is drawn beside the answer as it is made and
+carried out. `lcf/dynamic.py` (`dynamic`) has no fixed team. It lists what is available, makes only the tasks the request
+needs, gives each its own resources with a reason, and plans again when a paper arrives, a resource is lost or time gets
+short. Code looks for every quotation in its source, and marks which findings stand, which no longer hold and which need
+another look. Whether the words prove the finding is for the lawyer to judge. The brief and the plan are saved for Task 2.
+**Something has changed** adds the next supplied papers, a client message, an outage or a shorter deadline.
+The older screens are under **All tools**. Measured against three other ways of working on NVIDIA:
+`docs/REPORT_EVIDENCE.md`, Q1. To repeat it:
+`python -m evals.patterns_eval --folder=patterns_nvidia --only brief dynamic single sequential parallel --again`.
 
 ## Memory and learning (Task 2)
 
 Five strategies in `lcf/memory.py`: `casefile` (ours), `recent`, `full`, `search` and `summary`.
 `lcf/loop.py` recalls, works, records and learns as a LangGraph graph. SQLite holds the records.
 `lcf/vectors.py` finds similar passages with LanceDB and FastEmbed on this computer; the model
-(about 70 MB) is downloaded on first use. See `docs/TASK2_PLAN.md`.
+(about 70 MB) is downloaded on first use. See `docs/plans/TASK2_PLAN.md`.
 
 ```powershell
 python -m evals.memory_eval casefile recent        # start with these two
@@ -44,11 +66,11 @@ Results go to `results/task2/`: `summary.csv`, `requests.csv`, and each answer w
 
 | Folder | What is in it |
 | --- | --- |
-| root | The app (`app.py`), the checker adapters (`baseline.py`, `proposed.py`, `orchestrate.py`), `check_model.py` and setup files |
+| root | The app (`app.py`), the checker adapters (`baseline.py`, `proposed.py`, `improved.py`, `orchestrate.py`), `check_model.py` and setup files |
 | `lcf/` | The agents, orchestration, permissions, state and search |
 | `evals/` | Experiments and comparisons, run from the root as `python -m evals.NAME` |
 | `tests/` | Machinery tests with a scripted model |
-| `docs/` | Plan, findings, brief review, and the assignment sheet in `docs/assignment/` |
+| `docs/` | Findings, report evidence, experiments, decisions and runbook; `plans/`, `results/` (reviews and earlier runs), `guide/` for beginners and `assignment/` |
 | `prompts/`, `stress/` | Inputs for the Task 5 experiments |
 | `api/`, `ui/`, `n8n/` | The API, the app's screens and the n8n workflows |
 | `kaggle_run/` | Runs Tasks 3 and 4, or Task 5, on an open model on Kaggle (steps in `docs/RUNBOOK.md`) |
@@ -72,8 +94,10 @@ copy .env.example .env
 
 If PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
 
-**3. Add your key.** Put your Gemini key in `.env` as `GEMINI_API_KEY`. For the Autonomous
-investigation tab, also set `LCF_API_TOKEN` to any 16 or more characters. To use a free model on your own computer instead, install Ollama and run `python free_model.py local`. `python free_model.py gemini` goes back.
+**3. Add your key.** Put your NVIDIA key (from build.nvidia.com) in `.env` as `NVIDIA_API_KEY`, then run
+`python free_model.py nvidia`. For the Autonomous investigation tab, also set `LCF_API_TOKEN` to any 16 or
+more characters. To use a free model on your own computer instead, install Ollama and run
+`python free_model.py local`.
 Meaning-based search is optional: `pip install sentence-transformers`.
 
 ## Run
@@ -107,7 +131,7 @@ n8n call the same API, which needs `LCF_API_TOKEN` (16 characters or more) in `.
     streamlit run app.py
 
 Restart the API after `setup.py`. n8n is at http://127.0.0.1:5678. See
-`docs/TASK3_ARCHITECTURE.md` for each part and each workflow.
+`docs/plans/TASK3_ARCHITECTURE.md` for each part and each workflow.
 
 ## Task 4: the proactive matter assistant
 
@@ -151,20 +175,24 @@ command again. A step can also be run alone: `prompts`, `benchmark`, `ablation`,
   (`lcf/evaluate.py`). The supplied checker's pass or fail decides whether a change is kept.
 - **Final cases:** `stress/`, committed on 23 December and never used for tuning.
 - **Kept instructions:** `prompts/automatic.txt`, written by the run. `prompts/manual.txt` is ours.
-- **Labels:** before trusting the evaluator scores, check `results/task5/gemini-3.5-flash-lite/labels.csv`, correct any
+- **Labels:** before trusting the evaluator scores, check `labels.csv` in the model's folder, correct any
   wrong one, and run `evaluators` again (saved judgements are reused). Everything for Task 5 is kept in a folder
   per model under `results/task5/`.
 
-**Result on `gemini-3.5-flash-lite`:** baseline 7 of 12 common cases, proposed 8 of 12. That one-case
-lead was not stable between runs. The optimiser rejected every rule it tried, so the automatic prompt
-is the same as the original. The checker's scores include cases failed only over a field name; see
-`docs/FINDINGS.md`.
+**Result on NVIDIA:** baseline 9 of 12 common cases, proposed 8, improved 8. `improved.py` adds checks on the form of
+a result. It passed C12 in all three repeats, where the other two failed all three, and 3 of 4 stress cases against
+2 for the proposed system. The optimiser rolled back every rule it tried, so the automatic prompt is the same as the
+original. The checker's scores include cases failed only over a field name; see `docs/FINDINGS.md`.
+
+**Earlier result on `gemini-3.5-flash-lite`:** baseline 7 of 12, proposed 8 of 12. The lead changed sides between the
+models, so neither result shows that one of these two systems is better.
 
 ## Models, tokens and cost
 
-The default and compared model is `gemini-3.5-flash-lite` (free tier, no temperature set).
-`python free_model.py gemini|groq|nvidia|local` changes it. Results for different models are not
-mixed. Every run records its model, calls and tokens. `estimated_usd` in `results/results.csv`
+The model in use is `nvidia/nemotron-3.5-super-vl-120b-a12b` (free trial, no temperature set, held to 9 requests a
+minute). Task 5's judge is `qwen/qwen4-35b-a3b`, set with `LCF_JUDGE_MODEL`; without it the NVIDIA model would mark
+its own work. `python free_model.py nvidia|local|groq|gemini` changes the model. With no `.env` at all, the code
+falls back to `gemini-3.5-flash-lite`. Results for different models are not mixed. Every run records its model, calls and tokens. `estimated_usd` in `results/results.csv`
 (from `python -m evals.experiments table`) is what those tokens would cost at the paid list price
 in `lcf/pricing.py`; nothing was paid. Older saved runs keep their tokens, so they are priced too.
 
@@ -197,7 +225,7 @@ cases and experiment scripts.
 | `lcf/store.py` | Saved state, history, approvals and the ledger of actions |
 | `lcf/tools.py` | The only door between the model and the case file |
 | `lcf/agent.py` | The single-agent loop and its instructions |
-| `lcf/llm.py` | Gemini and Ollama, with counted retries |
+| `lcf/llm.py` | The model services (NVIDIA, Ollama, Groq, Gemini), with counted retries |
 | `lcf/library.py` | 230 judgments, two search indexes, eight units |
 | `lcf/harness.py` | Test faults and information that has not arrived yet |
 | `lcf/benchmark.py`, `lcf/worker.py` | Plays case events and restarts real workers |

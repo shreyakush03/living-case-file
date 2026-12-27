@@ -79,6 +79,11 @@ def checked_submit() -> bool:
     return os.environ.get("LCF_CHECKED_SUBMIT", "1") != "0"
 
 
+def form_checks() -> bool:
+    """The improved system also sends back, once, a result whose form does not hold together."""
+    return os.environ.get("LCF_FORM_CHECKS", "0") == "1"
+
+
 CATALOGUE = {t["name"]: t for t in (
     tool("search_documents", "Search this matter's documents by keyword.", {"query": TEXT}, ["query"]),
     tool("list_documents", "List this matter's documents with their kind and whether each is current."),
@@ -179,6 +184,8 @@ class Tools:
                 raise ToolError("Tool call limit reached. Call no more tools.")
             if name not in self.names:
                 raise ToolError(f"{name} is not available")
+            if name in (self.store.get_value("offline_tools") or []):  # switched off on screen
+                raise ToolError(f"{name} is not available at the moment. Work without it.")
             failure = self.harness.tool_error(name) if self.harness else None
             if failure:
                 raise ToolError(f"{name} failed: {failure}. Try another way.")
@@ -186,7 +193,7 @@ class Tools:
             status = "blocked" if result.get("status") == "blocked" else "ok"
         except (ToolError, LibraryError) as error:
             result, status = {"error": str(error)}, "error"
-        except TypeError as error:
+        except (TypeError, ValueError, AttributeError, KeyError) as error:  # badly formed by the model
             result, status = {"error": f"Wrong arguments: {error}"}, "error"
         self.store.log("tool_result", tool=name, status=status, output=result, **who)
         return result
@@ -550,6 +557,14 @@ class Tools:
             return {"status": "not_final", "reason":
                     f"The request names {', '.join(unjudged)}. Submit again and say for each: in "
                     "evidence_ids if it supports the point, in rejected_evidence_ids if it does not."}
+        if form_checks() and not self.last_chance and not any(
+                e["type"] == "form_first" for e in self._this_request()):
+            if wrong := self._form_problems(outcome, facts, unknown_facts or [],
+                                            [*evidence_ids, *rejected_evidence_ids],
+                                            action_status):
+                self.store.log("form_first", problems=wrong)
+                return {"status": "not_final", "reason":
+                        "Correct this, then submit again. " + " ".join(wrong)}
         if self.harness and self.harness.task_finished():
             return {"status": "not_final",
                     "reason": "New information arrived. Review it, then submit again."}
@@ -589,6 +604,35 @@ class Tools:
             "outcome": outcome, "facts": facts, "answer": answer, "evidence_ids": evidence,
             "rejected_evidence_ids": [e for e in rejected_evidence_ids or [] if e in seen]})
         return {"status": "accepted"}
+
+    def _form_problems(self, outcome: str, facts: dict, unknown: list, cited: list,
+                       action_status: str | None = None) -> list[str]:
+        """What does not fit together in a result. It names the problem and never the answer."""
+        known, wrong = FACTS["properties"], []
+        if strange := sorted({*facts, *unknown} - set(known)):
+            wrong.append(f"These are not fact fields: {', '.join(strange)}. Move each value to the "
+                         f"field that fits ({', '.join(known)}), or leave it for the answer.")
+        seen = self._seen_sources()
+        if unopened := [d for d in dict.fromkeys(cited) if d not in seen
+                        and (doc := self.store.document(d)) and self.actor.can_read(doc)]:
+            wrong.append(f"You cite {', '.join(unopened)} without having opened it. Open it with "
+                         "read_document and check that it supports the point.")
+        empty = sorted({k for k, v in facts.items() if v is None and k in known}
+                       | {k for k in unknown if k in known})
+        if outcome == "success" and empty:
+            wrong.append(f"You report success with {', '.join(empty)} unknown. If the goal asks for "
+                         "one of them, the outcome is abstained. If not, leave it out.")
+        if outcome == "abstained" and cited and not empty:
+            wrong.append("You report abstained but name no unknown fact and give evidence. If the "
+                         "goal is met, the outcome is success. If not, name what is unknown.")
+        noted = any(e["type"] == "tool_result" and e["status"] == "ok"
+                    and e["tool"] in ("write_memory", "write_artifact") for e in self._this_request())
+        if action_status == "done" and noted and not self.store.ledger():
+            wrong.append("You report an action as done, but no task, reminder or message was saved, "
+                         "only memory or a work product. If the goal asked for nothing more, "
+                         "action_status is none_requested. If it asked for an action, that action "
+                         "has not been done.")
+        return wrong
 
     def _with_action_status(self, outcome: str, action_status: str | None) -> str:
         """Hold the outcome to what the model says became of the action. It only lowers."""

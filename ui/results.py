@@ -12,7 +12,7 @@ from lcf.config import PROJECT_ROOT
 RESULTS = PROJECT_ROOT / "results"
 TEAMS = {"single": "Single agent", "sequential": "Sequential", "parallel": "Parallel",
          "router": "Router", "evaluator": "Evaluator", "hierarchical": "Hierarchical",
-         "orchestrator": "Orchestrator"}
+         "orchestrator": "Orchestrator", "dynamic": "Adaptive plan"}
 JOBS = {"brief": "Write a brief", "arrival": "Brief, with news arriving",
         "lookup": "Look up one fact"}
 MEMORIES = {"casefile": "Case file (ours)", "summary": "Running summary",
@@ -118,7 +118,9 @@ def tiles(data: pd.DataFrame, alt_text: str):
 
 
 def teams_section() -> None:
-    data = table("patterns/patterns.csv")
+    repeats = sorted((PROJECT_ROOT / "results").glob("patterns_trial*/patterns.csv"))
+    data = pd.concat([table("patterns/patterns.csv"),
+                      *(table(f"{f.parent.name}/{f.name}") for f in repeats)], ignore_index=True)
     if data.empty:
         st.caption("No saved runs yet.")
         return
@@ -133,16 +135,25 @@ def teams_section() -> None:
     hard = rows["strict_passed"].notna().any()
     score, total = ("strict_passed", "strict_checks") if hard else ("checks_passed", "checks")
     top = int(rows[total].max())
+    each = rows.groupby("Approach", sort=False)[score].apply(lambda v: [int(x) for x in v])
+    runs = max(map(len, each))
+    rows = rows.groupby("Approach", sort=False)[
+        [score, "model_calls", "tokens", "seconds"]].mean().reset_index()
     cheap = rows.loc[rows["model_calls"].idxmin()]
     level = rows[score].nunique() == 1
-    st.markdown((f"**All {len(rows)} approaches scored {rows[score].max():.0f} of {top}.** "
-                 if level else f"**{best(rows, 'Approach', score)} scored highest: "
-                 f"{rows[score].max():.0f} of {top}.** ")
-                + f"{cheap['Approach']} used the fewest model calls ({cheap['model_calls']:.0f}); "
-                f"the most was {rows['model_calls'].max():.0f}.")
+    if runs > 1:  # one good run is not a result: say what each run scored
+        st.markdown(f"**Averages of {runs} runs.** Scores in each run, out of {top}: "
+                    + "; ".join(f"{name} {', '.join(map(str, v))}" for name, v in each.items())
+                    + f". {cheap['Approach']} used the fewest model calls on average.")
+    else:
+        st.markdown((f"**All {len(rows)} approaches scored {rows[score].max():.0f} of {top}.** "
+                     if level else f"**{best(rows, 'Approach', score)} scored highest: "
+                     f"{rows[score].max():.0f} of {top}.** ")
+                    + f"{cheap['Approach']} used the fewest model calls "
+                    f"({cheap['model_calls']:.0f}); the most was {rows['model_calls'].max():.0f}.")
     cards(rows, "Approach", [
         (score, "Harder checks passed" if hard else "Checks passed",
-         f"Out of {top}, higher is better", top, ".0f"),
+         f"Out of {top}, higher is better", top, ".1f" if runs > 1 else ".0f"),
         ("model_calls", "Model calls", "Lower is cheaper", None, ".0f"),
         ("tokens", "Tokens", "Lower is cheaper", None, ",.0f"),
         ("seconds", "Seconds", "Includes waiting for the free tier's limit", None, ".0f")])

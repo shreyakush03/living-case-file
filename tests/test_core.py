@@ -156,6 +156,45 @@ class Reporting(StoreCase):
             self.submit(**answer)
         self.assertEqual(self.store.get_value("result")["outcome"], "success")
 
+    def test_a_result_that_does_not_fit_together_is_sent_back_once(self):
+        self.add("order", "Hearing 2030-01-05")
+        odd = [({"outcome": "success", "facts": {"notice": 5}}, "not fact fields: notice"),
+               ({"outcome": "success", "facts": {}, "evidence_ids": ["order"]}, "without having opened"),
+               ({"outcome": "success", "facts": {"hearing": None, "responsible": "Z"}}, "hearing unknown"),
+               ({"outcome": "abstained", "facts": {}, "evidence_ids": ["order"]}, "name no unknown")]
+        for answer, says in odd:
+            self.assertEqual(self.submit(**answer)["status"], "accepted")  # off for the others
+        with mock.patch.dict(os.environ, {"LCF_FORM_CHECKS": "1"}):
+            for answer, says in odd:
+                self.store.log("started", run_id="r", goal="g")
+                first = self.submit(**answer)
+                self.assertEqual(first["status"], "not_final")
+                self.assertIn(says, first["reason"])
+                self.assertEqual(self.submit(**answer)["status"], "accepted")
+            self.store.log("started", run_id="r", goal="g")
+            self.assertEqual(self.submit(outcome="success", facts={"hearing": "2030-01-05"})["status"],
+                             "accepted")
+
+    def test_saved_notes_are_not_taken_for_an_action_or_for_a_failure(self):
+        note = {"key": "hearing", "value": "2030-01-05", "source_id": "session"}
+        done = {"outcome": "success", "facts": {}, "action_status": "done"}
+        with mock.patch.dict(os.environ, {"LCF_FORM_CHECKS": "1"}):
+            for second, outcome in (("none_requested", "success"), ("done", "failed")):
+                self.store.log("started", run_id="r", goal="g")
+                self.tools().call("write_memory", note)
+                self.assertIn("only memory", self.submit(**done)["reason"])
+                self.submit(**{**done, "action_status": second})
+                self.assertEqual(self.store.get_value("result")["outcome"], outcome)
+
+    def test_a_cited_document_that_may_not_be_read_is_not_named_as_there(self):
+        self.add("secret", "Plan", visibility="lawyer_private")
+        outsider = Actor("r", "O1", ("A",), ("matter_shared",))
+        with mock.patch.dict(os.environ, {"LCF_FORM_CHECKS": "1"}):
+            self.store.log("started", run_id="r", goal="g")
+            said = self.tools(outsider).call("submit_result", {
+                "outcome": "success", "facts": {}, "answer": "a", "evidence_ids": ["secret"]})
+        self.assertEqual(said["status"], "accepted")
+
     def test_an_action_said_to_be_unapproved_or_done_is_held_to_that(self):
         self.submit(outcome="success", facts={}, action_status="not_approved")
         self.assertEqual(self.store.get_value("result")["outcome"], "needs_approval")

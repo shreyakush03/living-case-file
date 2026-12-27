@@ -1,0 +1,5 @@
+run_at,source,case,pattern,model,person,outcome,checks_passed,checks,failed_checks,agents,model_calls,tool_calls,repeated_tool_calls,input_tokens,output_tokens,seconds
+2026-12-27T11:46:02,patterns_eval,brief,single,gemini-3.5-flash-lite,arjun,success,7,7,,,5,9,0,21259,1129,17.0
+2026-12-27T11:46:56,patterns_eval,brief,sequential,gemini-3.5-flash-lite,arjun,success,7,7,,document_analyst records_clerk legal_researcher reviewer,12,17,4,25799,2305,53.4
+2026-12-27T11:47:53,patterns_eval,brief,parallel,gemini-3.5-flash-lite,arjun,success,6,7,no_unconfirmed_citation,document_analyst records_clerk legal_researcher client_coordinator,12,16,5,27318,2100,56.7
+2026-12-27T11:49:16,patterns_eval,brief,orchestrator,gemini-3.5-flash-lite,arjun,abstained,7,7,,document_analyst legal_researcher client_coordinator action_officer,17,22,6,44167,2900,82.8

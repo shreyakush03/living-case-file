@@ -1,0 +1,21 @@
+run,failed,constructed,outcome
+after_fix/common_improved/C05-t1.json,True,False,failed
+prompts/dev-660c52ee79/C07-t1.json,True,False,success
+benchmark/baseline/C06-t1.json,True,False,success
+prompts/final_automatic-660c52ee79/S3-t1.json,True,False,success
+benchmark/baseline/C09-t1.json,True,False,needs_approval
+budget/proposed_6_calls/C12-t1.json,False,False,success
+prompts/final_static-660c52ee79/S3-t1.json,True,False,success
+after_fix/common_improved/C03-t1.json,False,False,success
+benchmark/proposed/C06-t1.json,True,False,success
+ablation/with_memory/C03-t1.json,False,False,success
+repeats/proposed/C10-t1.json,False,False,success
+repeats/proposed/C10-t2.json,False,False,success
+after_fix/stress_proposed/S1-t1.json,False,False,needs_approval
+benchmark/proposed/C12-t1.json,False,False,success
+repeats/baseline/C10-t3.json,False,False,success
+benchmark/baseline/C11-t1.json,False,False,needs_approval
+repeats/proposed/C10-t1.json (nothing saved),True,True,success
+repeats/proposed/C10-t2.json (nothing saved),True,True,success
+after_fix/stress_proposed/S1-t1.json (wrong date),True,True,needs_approval
+benchmark/proposed/C12-t1.json (wrong date),True,True,success

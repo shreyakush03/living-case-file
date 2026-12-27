@@ -51,6 +51,18 @@ def second_reader_for(people: dict, matter: str, asker: str) -> dict:
                default=people[asker])
 
 
+def researcher(people: dict, matter: str) -> dict | None:
+    """The person who does research on this matter, if it has one."""
+    return next((p for p in people.values() if matter in p["allowed_matters"]
+                 and "research" in p["role"].lower()), None)
+
+
+def client_of(people: dict, matter: str) -> str:
+    """Who the firm acts for on this matter: the employer of the client's representative."""
+    return next((p.get("employer", "") for p in people.values() if matter in p["allowed_matters"]
+                 and "client representative" in p["role"].lower()), "")
+
+
 # --- what arrives, and when -------------------------------------------------------
 def opening_request(data_root: Path) -> dict:
     """The first request of the story. Its sender's matter is the one the story is about."""

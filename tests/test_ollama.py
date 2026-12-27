@@ -108,6 +108,16 @@ class Groq(unittest.TestCase):
             self.assertTrue(caught.exception.retry)
 
 
+    def test_a_cut_off_answer_is_an_error_not_an_empty_answer(self):
+        with mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "nv"}):
+            client = make_client(Settings("nvidia", "m", None, 16384, ""))
+        half = {"choices": [{"finish_reason": "length", "message": {"tool_calls": [
+            {"id": "1", "function": {"name": "a", "arguments": '{"claims": ['}}]}}]}
+        with mock.patch("lcf.llm.post_json", return_value=half):
+            with self.assertRaises(LLMError) as caught:
+                client.generate("s", [], [], "a", 5)
+        self.assertTrue(caught.exception.retry)
+
     def test_nvidia_uses_its_own_address_and_key(self):
         answer = {"choices": [{"message": {"tool_calls": [
             {"id": "1", "function": {"name": "a", "arguments": "{}"}}]}}]}
@@ -118,6 +128,10 @@ class Groq(unittest.TestCase):
         self.assertIsInstance(client, NvidiaClient)
         self.assertIn("integrate.api.nvidia.com", sent.call_args[0][0])
         self.assertEqual(sent.call_args[0][2]["Authorization"], "Bearer nv")
+        self.assertEqual(sent.call_args[0][3], 5)  # the run's own limit is nearer
+        with mock.patch("lcf.llm.post_json", return_value=answer) as sent:
+            client.generate("s", [], [], "a", 600)
+        self.assertEqual(sent.call_args[0][3], 120)  # one hung request does not use up the run
 
 
 class Setup(unittest.TestCase):

@@ -6,6 +6,7 @@
     python -m evals.experiments budget        fewer model calls
     python -m evals.experiments prompts       static, manual and automatic instructions
     python -m evals.experiments evaluators    four evaluators on the saved runs
+    python -m evals.experiments improved      the version changed after the failures were read
     python -m evals.experiments table         collect everything into results/results.csv
 """
 from __future__ import annotations
@@ -81,6 +82,20 @@ def benchmark() -> None:
                 one_run(OUT / "repeats" / name, case, trial, agent)
 
 
+def improved() -> None:
+    """The system changed after its failures were read. Kept apart from the comparison above."""
+    agent, folder = ["improved.py"], OUT / "after_fix"
+    for case in CASES:
+        one_run(folder / "common_improved", case, 1, agent)
+    for case in ("C10", "C12"):
+        for trial in (1, 2, 3):
+            one_run(folder / "repeats_improved", case, trial, agent)
+    files = (STRESS / "cases.json", STRESS / "expected.json")  # not looked at for the change
+    for case in [c["id"] for c in json.loads(files[0].read_text(encoding="utf-8"))]:
+        for name, script in (("proposed", SYSTEMS["proposed"]), ("improved", agent)):
+            one_run(folder / f"stress_{name}", case, 1, script, None, *files)
+
+
 def ablation() -> None:
     for case in ABLATION_CASES:
         one_run(OUT / "ablation/with_memory", case, 1, SYSTEMS["proposed"])
@@ -143,9 +158,9 @@ def prompts() -> None:
           f"({saved['degraded_check']['decision']})")
 
 
-def saved_runs() -> list[tuple[Path, dict]]:
+def saved_runs(folder: Path = OUT) -> list[tuple[Path, dict]]:
     return [(p, json.loads(p.read_text(encoding="utf-8"))[0])
-            for p in sorted(OUT.glob("**/C*-t*.json")) + sorted(OUT.glob("**/S*-t*.json"))]
+            for p in sorted(folder.glob("**/C*-t*.json")) + sorted(folder.glob("**/S*-t*.json"))]
 
 
 def goals() -> dict:
@@ -284,13 +299,13 @@ def table() -> None:
         row["estimated_usd"] = "" if cost is None else cost
         rows.append(row)
 
-    for path, record in saved_runs():
+    for path, record in saved_runs(OUT.parent):  # every model, each named in its own column
         result = record.get("result") or {}
         usage = result.get("usage", {})
-        parts = path.relative_to(OUT).parts
+        parts = path.relative_to(OUT.parent).parts[1:]
         add(experiment=parts[0], task="5", approach=parts[1], case_id=record["case_id"],
             trial=record.get("trial") if parts[0] != "repeats" else path.stem.split("-t")[1],
-            model=usage.get("model"), metric="passed", value=int(record["passed"]),
+            model=usage.get("model") or path.relative_to(OUT.parent).parts[0], metric="passed", value=int(record["passed"]),
             input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
             model_calls=usage.get("model_calls"), tool_calls=usage.get("tool_calls"),
             seconds=record.get("wall_seconds"), trace_path=path.relative_to(PROJECT_ROOT).as_posix())
@@ -303,7 +318,7 @@ def table() -> None:
                 model=model,
                 metric=metric, value=value, trace_path=path.relative_to(PROJECT_ROOT).as_posix())
     for task, pattern in (("2", "results/task2/*.csv"), ("3", "results/benchmark*/*/runs.csv"),
-                          ("1", "results/task1.csv"), ("1", "results/patterns/patterns.csv"), ("5", "results/task5/*/evaluators.csv")):
+                          ("1", "results/task1.csv"), ("1", "results/patterns*/patterns.csv"), ("5", "results/task5/*/evaluators.csv")):
         for path in sorted(PROJECT_ROOT.glob(pattern)):
             with path.open(encoding="utf-8") as handle:
                 for number, row in enumerate(csv.DictReader(handle), 1):
@@ -332,7 +347,7 @@ def everything() -> None:
         step()
 
 
-COMMANDS = {"all": everything, "benchmark": benchmark, "ablation": ablation, "budget": budget, "prompts": prompts,
+COMMANDS = {"all": everything, "improved": improved, "benchmark": benchmark, "ablation": ablation, "budget": budget, "prompts": prompts,
             "evaluators": evaluators, "table": table}
 
 if __name__ == "__main__":

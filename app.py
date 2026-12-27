@@ -28,17 +28,10 @@ from lcf.story import (deliver, load_actors, load_initial, make_actor, opening_r
                        supplied, updates)
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
 from evals.patterns_eval import HISTORY, table as pattern_table
+from ui.casebook import busy, casebook_screen, plain
 from ui.flows import diagram
 from ui.research import benchmark_screen, investigation_screen
 from ui.results import results_screen, workflow_charts
-
-def plain(text: str) -> str:
-    """Stop text written by a model from loading images or hiding links.
-
-    A poisoned document could otherwise make the browser send data to a web address.
-    """
-    return text.replace("\\", "\\\\").replace("[", "\\[")
-
 
 MEMORY = {"casefile": "Case file (facts, sources, lessons)", "recent": "Recent history only",
           "full": "Full history", "search": "Search past work",
@@ -116,12 +109,14 @@ BLANK = {"goal": "", "way": next(iter(WAYS)), "keep": False, "recall": next(iter
 
 def reset_matter() -> None:
     """Put the matter back to its first day and empty the boxes about it."""
+    if busy():
+        return
     fresh = open_store()
     fresh.wipe()
     fresh.close()
     for key in list(st.session_state):
         if str(key).startswith(("last-", "memory-", "review", "inbox-note", "saved-note",
-                                "forgotten-note", "approval-note")):
+                                "forgotten-note", "approval-note", "casebook")):
             del st.session_state[key]
     # Setting each value, not deleting it, is what makes the browser clear the box.
     st.session_state.update(BLANK)
@@ -138,6 +133,9 @@ MATTER = people[opening["actor_id"]]["allowed_matters"][0]  # the matter the sto
 with st.sidebar:
     st.title("Living Case File", icon=":material/balance:")
     st.caption("Every fact and action stays tied to its source.")
+    room = st.segmented_control("Go to", ["Casebook", "All tools"], default="Casebook", required=True, key="room",
+                                help="The casebook is where you ask and read. All tools has the matter inbox, "
+                                     "documents, memory, approvals, court library and test results.")
     person = people[st.selectbox("You are", list(people), format_func=lambda p: people[p]["name"],
                                  icon=":material/person:")]
     st.markdown(person["role"])
@@ -151,7 +149,7 @@ with st.sidebar:
     st.caption(f"Model: {Settings.from_env().model}")
     may_reset = person["may_approve_story_sandbox_actions"]
     st.button("Reset the matter", icon=":material/restart_alt:", on_click=reset_matter,
-              disabled=not may_reset,
+              disabled=not may_reset or bool(busy()),
               help="Puts the documents, facts, tasks and proposals back to the first day. Saved "
                    "results and investigations are kept.")
     if not may_reset:
@@ -161,6 +159,14 @@ with st.sidebar:
 
 actor = make_actor(person)
 store = open_store()
+if room == "Casebook":
+    store.close()
+    if "team_internal" in actor.allowed_visibility:
+        casebook_screen(STATE, actor, person, people, library())
+    else:
+        st.info("The casebook holds the firm's working papers, so only the firm's team can open it. You can still "
+                "ask about your matter: choose All tools, then Ask.", icon=":material/lock:")
+    st.stop()
 ask, results, autonomous, inbox, comparison, investigation, story, documents, workspace, court = st.tabs(
     ["Ask", "Results", "Autonomous investigation", "Matter inbox", "Benchmark", "Earlier research runs",
      "Story runs", "Documents", "Workspace", "Court library"])

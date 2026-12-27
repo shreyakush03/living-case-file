@@ -19,3 +19,6 @@ evidence.zip
 results_before_*/
 kaggle_upload.zip
 kaggle_upload/
+# The assignment papers are not ours to publish either.
+docs/assignment/
+.vscode/

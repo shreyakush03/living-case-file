@@ -83,7 +83,7 @@ class Orchestration(unittest.TestCase):
         return [e for e in self.store.trace() if e["type"] == kind]
 
     def test_every_system_finishes(self):
-        for system in SYSTEMS:
+        for system in [s for s in SYSTEMS if s != "dynamic"]:  # that one: test_dynamic_plan.py
             self.store.set_value("plan:r", None)
             self.store.set_value("result", None)
             self.store.db.execute("DELETE FROM messages")
@@ -118,6 +118,13 @@ class Orchestration(unittest.TestCase):
     def test_a_document_named_with_its_version_opens(self):
         tools = Tools(self.store, ACTOR, available=MATTER_TOOLS, max_calls=40, matter="A")
         self.assertIn("text", tools.call("read_document", {"document_id": "order:v1"}))
+
+    def test_badly_formed_arguments_come_back_as_an_error(self):
+        """A real run ended here: the model sent facts as text and the whole comparison stopped."""
+        tools = Tools(self.store, ACTOR, available=MATTER_TOOLS, max_calls=40, matter="A")
+        answer = tools.call("submit_result", {"outcome": "success", "facts": "none", "answer": "Done",
+                                              "evidence_ids": []})
+        self.assertIn("Wrong arguments", answer["error"])
 
     def test_evidence_named_with_a_version_is_kept(self):
         tools = Tools(self.store, ACTOR, available=MATTER_TOOLS, max_calls=40, matter="A")

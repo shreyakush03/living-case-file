@@ -1,5 +1,10 @@
 """A small picture of how the agents work together, for each way of organising them."""
 FLOWS = {
+    "dynamic": ("The request decides the tasks, and a change brings a new plan", """
+        R([Request]) --> P{{Plan made for it}}
+        P --> A[Task] & B[Task]
+        A & B --> C[Task that needs both] --> W([Answer])
+        N[/Something changes/] -.-> P"""),
     "orchestrator": ("The orchestrator hands out tasks, reads reports and may plan again", """
         R([Request]) --> O{{Orchestrator}}
         O --> A[Agent] & B[Agent]
