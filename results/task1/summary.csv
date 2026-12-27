@@ -1,0 +1,2 @@
+run,system,model,outcome,sources,agents,ran_together,analyses_opened,case,model_calls,failed_model_calls,tool_calls,input_tokens,output_tokens,seconds,repeated_tool_calls,tool_errors,planned_steps,blocked_steps,replans,tools_chosen,chosen_and_used
+review-router-20261223-134757,router,gemini-3.5-flash-lite,success,4,document_analyst records_clerk legal_researcher,1,0,review,13,1,14,25969,2356,44.1,4,0,3,0,0,9,6

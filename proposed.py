@@ -19,4 +19,5 @@ if __name__ == "__main__":
     if kept.exists():
         os.environ.setdefault("LCF_PROMPT_FILE", str(kept))
     os.environ["LCF_CONFIRM"] = "1"
+    os.environ["LCF_CHECKED_SUBMIT"] = "1"
     print(json.dumps(run_case(Path(sys.argv[1]).resolve(), system="proposed")))

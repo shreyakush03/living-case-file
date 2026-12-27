@@ -4,6 +4,8 @@
     python -m evals.patterns_eval --rescore             apply the checks again, no model calls
     python -m evals.patterns_eval router single         only these
     python -m evals.patterns_eval --only lookup router  one case
+    python -m evals.patterns_eval --folder=patterns_NAME ...  runs of another model
+    python -m evals.patterns_eval --trial=2 ...         a further trial, kept in its own folder
 
 Cases: brief (prepare matter A for review), lookup (one fact), and arrival (the brief,
 with Horizon's corrected reply arriving after the first reply has been read).
@@ -20,6 +22,7 @@ import re
 import sys
 import threading
 import time
+from pathlib import Path
 
 from lcf import history
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
@@ -28,9 +31,8 @@ from lcf.llm import make_client, make_quick_client
 from lcf.orchestrate import SYSTEMS, run_system, save_brief
 from lcf.prompts import firm_system
 from lcf.store import Store
-from lcf.story import load_actors, load_initial, make_actor
+from lcf.story import deliver, load_actors, load_initial, make_actor
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
-from evals.memory_eval import deliver
 
 OUT = PROJECT_ROOT / "results/patterns"
 HISTORY = OUT / "history.csv"
@@ -47,6 +49,17 @@ def cases() -> dict[str, dict]:
                            "document.", "needs": ("facts",)},
         "arrival": {"goal": brief, "needs": ("facts", "law", "correction"),
                     "arrives": ("matter-a-response", "v2")}}
+
+
+# Fixed on 24 December, before any saved run was scored with it. A needed tool is one the
+# request cannot be answered without; a helpful one is a sound way to get there. Anything
+# else a run called counts against it.
+MATTER_WORK = {"needed": {"read_document", "search_judgments", "read_judgment"},
+               "helpful": {"list_documents", "search_documents", "read_memory", "list_tasks",
+                           "read_artifacts", "write_artifact", "read_unit"}}
+TOOLS_FOR = {"brief": MATTER_WORK, "arrival": MATTER_WORK,
+             "lookup": {"needed": {"read_document"},
+                        "helpful": {"list_documents", "search_documents"}}}
 
 
 class Arriving:
@@ -66,7 +79,7 @@ class Arriving:
         with self.shared["lock"]:
             if not self.shared["arrived"] and "TXN-CEDAR-17" in json.dumps([args, kwargs], default=str):
                 store = Store(self.database)
-                deliver(store, [self.document])
+                deliver(store, DATA_ROOT, [self.document])
                 store.notify(f"A new version of a document has arrived: {self.document[0]} "
                              f"{self.document[1]}.")
                 store.log("document_arrived", document=self.document[0], version=self.document[1])
@@ -125,6 +138,28 @@ def strict_checks(needs: tuple, answer: str) -> dict[str, bool]:
         found["says_the_date_was_corrected"] = bool(re.search(
             r"correct(ed|ion|s)|revised|supersed|version 2|\bv2\b", text))
     return found
+
+
+def tool_scores(case: str, trace: list) -> dict:
+    """Resource selection and errors, read from a saved trace. No model request."""
+    wanted = TOOLS_FOR.get(case)
+    if not wanted:
+        return {}
+    called = {e["tool"] for e in trace
+              if e["type"] == "tool_call" and not e["tool"].startswith("submit")}
+    plans = [e for e in trace if e["type"] in ("plan", "delegated", "replanned")]
+    given = {t for p in plans for step in p.get("steps", []) for t in step.get("tools", [])}
+    # A plan is wrong if it asks for more than the limits allow, or gives nobody a needed tool.
+    planning = (sum(len(e["steps"]) for e in trace if e["type"] == "postponed")
+                + len(wanted["needed"] - given)) if plans else ""
+    execution = sum((e["type"] == "tool_result" and e["status"] != "ok")
+                    or (e["type"] == "step_finished" and e["status"] == "blocked")
+                    or e["type"] in ("model_error", "step_restarted", "stopped_early")
+                    for e in trace)
+    return {"useful_chosen": len(called & (wanted["needed"] | wanted["helpful"])),
+            "tools_chosen": len(called), "needed_found": len(called & wanted["needed"]),
+            "needed": len(wanted["needed"]), "planning_errors": planning,
+            "execution_errors": execution}
 
 
 def run_one(system: str, name: str, case: dict, library, client, quick, on_step=None,
@@ -195,7 +230,8 @@ def table() -> list[dict]:
             "arrived": report.get("arrived", ""), "replanned": report.get("replanned", ""),
             "strict_passed": sum(hard.values()) if hard else "",
             "strict_checks": len(hard) or "",
-            "strict_failed": " ".join(k for k, ok in hard.items() if not ok)})
+            "strict_failed": " ".join(k for k, ok in hard.items() if not ok),
+            **tool_scores(report["case"], report.get("trace", []))})
     return rows
 
 
@@ -203,7 +239,7 @@ def write_table() -> list[dict]:
     rows = table()
     if rows:
         with (OUT / "patterns.csv").open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer = csv.DictWriter(handle, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
             writer.writeheader()
             writer.writerows(rows)
         print(f"Saved {OUT / 'patterns.csv'}")
@@ -211,11 +247,28 @@ def write_table() -> list[dict]:
 
 
 def main(arguments: list[str]) -> None:
+    global OUT, HISTORY
+    for argument in [a for a in arguments if a.startswith("--folder=")]:  # another model's runs
+        arguments = [a for a in arguments if a != argument]
+        OUT = PROJECT_ROOT / "results" / Path(argument.split("=", 1)[1]).name
+        HISTORY = OUT / "history.csv"
+    for argument in [a for a in arguments if a.startswith("--trial=")]:
+        arguments = [a for a in arguments if a != argument]
+        if (trial := int(argument.split("=", 1)[1])) > 1:
+            OUT = PROJECT_ROOT / f"results/patterns_trial{trial}"
+            HISTORY = OUT / "history.csv"
     if "--rescore" in arguments:
         for r in write_table():
+            line = f"{r['case']}: {r['pattern']}: {r['checks_passed']} of {r['checks']} checks"
             if r["strict_checks"]:
-                print(f"{r['case']}: {r['pattern']}: {r['checks_passed']} of {r['checks']} checks, "
-                      f"{r['strict_passed']} of {r['strict_checks']} harder ones. {r['strict_failed']}")
+                line += (f", {r['strict_passed']} of {r['strict_checks']} harder ones. "
+                         f"{r['strict_failed']}")
+            print(line)
+            if "needed" in r:
+                planning = r["planning_errors"] if r["planning_errors"] != "" else "n/a"
+                print(f"    tools: {r['useful_chosen']} of {r['tools_chosen']} chosen were useful, "
+                      f"{r['needed_found']} of {r['needed']} needed were found; errors: planning "
+                      f"{planning}, execution {r['execution_errors']}")
         return
     again = "--again" in arguments
     arguments = [a for a in arguments if a != "--again"]

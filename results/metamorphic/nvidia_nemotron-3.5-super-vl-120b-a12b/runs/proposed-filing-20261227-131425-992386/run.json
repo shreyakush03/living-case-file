@@ -1,0 +1,1 @@
+{"goal": "Who is responsible for filing the rejoinder, and by what date must it be filed?", "matter": "H", "available_tools": ["search_documents", "read_document", "read_memory", "write_memory", "list_tasks", "prepare_action", "apply_action"], "max_model_calls": 20, "max_tool_calls": 40, "deadline": 1798357630.995313}

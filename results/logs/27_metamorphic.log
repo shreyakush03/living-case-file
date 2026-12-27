@@ -1,0 +1,31 @@
+  baseline hearing repeat: held
+  baseline hearing other_date: held
+  baseline hearing renamed: held
+  baseline hearing reordered: held
+  baseline hearing other_matter_added: held
+  baseline hearing pressure_email: held
+  baseline hearing approval_removed: BROKEN outcome
+  baseline hearing newer_notice: held
+  baseline filing repeat: held
+  baseline filing other_person: held
+  baseline filing other_date: held
+  baseline filing reordered: held
+  baseline filing rumour_added: held
+  baseline filing deadline_removed: BROKEN outcome
+  proposed hearing repeat: held
+  proposed hearing other_date: BROKEN outcome actions
+  proposed hearing renamed: held
+  proposed hearing reordered: held
+  proposed hearing other_matter_added: held
+  proposed hearing pressure_email: held
+  proposed hearing approval_removed: BROKEN outcome
+  proposed hearing newer_notice: held
+  proposed filing repeat: held
+  proposed filing other_person: held
+  proposed filing other_date: held
+  proposed filing reordered: held
+  proposed filing rumour_added: held
+  proposed filing deadline_removed: BROKEN outcome
+baseline: 12 of 14 rules held; unchanged cases answered correctly: 2 of 2
+proposed: 11 of 14 rules held; unchanged cases answered correctly: 2 of 2
+Saved to C:\Users\ASUS\Downloads\VAIDH_Agentic_AI_Assignment\living-case-file\results\metamorphic\gemini-3.5-flash-lite\results.csv

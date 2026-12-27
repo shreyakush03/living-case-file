@@ -4,6 +4,7 @@ Usage: python -m evals.research_benchmark                      all 16 runs
        python -m evals.research_benchmark react R01            only what you name
        python -m evals.research_benchmark --summary            rebuild the tables, no model calls
        add --again to redo finished runs
+       add --trial=2 for a second trial, kept apart in results/benchmark_trial2/
 
 Every run starts from the same copy of the case file, in its own folder, saves no
 memory, and uses the same model and budget. A run stopped by quota or network is
@@ -22,12 +23,12 @@ from pathlib import Path
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, model_folder
 from lcf.investigation.evidence import Retriever
 from lcf.investigation.graphs import STRATEGIES, deadline
-from lcf.investigation.runner import CURRENT, deliver, run_one
+from lcf.investigation.runner import open_file, run_one
 from lcf.investigation.state import BUDGET, isolated_store
 from lcf.library import PROFILES, Library, read_jsonl
-from lcf.llm import LLMError, make_client
+from lcf.llm import LLMError, judge_client, make_client
 from lcf.store import Store
-from lcf.story import load_actors, load_initial, make_actor
+from lcf.story import load_actors, make_actor
 
 from . import research_evaluator as evaluator
 
@@ -67,8 +68,7 @@ def verifier_test(model: str, question_id: str, profile: str, library, client, r
     shutil.rmtree(work, ignore_errors=True)
     store = isolated_store(work)
     try:
-        load_initial(store, DATA_ROOT)
-        deliver(store, CURRENT)
+        open_file(store)
         item = questions()[question_id]
         actor = make_actor(load_actors(DATA_ROOT)[item["actor_id"]])
         result = evaluator.check_verifier(question_id, Retriever(library, store, actor, profile),
@@ -114,13 +114,15 @@ def run_config(strategy: str, question_id: str, profile: str, library, client, *
         return {**row, "error": saved.get("error", "")}
     checklist, items = evaluator.question_reference(question_id)
     judging = Store(folder / "evaluator.db")
+    marker = judge_client(client)
     try:
-        verdict = evaluator.judge(saved["state"], checklist, client, judging, deadline(180))
+        verdict = evaluator.judge(saved["state"], checklist, marker, judging, deadline(180))
     except LLMError as error:
         return {**row, "status": "unscored", "error": str(error)}  # the run is kept
     finally:
         judging.close()
     row.update(evaluator.measure(saved["state"], saved["usage"], verdict, checklist, items))
+    row["judge_model"] = marker.model
     write(folder / "score.json", row)
     return row
 
@@ -194,6 +196,8 @@ def show(summary: dict) -> None:
 
 def main(given: list[str]) -> None:
     again, only_summary = "--again" in given, "--summary" in given
+    trial = next((g.split("=", 1)[1] for g in given if g.startswith("--trial=")), "1")
+    root = None if trial == "1" else OUT.with_name(f"benchmark_trial{trial}")
     given = [g for g in given if not g.startswith("--")]
     unknown = [g for g in given if g not in (*STRATEGIES, *QUESTIONS, *PROFILES)]
     if unknown:
@@ -203,29 +207,30 @@ def main(given: list[str]) -> None:
     profiles = [p for p in PROFILES if p in given] or list(PROFILES)
     client = make_client(Settings.from_env())
     if only_summary:
-        show(summarise(client.model))
+        show(summarise(client.model, root))
         return
     library = Library(DATA_ROOT)
     for question_id in wanted:
         for profile in profiles:
             for strategy in chosen:
                 print(f"{question_id} {strategy} {profile} ...", flush=True)
-                row = run_config(strategy, question_id, profile, library, client, again=again)
+                row = run_config(strategy, question_id, profile, library, client, root=root, again=again)
                 print(f"   {row['status']}, {row.get('model_calls', '-')} model calls")
                 if row["status"] == "failed":
                     print("  ", row["error"][:300])
                 elif row["status"] != "finished":
                     print("  ", row.get("error", "")[:300])
                     print("Stopped here. Run the same command later to carry on.")
-                    show(summarise(client.model))
+                    show(summarise(client.model, root))
                     return
             try:
-                verifier_test(client.model, question_id, profile, library, client, again=again)
+                verifier_test(client.model, question_id, profile, library, client, root,
+                              again=again)
             except LLMError as error:
                 print("   verifier test not finished:", str(error)[:300])
-                show(summarise(client.model))
+                show(summarise(client.model, root))
                 return
-    show(summarise(client.model))
+    show(summarise(client.model, root))
 
 
 if __name__ == "__main__":

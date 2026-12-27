@@ -234,6 +234,7 @@ class GroqClient:
     URL = "https://api.groq.com/openai/v1/chat/completions"
     KEY, RPM, RATE_FILE = "GROQ_API_KEY", ("LCF_GROQ_RPM", "9"), "results/rate_groq.json"
     EXTRA: dict = {}
+    PATIENCE = float("inf")  # seconds to wait for one answer, within the run's own limit
 
     def __init__(self, settings: Settings):
         self.settings = settings
@@ -282,13 +283,17 @@ class GroqClient:
             body["temperature"] = self.settings.temperature
         try:
             data = post_json(self.URL, body, {"Authorization": f"Bearer {self.key}",
-                                              "User-Agent": "living-case-file/1.0"}, timeout)
+                                              "User-Agent": "living-case-file/1.0"},
+                             min(timeout, self.PATIENCE))
         except LLMError as error:
             # A badly formed call. Asking again often works.
             if any(code in str(error) for code in ("tool_use_failed", "output_parse_failed")):
                 error.retry = True
             raise
-        message = (data.get("choices") or [{}])[0].get("message", {})
+        choice = (data.get("choices") or [{}])[0]
+        if choice.get("finish_reason") == "length":  # half an answer must not pass for an empty one
+            raise LLMError("The model's answer was cut off at its length limit", True)
+        message = choice.get("message", {})
         calls = []
         for call in message.get("tool_calls") or []:
             try:
@@ -306,7 +311,8 @@ class NvidiaClient(GroqClient):
     """build.nvidia.com serves the same style of chat API."""
     URL = "https://integrate.api.nvidia.com/v1/chat/completions"
     KEY, RPM, RATE_FILE = "NVIDIA_API_KEY", ("LCF_NVIDIA_RPM", "9"), "results/rate_nvidia.json"
-    EXTRA = {"max_tokens": 4096}  # room to reason and still finish the call
+    PATIENCE = 120  # a rare request hangs; nearly all answer within 81 seconds
+    EXTRA = {"max_tokens": 16384}  # room to reason and still finish the call
 
 
 def make_client(settings: Settings):
@@ -319,6 +325,20 @@ def make_client(settings: Settings):
     if settings.provider == "ollama":
         return OllamaClient(settings)
     raise LLMError(f"Unknown LCF_PROVIDER: {settings.provider}")
+
+
+JUDGE_MODEL = "gemini-3.1-flash-lite"
+
+
+def judge_client(client):
+    """The model that marks a run, which should not be the model that did it.
+
+    LCF_JUDGE_MODEL names it. A client with no settings, such as a test double, marks itself.
+    """
+    name = os.environ.get("LCF_JUDGE_MODEL") or (
+        JUDGE_MODEL if isinstance(client, GeminiClient) else "")
+    settings = getattr(client, "settings", None)
+    return make_client(replace(settings, model=name)) if settings and name else client
 
 
 def make_quick_client(settings: Settings):

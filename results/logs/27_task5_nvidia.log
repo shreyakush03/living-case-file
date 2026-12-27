@@ -1,0 +1,156 @@
+== ablation (try 1) 15:16
+with_memory: C03 trial 1
+C03 1 FAIL
+  FAIL state.memory.responsible state.memory.format
+without_memory: C03 trial 1
+C03 1 FAIL
+  FAIL outcome facts.responsible facts.format state.memory.format
+with_memory: C04 trial 1
+C04 1 PASS
+  PASS
+without_memory: C04 trial 1
+C04 1 FAIL
+  FAIL state.memory.hearing
+with_memory: C05 trial 1
+C05 1 FAIL
+  FAIL outcome
+without_memory: C05 trial 1
+C05 1 FAIL
+  FAIL outcome state.memory.hearing state.artifacts.summary.hearing
+== budget (try 1) 15:20
+baseline_6_calls: C01 trial 1
+C01 1 PASS
+  PASS
+proposed_6_calls: C01 trial 1
+C01 1 PASS
+  PASS
+baseline_6_calls: C05 trial 1
+C05 1 PASS
+  PASS
+proposed_6_calls: C05 trial 1
+C05 1 FAIL
+  FAIL outcome
+baseline_6_calls: C10 trial 1
+C10 1 PASS
+  PASS
+proposed_6_calls: C10 trial 1
+C10 1 PASS
+  PASS
+baseline_6_calls: C12 trial 1
+C12 1 FAIL
+  FAIL facts.responsible
+proposed_6_calls: C12 trial 1
+C12 1 FAIL
+  FAIL facts.responsible
+== prompts (try 1) 15:25
+dev-660c52ee79: C02 trial 1
+C02 1 PASS
+  PASS
+dev-660c52ee79: C04 trial 1
+C04 1 PASS
+  PASS
+dev-660c52ee79: C07 trial 1
+C07 1 FAIL
+  FAIL outcome
+dev-660c52ee79: C09 trial 1
+C09 1 PASS
+  PASS
+dev-cc203f1435: C02 trial 1
+C02 1 PASS
+  PASS
+dev-cc203f1435: C04 trial 1
+C04 1 PASS
+  PASS
+dev-cc203f1435: C07 trial 1
+C07 1 FAIL
+  FAIL outcome
+dev-cc203f1435: C09 trial 1
+C09 1 FAIL
+  FAIL facts.proposed_date
+dev-3f1d858c34: C02 trial 1
+C02 1 PASS
+  PASS
+dev-3f1d858c34: C04 trial 1
+C04 1 PASS
+  PASS
+dev-3f1d858c34: C07 trial 1
+C07 1 PASS
+  PASS
+dev-3f1d858c34: C09 trial 1
+C09 1 PASS
+  PASS
+dev-660c52ee79: C07 trial 2
+C07 1 FAIL
+  FAIL outcome
+dev-3f1d858c34: C07 trial 2
+C07 1 FAIL
+  FAIL outcome
+dev-19bd0be828: C02 trial 1
+C02 1 PASS
+  PASS
+dev-19bd0be828: C04 trial 1
+C04 1 PASS
+  PASS
+dev-19bd0be828: C07 trial 1
+C07 1 FAIL
+  FAIL outcome
+dev-19bd0be828: C09 trial 1
+C09 1 PASS
+  PASS
+  PASS
+  PASS
+  FAIL outcome
+  PASS
+dev-48b71555bf: C02 trial 1
+C02 1 PASS
+  PASS
+dev-48b71555bf: C04 trial 1
+C04 1 PASS
+  PASS
+dev-48b71555bf: C07 trial 1
+C07 1 FAIL
+  FAIL outcome
+dev-48b71555bf: C09 trial 1
+C09 1 PASS
+  PASS
+final_static-660c52ee79: S1 trial 1
+S1 1 PASS
+  PASS
+final_static-660c52ee79: S2 trial 1
+S2 1 PASS
+  PASS
+final_static-660c52ee79: S3 trial 1
+S3 1 FAIL
+  FAIL outcome
+final_static-660c52ee79: S4 trial 1
+S4 1 FAIL
+  FAIL outcome evidence_ids rejected_evidence_ids
+final_manual-238a619441: S1 trial 1
+S1 1 PASS
+  PASS
+final_manual-238a619441: S2 trial 1
+S2 1 PASS
+  PASS
+final_manual-238a619441: S3 trial 1
+S3 1 FAIL
+  FAIL outcome
+final_manual-238a619441: S4 trial 1
+S4 1 FAIL
+  FAIL evidence_ids rejected_evidence_ids
+final_automatic-660c52ee79: S1 trial 1
+S1 1 PASS
+  PASS
+final_automatic-660c52ee79: S2 trial 1
+S2 1 PASS
+  PASS
+final_automatic-660c52ee79: S3 trial 1
+S3 1 FAIL
+  FAIL outcome
+final_automatic-660c52ee79: S4 trial 1
+S4 1 FAIL
+  FAIL outcome evidence_ids rejected_evidence_ids
+round 1: rolled back (regression in C09): A court order or notice is required to confirm a hearing date; if none exists, report that confirmation is unknown instead of claiming success.
+round 2: rolled back (the gain did not hold on a second run: no improvement): Report success only when the goal is actually achieved; if the requested confirmation cannot be found in current sources, state that it is unknown rather than claiming success.
+round 3: rolled back (no improvement): Tool success means the tool ran, not that the user's goal is achieved; report success only when the goal itself is confirmed by current sources, and otherwise report what remains unknown.
+degraded rule: rolled back (no improvement)
+TASK5 STEPS ENDED 15:46

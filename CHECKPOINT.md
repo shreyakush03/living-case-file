@@ -1,23 +1,44 @@
 # Checkpoint
 
-Updated 24 December 2026, about 2:20 PM IST. Deadline 28 December 11:00 AM IST.
+Updated 27 December 2026, 7:35 PM IST. Deadline 28 December 11:00 AM IST.
+
+## Model
+NVIDIA (`nvidia/nemotron-3.5-super-vl-120b-a12b`) for the app and all new work. Task 1 (four approaches) and all of Task 5
+are measured on it. Tasks 2 and 4 and the Task 3 comparison are not: their results come from earlier models (table in README).
 
 ## Done
-- Tasks 1 and 2 built and measured (one trial each). See docs/FINDINGS.md.
-- Task 3 built: four strategies, "auto" mode, verifier, API, n8n, app, engine audit. The 16-run benchmark ran on the audited engine.
-- Task 4 built: safety fixes, `lcf/watch.py`, three workflows, second case, scorer, Matter inbox. Tested with a stand-in model only.
+- Tasks 1 to 5 built. Tasks 1 and 2 measured (one trial each), see docs/FINDINGS.md.
+- The improvement plan of 24 December (project files, `improvement_plan/PLAN.md`), items 1 to 10, is
+  coded on branch `claude/project-thread-lpf7yz`: court search shows the passage it found; Task 4
+  reading faults; separate baseline, manual and proposed; better optimiser; cases S3 and S4; separate
+  judge model; Task 1 tool scores; evidence ZIP.
+
+- 25 December: names, document IDs and dates from the supplied data removed from the running code
+  (`tests/test_no_fixture_values.py` guards this). The Task 3 prompts no longer use people's names, so
+  Task 3 runs from before this change must not be mixed with new ones. All test files pass in `.venv`.
+
+- 25 December: results from before the fixes moved to `results/before_fix/`; `EXPERIMENTS.md` and
+  `DECISIONS.md` moved to `docs/`.
+
+- 27 December, afternoon: the Casebook (first screen of the app) and the adaptive plan for Task 1 built, tested and
+  compared on NVIDIA with three other ways of working. Task 5 completed on NVIDIA. Figures: docs/REPORT_EVIDENCE.md.
 
 ## Pending, in order
-1. Task 3 benchmark: done, 16 of 16 (docs/FINDINGS.md).
-2. Task 4 first real run done, two faults fixed. Rerun `python -m evals.story_eval` after the quota resets (25 Dec, 1:30 PM IST), then `python -m evals.unseen_questions`.
-3. Task 5: built. Run `python -m evals.experiments all`, then check results/task5/gemini-3.5-flash-lite/labels.csv.
-4. (Included in step 3: 36 common-case runs, stress cases, results.csv.) README updated; owner writes the contribution line.
-5. Handwritten report and video (Shreya's own work).
+0. Done 27 Dec: three NVIDIA labels (C12 once, C03 twice) changed to not failed, approved by Shreya; evaluators rescored.
+1. Done 25 Dec: Task 5 on Gemini, all steps (docs/FINDINGS.md). labels.csv: three labels changed by Claude and confirmed by Shreya; C06 and C07 rows are
+   judgement calls, still to be confirmed.
+2. Done 25 Dec: Task 3 (16 of 16) and Task 4 (5 of 6) on Kaggle with `qwen3.5:9b`. The adaptive story run
+   stopped at S10. Optional: one complete rerun, reporting both.
+3. Done 27 Dec: metamorphic tests, two repeats of the Task 1 brief, noisy week on Gemini, word and meaning search
+   comparison, an investigation from start to finish (docs/REPORT_EVIDENCE.md). Run
+   `python -m evals.package_evidence` again after any new run.
+4. Done 25 Dec: README, docs/FINDINGS.md and docs/REPORT_EVIDENCE.md hold the Task 3 and 4 results.
+5. Handwritten report, video and contribution line (Shreya's own work).
 
 ## Blockers and risks
-- Free Gemini quota: 500 requests a day.
-- Common cases passed only 5 to 7 of 12 in the saved runs of 22 December.
-- Task 4 H2 (adaptive saves 30% of requests) is likely to fail. See EXPERIMENTS.md.
+- NVIDIA free trial: 9 requests a minute, and it sometimes refuses or does not answer. Do not run long requests live.
+- The code is not in Git and has not been pushed anywhere (checked 27 December, evening).
+- Results from before the fixes must be moved aside, not mixed with new ones.
 - The silence watch (promised items that never arrive) is not built.
 
 ## Where things are

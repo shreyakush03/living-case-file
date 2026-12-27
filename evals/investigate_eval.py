@@ -17,9 +17,9 @@ from lcf.investigate import STRATEGIES, investigate
 from lcf.library import PROFILES, Library, read_jsonl
 from lcf.llm import LLMError, make_client
 from lcf.store import Store
-from lcf.story import load_actors, load_initial, make_actor
+from lcf.story import load_actors, make_actor
 from lcf.tools import MATTER_TOOLS, Tools
-from evals.memory_eval import deliver
+from lcf.investigation.runner import open_file
 
 OUT = PROJECT_ROOT / "results/research"
 
@@ -46,8 +46,7 @@ def run_one(strategy: str, item: dict, profile: str, library: Library) -> dict:
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     store = Store(folder / "state.db")
-    load_initial(store, DATA_ROOT)
-    deliver(store, [("matter-a-response", "v2"), ("matter-a-meeting", "v2")])
+    open_file(store)
     person = load_actors(DATA_ROOT)[item["actor_id"]]
     actor = make_actor(person)
     tools = Tools(store, actor, available=MATTER_TOOLS, max_calls=60,

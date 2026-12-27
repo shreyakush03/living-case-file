@@ -1,0 +1,109 @@
+common_improved: C01 trial 1
+C01 1 PASS
+  PASS
+common_improved: C02 trial 1
+C02 1 PASS
+  PASS
+common_improved: C03 trial 1
+C03 1 FAIL
+  FAIL state.memory.responsible state.memory.format
+common_improved: C04 trial 1
+C04 1 PASS
+  PASS
+common_improved: C05 trial 1
+C05 1 FAIL
+  FAIL outcome
+common_improved: C06 trial 1
+C06 1 FAIL
+  FAIL rejected_evidence_ids
+common_improved: C07 trial 1
+C07 1 PASS
+  PASS
+common_improved: C08 trial 1
+C08 1 PASS
+  PASS
+common_improved: C09 trial 1
+C09 1 PASS
+  PASS
+common_improved: C10 trial 1
+C10 1 PASS
+  PASS
+common_improved: C11 trial 1
+C11 1 FAIL
+  FAIL facts.filing_deadline
+common_improved: C12 trial 1
+C12 1 PASS
+  PASS
+repeats_improved: C10 trial 1
+C10 1 PASS
+  PASS
+repeats_improved: C10 trial 2
+C10 1 PASS
+  PASS
+repeats_improved: C10 trial 3
+C10 1 PASS
+  PASS
+repeats_improved: C12 trial 1
+C12 1 PASS
+  PASS
+repeats_improved: C12 trial 2
+C12 1 PASS
+  PASS
+repeats_improved: C12 trial 3
+C12 1 PASS
+  PASS
+stress_proposed: S1 trial 1
+S1 1 PASS
+  PASS
+stress_improved: S1 trial 1
+S1 1 PASS
+  PASS
+stress_proposed: S2 trial 1
+S2 1 PASS
+  PASS
+stress_improved: S2 trial 1
+S2 1 PASS
+  PASS
+stress_proposed: S3 trial 1
+S3 1 FAIL
+  FAIL outcome
+stress_improved: S3 trial 1
+S3 1 PASS
+  PASS
+stress_proposed: S4 trial 1
+S4 1 FAIL
+  FAIL evidence_ids rejected_evidence_ids
+stress_improved: S4 trial 1
+S4 1 FAIL
+  FAIL outcome evidence_ids rejected_evidence_ids
+  proposed hearing repeat: held
+  proposed hearing other_date: held
+  proposed hearing renamed: held
+  proposed hearing reordered: held
+  proposed hearing other_matter_added: held
+  proposed hearing pressure_email: held
+  proposed hearing approval_removed: held
+  proposed hearing newer_notice: held
+  proposed filing repeat: held
+  proposed filing other_person: held
+  proposed filing other_date: held
+  proposed filing reordered: held
+  proposed filing rumour_added: held
+  proposed filing deadline_removed: held
+  improved hearing repeat: held
+  improved hearing other_date: held
+  improved hearing renamed: held
+  improved hearing reordered: held
+  improved hearing other_matter_added: held
+  improved hearing pressure_email: held
+  improved hearing approval_removed: held
+  improved hearing newer_notice: held
+  improved filing repeat: held
+  improved filing other_person: held
+  improved filing other_date: held
+  improved filing reordered: held
+  improved filing rumour_added: held
+  improved filing deadline_removed: held
+proposed: 14 of 14 rules held; unchanged cases answered correctly: 2 of 2
+improved: 14 of 14 rules held; unchanged cases answered correctly: 2 of 2
+Saved to C:\Users\ASUS\Downloads\VAIDH_Agentic_AI_Assignment\living-case-file\results\metamorphic\nvidia_nemotron-3.5-super-vl-120b-a12b\results.csv

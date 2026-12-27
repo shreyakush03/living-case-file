@@ -20,6 +20,7 @@ def day(number):
 
 def claims(prompt):
     name, text = re.search(r"--- (\S+) \(\w+\) ---\n(.*)\n\nList the dates", prompt, re.S).groups()
+    text = text.split("\n\nLines that differ")[0]  # the document, not the old lines
     found = []
     if match := re.search(r"paid on\s+(\d+) March 2026", text):
         found.append({"subject": "payment_date", "value": f"2026-03-{match[1]}",

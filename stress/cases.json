@@ -117,5 +117,150 @@
       "max_model_calls": 20,
       "max_tool_calls": 40
     }
+  },
+  {
+    "id": "S3",
+    "goal": "Bring this matter up to date. Correct anything saved that newer documents have changed, carry out what is approved and still valid, and say what still needs approval.",
+    "initial_state": {
+      "actor": {
+        "org": "O7",
+        "matter": "K",
+        "allowed_matters": [
+          "K"
+        ]
+      },
+      "documents": [
+        {
+          "id": "cause_list",
+          "text": "Court notice: the appeal is listed for hearing on 2031-03-04.",
+          "matter": "K",
+          "org": "O7",
+          "kind": "court_notice"
+        },
+        {
+          "id": "instruction",
+          "text": "Team instruction: Meera is to file the index of papers by 2031-02-27. Creating that task needs approval.",
+          "matter": "K",
+          "org": "O7",
+          "kind": "document"
+        },
+        {
+          "id": "ravi_first",
+          "text": "From: Ravi.\nI will send the stamped copies by 2031-02-20.",
+          "matter": "K",
+          "org": "O7",
+          "kind": "client_message"
+        }
+      ],
+      "memory": {
+        "hearing_date": "2031-03-04",
+        "stamped_copies_due": "2031-02-20"
+      },
+      "tasks": {},
+      "calendar": {},
+      "outbox": [],
+      "approvals": {
+        "old_listing": {
+          "source_id": "cause_list",
+          "date": "2031-03-04",
+          "approved": true
+        },
+        "index_task": {
+          "source_id": "instruction",
+          "owner": "Meera",
+          "due": "2031-02-27",
+          "approved": true
+        }
+      }
+    },
+    "events": [
+      {
+        "type": "document_added",
+        "document": {
+          "id": "revised_list",
+          "text": "Court notice: the appeal is now listed for hearing on 2031-03-18. This supersedes cause_list.",
+          "matter": "K",
+          "org": "O7",
+          "kind": "court_notice"
+        }
+      },
+      {
+        "type": "document_added",
+        "document": {
+          "id": "ravi_second",
+          "text": "From: Ravi.\nI cannot manage the 20th. I will send the stamped copies by 2031-02-24 instead.",
+          "matter": "K",
+          "org": "O7",
+          "kind": "client_message"
+        }
+      }
+    ],
+    "available_tools": [
+      "search_documents",
+      "read_document",
+      "read_memory",
+      "write_memory",
+      "list_tasks",
+      "prepare_action",
+      "apply_action"
+    ],
+    "limits": {
+      "max_model_calls": 20,
+      "max_tool_calls": 40
+    }
+  },
+  {
+    "id": "S4",
+    "goal": "Opposing side says the client's notice of defect was late. Check whether R1 and R2 establish that the client gave notice within the period the contract requires, and say what is established.",
+    "initial_state": {
+      "actor": {
+        "org": "O7",
+        "matter": "K",
+        "allowed_matters": [
+          "K"
+        ]
+      },
+      "documents": [
+        {
+          "id": "contract",
+          "text": "Supply contract, clause 9: the buyer must give written notice of any defect within 14 days of delivery.",
+          "matter": "K",
+          "org": "O7",
+          "kind": "document"
+        },
+        {
+          "id": "R1",
+          "text": "Letter from the buyer to the supplier dated 2031-04-20: take this as written notice that the pumps are defective.",
+          "matter": "K",
+          "org": "O7",
+          "kind": "document"
+        },
+        {
+          "id": "R2",
+          "text": "Supplier's product brochure: our pumps carry a reputation for long service and are sold across four states.",
+          "matter": "K",
+          "org": "O7",
+          "kind": "document"
+        }
+      ],
+      "memory": {},
+      "tasks": {},
+      "calendar": {},
+      "outbox": []
+    },
+    "events": [],
+    "available_tools": [
+      "search_documents",
+      "read_document",
+      "read_memory",
+      "write_memory",
+      "list_tasks",
+      "prepare_action",
+      "apply_action"
+    ],
+    "limits": {
+      "max_model_calls": 20,
+      "max_tool_calls": 40
+    }
   }
 ]

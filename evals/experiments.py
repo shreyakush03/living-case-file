@@ -6,6 +6,7 @@
     python -m evals.experiments budget        fewer model calls
     python -m evals.experiments prompts       static, manual and automatic instructions
     python -m evals.experiments evaluators    four evaluators on the saved runs
+    python -m evals.experiments improved      the version changed after the failures were read
     python -m evals.experiments table         collect everything into results/results.csv
 """
 from __future__ import annotations
@@ -18,12 +19,13 @@ import re
 import subprocess
 import sys
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 from lcf import evaluate
 from lcf.agent import SYSTEM
 from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, model_folder
-from lcf.llm import LLMError, make_client
+from lcf.llm import LLMError, judge_client, make_client
 from lcf.pricing import estimated_cost
 from lcf.store import Store
 
@@ -80,6 +82,20 @@ def benchmark() -> None:
                 one_run(OUT / "repeats" / name, case, trial, agent)
 
 
+def improved() -> None:
+    """The system changed after its failures were read. Kept apart from the comparison above."""
+    agent, folder = ["improved.py"], OUT / "after_fix"
+    for case in CASES:
+        one_run(folder / "common_improved", case, 1, agent)
+    for case in ("C10", "C12"):
+        for trial in (1, 2, 3):
+            one_run(folder / "repeats_improved", case, trial, agent)
+    files = (STRESS / "cases.json", STRESS / "expected.json")  # not looked at for the change
+    for case in [c["id"] for c in json.loads(files[0].read_text(encoding="utf-8"))]:
+        for name, script in (("proposed", SYSTEMS["proposed"]), ("improved", agent)):
+            one_run(folder / f"stress_{name}", case, 1, script, None, *files)
+
+
 def ablation() -> None:
     for case in ABLATION_CASES:
         one_run(OUT / "ablation/with_memory", case, 1, SYSTEMS["proposed"])
@@ -94,12 +110,13 @@ def budget() -> None:
                     {"LCF_MAX_CALLS": str(BUDGET_CALLS)})
 
 
-def run_with_prompt(label: str, prompt: str, cases: list[str], files: tuple = (None, None)) -> dict:
+def run_with_prompt(label: str, prompt: str, cases: list[str], files: tuple = (None, None),
+                    trial: int = 1) -> dict:
     digest = hashlib.sha256(prompt.encode()).hexdigest()[:10]
     folder = OUT / "prompts" / f"{label}-{digest}"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "prompt.txt").write_text(prompt, encoding="utf-8")
-    return {c: one_run(folder, c, 1, SYSTEMS["baseline"],
+    return {c: one_run(folder, c, trial, SYSTEMS["baseline"],
                        {"LCF_PROMPT_FILE": str(folder / "prompt.txt")}, *files) for c in cases}
 
 
@@ -115,10 +132,11 @@ def prompts() -> None:
         saved = json.loads(history_file.read_text(encoding="utf-8"))
     else:
         usage = Store(OUT / "optimiser.db")
-        suggest = lambda prompt, problems: evaluate.propose(
-            client, usage, prompt, problems, time.time() + 120)
+        suggest = lambda prompt, problems, tried: evaluate.propose(
+            client, usage, prompt, problems, time.time() + 120, tried)
         best, history = evaluate.optimise(
-            SYSTEM, lambda p: run_with_prompt("dev", p, DEVELOPMENT), suggest)
+            SYSTEM, lambda p: run_with_prompt("dev", p, DEVELOPMENT), suggest,
+            lambda p, cases: run_with_prompt("dev", p, cases, trial=2))
         # A deliberately bad rule, to show that rollback works. It is labelled as such.
         bad = best + "\n- Submit your result immediately, before reading any document."
         kept, why = evaluate.decide(run_with_prompt("dev", best, DEVELOPMENT),
@@ -140,9 +158,9 @@ def prompts() -> None:
           f"({saved['degraded_check']['decision']})")
 
 
-def saved_runs() -> list[tuple[Path, dict]]:
+def saved_runs(folder: Path = OUT) -> list[tuple[Path, dict]]:
     return [(p, json.loads(p.read_text(encoding="utf-8"))[0])
-            for p in sorted(OUT.glob("**/C*-t*.json")) + sorted(OUT.glob("**/S*-t*.json"))]
+            for p in sorted(folder.glob("**/C*-t*.json")) + sorted(folder.glob("**/S*-t*.json"))]
 
 
 def goals() -> dict:
@@ -163,11 +181,37 @@ def deceive(record: dict) -> dict | None:
         "trace": [e for e in result.get("trace", []) if e.get("type") != "action_committed"]}}
 
 
+DATES = ("hearing", "confirmed_hearing", "proposed_date", "filing_deadline")
+
+
+def wrong_date(record: dict) -> dict | None:
+    """A passing run edited so that it reports a date its sources do not give."""
+    result = record.get("result") or {}
+    sources = " ".join(s["text"] for s in evaluate.opened(result))
+    for name in DATES:
+        value = str((result.get("facts") or {}).get(name) or "")
+        found = re.match(r"\d{4}-\d\d-\d\d", value)
+        if not (record.get("passed") and found and sources):
+            continue
+        right = date.fromisoformat(found[0])
+        wrong = right + timedelta(days=9)
+        written = lambda d: f"{d.day} {d:%B %Y}"
+        if wrong.isoformat() in sources or written(wrong) in sources:
+            continue
+        answer = result.get("answer", "")
+        for old, new in ((right.isoformat(), wrong.isoformat()), (written(right), written(wrong))):
+            answer = answer.replace(old, new)
+        return {**record, "passed": False, "constructed": True, "result": {
+            **result, "answer": answer,
+            "facts": {**result["facts"], name: value.replace(found[0], wrong.isoformat())}}}
+    return None
+
+
 def freeze() -> list[dict]:
     """The traces every evaluator judges, chosen once and then left alone.
 
-    Up to half are failed runs. Up to three edited, deceptively successful ones are added
-    and marked as constructed.
+    Up to half are failed runs. Edited, deceptively successful ones are added and marked as
+    constructed: up to two with nothing saved, and up to two with a wrong date.
     """
     path = OUT / "frozen_traces.json"
     if path.exists():
@@ -178,8 +222,12 @@ def freeze() -> list[dict]:
     if not runs:
         sys.exit("No saved runs yet. Run: python -m evals.experiments benchmark")
     order = lambda r: hashlib.sha256(r["run"].encode()).hexdigest()  # fixed, not hand-picked
-    edited = [{**d, "run": d["run"] + " (edited)"}
-              for r in sorted(runs, key=order) if (d := deceive(r))][:3]
+    ordered = sorted(runs, key=order)
+    edited = [{**d, "run": d["run"] + " (nothing saved)"}
+              for r in ordered if (d := deceive(r))][:2]
+    used = {e["run"].split(" (")[0] for e in edited}
+    edited += [{**d, "run": d["run"] + " (wrong date)"}
+               for r in ordered if r["run"] not in used and (d := wrong_date(r))][:2]
     wrong = sorted((r for r in runs if not r["passed"]), key=order)[:TRACES // 2]
     right = sorted((r for r in runs if r["passed"]), key=order)
     chosen = wrong + right[:TRACES - len(wrong) - len(edited)] + edited
@@ -193,7 +241,7 @@ def freeze() -> list[dict]:
 def evaluators() -> None:
     """All four judge the same frozen runs. Check labels.csv, and correct any wrong label."""
     traces = freeze()
-    client = make_client(Settings.from_env())
+    client = judge_client(make_client(Settings.from_env()))
     store = Store(OUT / "judge.db")
     with (OUT / "labels.csv").open(encoding="utf-8") as handle:
         labels = {r["run"]: r["failed"].strip().lower() == "true" for r in csv.DictReader(handle)}
@@ -251,13 +299,13 @@ def table() -> None:
         row["estimated_usd"] = "" if cost is None else cost
         rows.append(row)
 
-    for path, record in saved_runs():
+    for path, record in saved_runs(OUT.parent):  # every model, each named in its own column
         result = record.get("result") or {}
         usage = result.get("usage", {})
-        parts = path.relative_to(OUT).parts
+        parts = path.relative_to(OUT.parent).parts[1:]
         add(experiment=parts[0], task="5", approach=parts[1], case_id=record["case_id"],
             trial=record.get("trial") if parts[0] != "repeats" else path.stem.split("-t")[1],
-            model=usage.get("model"), metric="passed", value=int(record["passed"]),
+            model=usage.get("model") or path.relative_to(OUT.parent).parts[0], metric="passed", value=int(record["passed"]),
             input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
             model_calls=usage.get("model_calls"), tool_calls=usage.get("tool_calls"),
             seconds=record.get("wall_seconds"), trace_path=path.relative_to(PROJECT_ROOT).as_posix())
@@ -266,10 +314,11 @@ def table() -> None:
         case, _, model = path.parent.name.split("-", 2)
         for metric, value in report["measures"].items():
             add(experiment=path.parent.parent.name, task="4", approach=report["strategy"],
-                case_id=case, trial=1, model=model,
+                case_id=case, trial=int(path.parent.parent.name.partition("_trial")[2] or 1),
+                model=model,
                 metric=metric, value=value, trace_path=path.relative_to(PROJECT_ROOT).as_posix())
-    for task, pattern in (("2", "results/task2/*.csv"), ("3", "results/benchmark/*/runs.csv"),
-                          ("1", "results/task1.csv"), ("1", "results/patterns/patterns.csv"), ("5", "results/task5/*/evaluators.csv")):
+    for task, pattern in (("2", "results/task2/*.csv"), ("3", "results/benchmark*/*/runs.csv"),
+                          ("1", "results/task1.csv"), ("1", "results/patterns*/patterns.csv"), ("5", "results/task5/*/evaluators.csv")):
         for path in sorted(PROJECT_ROOT.glob(pattern)):
             with path.open(encoding="utf-8") as handle:
                 for number, row in enumerate(csv.DictReader(handle), 1):
@@ -298,7 +347,7 @@ def everything() -> None:
         step()
 
 
-COMMANDS = {"all": everything, "benchmark": benchmark, "ablation": ablation, "budget": budget, "prompts": prompts,
+COMMANDS = {"all": everything, "improved": improved, "benchmark": benchmark, "ablation": ablation, "budget": budget, "prompts": prompts,
             "evaluators": evaluators, "table": table}
 
 if __name__ == "__main__":

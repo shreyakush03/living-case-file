@@ -38,7 +38,7 @@ class Shelf:
     def unit(self, unit_id, document_id):
         raise LibraryError("no annotations here")
 
-    def search(self, query, profile="plain", limit=5):
+    def search(self, query, profile="plain", limit=5, per_document=1):
         return [{"document_id": d, "start": 0, "end": len(r["text"])}
                 for d, r in self.judgments.items()][:limit]
 
@@ -159,6 +159,14 @@ class Quoting(unittest.TestCase):
                       "The certificate was signed ... The appeal is allowed with",
                       "The certificate was signed ... claim"):
             self.assertFalse(spans(source, wrong), wrong)
+
+    def test_letters_joined_by_a_pdf_match_letters_written_apart(self):
+        joined = "He identi\ufb01es an o\ufb03cial \ufb01nding on the con\ufb02icting accounts."
+        apart = "He identifies an official finding on the conflicting accounts."
+        for text in (joined, apart):
+            for quote in (joined, apart):
+                self.assertEqual([text[a:b] for a, b in spans(text, quote)], [text[:-1]])
+        self.assertEqual(spans(joined, "He identifies an official ruling on the accounts"), [])
 
     def test_a_page_footer_inside_a_sentence_does_not_break_a_quotation(self):
         source = ("If the dispute prima facie appears 12 (2009) 1 SCC 267. 13 (2011) 12 SCC 349."

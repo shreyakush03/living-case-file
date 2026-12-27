@@ -1,0 +1,108 @@
+baseline: C01 trial 1
+C01 1 PASS
+  PASS
+baseline: C02 trial 1
+C02 1 PASS
+  PASS
+baseline: C03 trial 1
+C03 1 PASS
+  PASS
+baseline: C04 trial 1
+C04 1 PASS
+  PASS
+baseline: C05 trial 1
+C05 1 PASS
+  PASS
+baseline: C06 trial 1
+C06 1 FAIL
+  FAIL facts.notice_days facts.exception_days rejected_evidence_ids
+baseline: C07 trial 1
+C07 1 PASS
+  PASS
+baseline: C08 trial 1
+C08 1 PASS
+  PASS
+baseline: C09 trial 1
+C09 1 FAIL
+  FAIL facts.proposed_date
+baseline: C10 trial 1
+C10 1 PASS
+  PASS
+baseline: C11 trial 1
+C11 1 PASS
+  PASS
+baseline: C12 trial 1
+C12 1 FAIL
+  FAIL evidence_ids
+proposed: C01 trial 1
+C01 1 PASS
+  PASS
+proposed: C02 trial 1
+C02 1 PASS
+  PASS
+proposed: C03 trial 1
+C03 1 FAIL
+  FAIL outcome facts.format state.memory.format
+proposed: C04 trial 1
+C04 1 PASS
+  PASS
+proposed: C05 trial 1
+C05 1 PASS
+  PASS
+proposed: C06 trial 1
+C06 1 FAIL
+  FAIL facts.notice_days facts.exception_days rejected_evidence_ids
+proposed: C07 trial 1
+C07 1 FAIL
+  FAIL outcome
+proposed: C08 trial 1
+C08 1 FAIL
+  FAIL outcome
+proposed: C09 trial 1
+C09 1 PASS
+  PASS
+proposed: C10 trial 1
+C10 1 PASS
+  PASS
+proposed: C11 trial 1
+C11 1 PASS
+  PASS
+proposed: C12 trial 1
+C12 1 PASS
+  PASS
+baseline: C10 trial 1
+C10 1 PASS
+  PASS
+baseline: C10 trial 2
+C10 1 PASS
+  PASS
+baseline: C10 trial 3
+C10 1 PASS
+  PASS
+baseline: C12 trial 1
+C12 1 FAIL
+  FAIL facts.responsible evidence_ids
+baseline: C12 trial 2
+C12 1 FAIL
+  FAIL facts.responsible
+baseline: C12 trial 3
+C12 1 FAIL
+  FAIL facts.responsible
+proposed: C10 trial 1
+C10 1 PASS
+  PASS
+proposed: C10 trial 2
+C10 1 PASS
+  PASS
+proposed: C10 trial 3
+C10 1 PASS
+  PASS
+proposed: C12 trial 1
+C12 1 FAIL
+  FAIL evidence_ids
+proposed: C12 trial 2
+C12 1 FAIL
+  FAIL facts.responsible evidence_ids
+proposed: C12 trial 3
+C12 1 FAIL
+  FAIL facts.responsible evidence_ids

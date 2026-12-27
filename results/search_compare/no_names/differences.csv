@@ -1,0 +1,9 @@
+compared,against,measure,difference,low,high
+plain meaning,plain words,first,-0.384,-0.463,-0.311
+plain meaning,plain words,in_top_5,-0.294,-0.367,-0.22
+metadata meaning,metadata words,first,-0.395,-0.475,-0.322
+metadata meaning,metadata words,in_top_5,-0.362,-0.435,-0.288
+metadata words,plain words,first,-0.028,-0.068,0.011
+metadata words,plain words,in_top_5,-0.006,-0.028,0.017
+metadata meaning,plain meaning,first,-0.04,-0.102,0.017
+metadata meaning,plain meaning,in_top_5,-0.073,-0.136,-0.011

@@ -7,6 +7,7 @@ and decides when to stop.
 """
 from __future__ import annotations
 
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -20,7 +21,9 @@ from .evidence import Retriever
 from .state import step
 from .verifier import verify_claim
 
-SHOWN, PASSAGE_SHOWN = 14, 2000  # a whole search passage
+SHOWN, PASSAGE_SHOWN = 14, 2200  # a whole search passage, the longest is 2,178
+HITS, PER_JUDGMENT = 6, 2  # what one search returns, shared by all four strategies
+CHOOSING = 12  # passages shown to the step-by-step strategy when it picks its next action
 MAX_CLAIMS, MAX_ENQUIRIES, MAX_ACTIONS = 6, 5, 6
 ROUND_CALLS = 1 + MAX_CLAIMS + 2 + 1  # findings, checks, the challenger's two, the report
 OUT_OF_BUDGET = "The model budget was used up"
@@ -115,9 +118,9 @@ Never quote or cite from memory. If the material cannot answer something, say so
 A claim says what its passage establishes, never what a document fails to say.
 Answer by calling the function you are given."""
 
-ARJUN = RULES + "\nYou are Arjun, the investigator."
-KAVYA = RULES + """
-You are Kavya, an independent challenger. Do your own searching. Do not invent objections:
+INVESTIGATOR = RULES + "\nYou are the investigator."
+CHALLENGER = RULES + """
+You are an independent challenger. Do your own searching. Do not invent objections:
 if a claim holds, leave it alone."""
 
 
@@ -139,7 +142,7 @@ class Deps:
         return (state["budget"]["model_calls"]
                 - (used["model_calls"] - used["failed_model_calls"]))
 
-    def ask(self, state: dict, tool: dict, prompt: str, system: str = ARJUN) -> dict:
+    def ask(self, state: dict, tool: dict, prompt: str, system: str = INVESTIGATOR) -> dict:
         """The arguments of the model's call, or nothing once the budget is used up."""
         if self.remaining(state) <= 0:
             return {}  # the graph goes on to its report instead of stopping for good
@@ -160,6 +163,14 @@ class Deps:
             return step(action, why, store=self.store, **details)
 
 
+def only_an_id(query: str, judgments) -> str | None:
+    """The judgment a query names, when the query is nothing but its ID."""
+    words = [w for w in re.split(r"[\s\[\]()\"',;]+", str(query))
+             if w and w.lower() not in ("judgment", "case", "document", "id")]
+    name = words[0].split("@")[0] if len(words) == 1 else ""
+    return name if name in judgments else None
+
+
 def searches_used(state: dict) -> int:
     return sum(entry.get("searches", 0) for entry in state.get("history", []))
 
@@ -175,6 +186,11 @@ def shown(evidence: dict, limit: int = SHOWN) -> str:
     items = [e for e in evidence.values() if e not in context]
     given = [e for e in items if e["found_by"] in ("seed", "offered")]
     rest = [e for e in items if e not in given][::-1]
+    # The best passage of every search before the second best of any, newest search first.
+    rank, order = {}, {}
+    for item in reversed(rest):
+        rank[item["evidence_id"]] = order[item["found_by"]] = order.get(item["found_by"], -1) + 1
+    rest.sort(key=lambda e: rank[e["evidence_id"]])
     above = "".join(f"[{e['evidence_id']}] {e['document_id']}: the text is given with the "
                     "question. Cite it for what a party says or the record shows.\n"
                     for e in context)
@@ -294,8 +310,13 @@ def nodes(deps: Deps) -> dict:
         return {"plan": enquiries, "enquiries": enquiries, "history": [deps.note(
             "planned", "search the most important issues first", found=len(enquiries))]}
 
-    def look_up(retriever, enquiry: dict, follow: int = 2) -> tuple[dict, dict, list]:
-        """One search, plus the cases the best passages cite."""
+    def look_up(retriever, enquiry: dict, follow: int = 2, have: set = frozenset(),
+                about: str = "") -> tuple[dict, dict, list]:
+        """One search, plus the cases the best passages cite.
+
+        A search for a document ID finds unrelated cases, so that opens the best
+        unread part of the judgment instead.
+        """
         found, cited, missing = {}, {}, []
         with deps.lock:  # parallel branches share the database and index
             if enquiry.get("resource") == "matter_documents":
@@ -305,7 +326,12 @@ def nodes(deps: Deps) -> dict:
                     found[item["evidence_id"]] = item
                 return found, cited, missing
             try:
-                hits = retriever.search(enquiry["query"], limit=3)
+                if only := only_an_id(enquiry["query"], retriever.library.judgments):
+                    item = retriever.within(only, about or enquiry.get("issue") or "", set(have))
+                    hits = [{**item, "found_by": enquiry["query"]}] if item else []
+                else:
+                    hits = retriever.search(enquiry["query"], limit=HITS,
+                                            per_document=PER_JUDGMENT)
             except LibraryError:
                 return found, cited, missing
             for item in hits:
@@ -331,7 +357,7 @@ def nodes(deps: Deps) -> dict:
         query = str(enquiry.get("query", "")).strip()
         if not query or used <= 0:
             return {}
-        found, cited, missing = look_up(deps.retriever, enquiry)
+        found, cited, missing = look_up(deps.retriever, enquiry, about=enquiry.get("issue", ""))
         return {"evidence": found, "citations": cited, "unavailable": missing,
                 "history": [deps.note(
                     "searched", enquiry.get("why") or "answer an open issue",
@@ -353,7 +379,7 @@ def nodes(deps: Deps) -> dict:
         done = "\n".join(f"- {h['did']}: {h.get('outcome') or 'found something new'}"
                          for h in earlier)
         answer = deps.ask(state, ACTION, (
-            f"{brief(state)}\n\nPassages so far:\n{shown(state['evidence'], 8)}\n\n"
+            f"{brief(state)}\n\nPassages so far:\n{shown(state['evidence'], CHOOSING)}\n\n"
             f"Citations you can follow: {cited or 'none'}\nMatter documents: {documents}\n"
             f"Claims checked earlier:\n{listed(state.get('claims', []))}\n"
             f"Already done (do not repeat these):\n{done or 'nothing yet'}\n"
@@ -368,7 +394,8 @@ def nodes(deps: Deps) -> dict:
         if repeated or action == "finish":
             pass  # a repeat is refused in code: it could only find the same thing
         elif action == "search" and argument:
-            found, links, missing = look_up(deps.retriever, {"query": argument})
+            found, links, missing = look_up(deps.retriever, {"query": argument},
+                                            have=set(state["evidence"]), about=asked(state))
             searches = 1
         elif action == "follow_citation":
             cases = state.get("citations", {})
@@ -497,11 +524,12 @@ def nodes(deps: Deps) -> dict:
     def challenger_search(state):
         answer = deps.ask(state, ENQUIRIES, (
             f"Question: {asked(state)}\nConclusion: {state['findings'].get('conclusion')}\n"
-            f"Claims:\n{listed(state['claims'])}\nGive up to 3 searches."), system=KAVYA)
+            f"Claims:\n{listed(state['claims'])}\nGive up to 3 searches."), system=CHALLENGER)
         reader = deps.challenger or deps.retriever
         found, history, missing = {}, [], []
         for query in answer.get("queries", [])[:3]:
-            hits, _, absent = look_up(reader, {"query": str(query)})
+            hits, _, absent = look_up(reader, {"query": str(query)}, have=set(state["evidence"]),
+                                      about=asked(state))
             found.update(hits)
             missing += absent
             history.append(deps.note("challenger searched", "look for what cuts against the claims",
@@ -512,7 +540,7 @@ def nodes(deps: Deps) -> dict:
         answer = deps.ask(state, CHALLENGE, (
             f"Question: {asked(state)}\nConclusion: {state['findings'].get('conclusion')}\n"
             f"Claims:\n{listed(state['claims'])}\n\nPassages:\n{shown(state['evidence'])}"),
-            system=KAVYA)
+            system=CHALLENGER)
         objections = []
         for objection in answer.get("objections", []):
             quote = str(objection.get("quote", ""))
@@ -537,6 +565,8 @@ def nodes(deps: Deps) -> dict:
             return False, OUT_OF_BUDGET
         contradicted = [c for c in state["claims"] if c["status"] == "contradicted"]
         if not (contradicted or state.get("enquiries") or problems(state)):
+            if not state["claims"]:
+                return False, "No claim was put forward, so nothing was checked"
             return False, "Every claim passed the check and nothing called for more searching"
         if state["rounds"] >= state["budget"]["rounds"]:
             return False, "The limit on rounds of re-investigation was reached"

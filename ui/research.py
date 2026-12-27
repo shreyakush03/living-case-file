@@ -8,14 +8,15 @@ import pandas as pd
 import streamlit as st
 
 from evals import research_benchmark as benchmark
-from lcf.config import DATA_ROOT, Settings
+from lcf.config import DATA_ROOT, Settings, model_folder
 from lcf.library import read_jsonl
 
 from . import client
+from .results import ink
 
 STRATEGIES = {
     "auto": "Let the investigator decide",
-    "challenger": "Investigator and challenger (Arjun and Kavya)",
+    "challenger": "Investigator and challenger",
     "react": "Iterative (decides each next step)",
     "plan_execute": "Plan, then investigate each issue",
     "retrieve_verify": "Search once, answer, verify (baseline)",
@@ -23,7 +24,7 @@ STRATEGIES = {
 ROUTES = {
     "record": "It decided the matter documents answer this, and checked that answer.",
     "research": "It decided this needs research in the judgments, one step at a time.",
-    "contested": "It decided this is disputed, so Kavya challenges what Arjun finds.",
+    "contested": "It decided this is disputed, so a second agent challenges the findings.",
     "outside": "It decided this is not about the matter or the supplied judgments."}
 PROFILES = {"plain": "Plain text", "metadata": "Enriched with metadata"}
 STATUS = {"supported": ("Verified", "green"), "contradicted": ("Contradicted", "red"),
@@ -67,19 +68,19 @@ def show_claim(claim: dict) -> None:
 
 
 def show_debate(work: dict) -> None:
-    """Arjun's findings, Kavya's challenges, and what changed."""
-    st.subheader("Arjun and Kavya")
+    """The investigator's findings, the challenges to them, and what changed."""
+    st.subheader("Investigator and challenger")
     rounds = work.get("previous_findings") or []
     for number, earlier in enumerate(rounds, 1):
-        with st.expander(f"Arjun's findings, round {number} (later revised)"):
+        with st.expander(f"Findings, round {number} (later revised)"):
             st.text(earlier.get("conclusion", ""))
             for claim in earlier.get("claims", []):
                 show_claim(claim)
     if current := (work.get("findings") or {}).get("conclusion"):
-        st.markdown(f"**Arjun's {'revised' if rounds else 'first'} position**")
+        st.markdown(f"**{'Revised' if rounds else 'First'} position**")
         st.text(current)
     challenges = [h for h in work.get("history") or [] if h["action"] == "challenged"]
-    st.markdown(f"**Kavya's challenges** (reviewed {len(challenges)} "
+    st.markdown(f"**Challenges** (reviewed {len(challenges)} "
                 f"time{'s' if len(challenges) != 1 else ''})")
     for item in work.get("objections") or []:
         st.text(f"• {item.get('problem', '')}")
@@ -87,7 +88,7 @@ def show_debate(work: dict) -> None:
             found = "quotation found" if item.get("quote_found") else "quotation NOT found"
             st.caption(f"{found}: “{safe(item['quote'])}”")
     if challenges and not work.get("objections"):
-        st.caption("In the last review she raised no objection.")
+        st.caption("The last review raised no objection.")
 
 
 def show_workings(work: dict) -> None:
@@ -222,8 +223,8 @@ def new_investigation(actor) -> None:
     own = ""
     if chosen == "own":
         own = st.text_area("Your question", key="ai-own",
-                           placeholder="Who is leading this matter? Can Aster still claim after "
-                                       "signing the certificate?")
+                           placeholder="Who is leading this matter? What do the two sides "
+                                       "disagree about?")
         st.caption("It decides how much work the question needs. It can only use this matter's "
                    "documents and the supplied judgments.")
     else:
@@ -261,7 +262,7 @@ def evidence_and_findings(actor) -> None:
     with st.form("ai-evidence", clear_on_submit=True):
         st.markdown("**New evidence**")
         name = st.text_input("Short name (small letters and dashes; use the same name for a "
-                             "corrected version)", placeholder="matter-a-letter")
+                             "corrected version)", placeholder="letter-from-client")
         text = st.text_area("Text of the document")
         if st.form_submit_button("Add it to the matter"):
             taken = client.call("POST", f"/matters/{matter}/evidence", {
@@ -360,12 +361,18 @@ def bar(rows: list[dict], measure: str, colour: str):
         tooltip=[alt.Tooltip("Strategy:N"), alt.Tooltip("value:Q", title=title, format=form),
                  alt.Tooltip("Runs:Q", title="Runs averaged")])
     bars = base.mark_bar(size=14, cornerRadiusEnd=4, color=colour)
-    labels = base.mark_text(align="left", dx=5).encode(text=alt.Text("value:Q", format=form))
-    return (bars + labels).properties(height=alt.Step(26), title=alt.Title(title, subtitle=note))
+    labels = base.mark_text(align="left", dx=5, color=ink()).encode(text=alt.Text("value:Q", format=form))
+    return (bars + labels).properties(height=alt.Step(26), title=alt.Title(title, subtitle=note, subtitleColor=ink()))
 
 
 def benchmark_screen(actor) -> None:
-    model = Settings.from_env().model
+    # The saved runs may come from another model than the one the app is using now.
+    saved = sorted(p.name for p in benchmark.OUT.glob("*") if p.is_dir())
+    current = Settings.from_env().model
+    model = current if not saved or model_folder(current) in saved else saved[0]
+    if len(saved) > 1:
+        model = st.selectbox("Model", saved, key="benchmark-model", index=saved.index(
+            model_folder(current)) if model_folder(current) in saved else 0)
     summary = benchmark.summarise(model)
     st.caption("Every number comes from a saved run, scored after it ended. The reference has "
                "3 checked claims per question and each setup runs once, so small differences "
@@ -380,7 +387,7 @@ def benchmark_screen(actor) -> None:
         if state.get("status") in BUSY:
             st.info(f"Running: {state.get('now', 'about to start')}")
             st.button("Refresh")
-        elif summary["missing"]:
+        elif summary["missing"] and model_folder(model) == model_folder(current):
             if state.get("status") == "paused":
                 st.warning(f"Stopped at {state['now']}, probably by the daily quota. Start again "
                            "after 1:30 PM and it carries on.")
@@ -399,7 +406,7 @@ def benchmark_screen(actor) -> None:
     charts = [c for m in CHARTS if (c := bar(rows, m, "#338ced" if dark else "#257de0"))]
     for first in range(0, len(charts), 3):
         for column, chart in zip(st.columns(3), charts[first:first + 3]):
-            column.altair_chart(chart, width="stretch")
+            column.altair_chart(chart, width="stretch", alt="Average for each strategy")
     with st.expander("Averages as a table"):
         st.dataframe(rows, hide_index=True)
     if summary["verifier"]:

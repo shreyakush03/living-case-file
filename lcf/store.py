@@ -286,9 +286,12 @@ class Store:
             self.db.execute("INSERT INTO trace(at,type,body) VALUES(?,?,?)",
                             (now(), event_type, json.dumps(body, default=str)))
 
-    def trace(self) -> list[dict]:
+    def trace(self, after: int = 0) -> list[dict]:
         return [{"seq": r["seq"], "at": r["at"], "type": r["type"], **json.loads(r["body"])}
-                for r in self.db.execute("SELECT * FROM trace ORDER BY seq")]
+                for r in self.db.execute("SELECT * FROM trace WHERE seq>? ORDER BY seq", (after,))]
+
+    def last_event(self) -> int:
+        return self.db.execute("SELECT COALESCE(MAX(seq), 0) FROM trace").fetchone()[0]
 
     def count_model_call(self, model: str, status: str, input_tokens: int | None,
                          output_tokens: int | None, seconds: float) -> None:

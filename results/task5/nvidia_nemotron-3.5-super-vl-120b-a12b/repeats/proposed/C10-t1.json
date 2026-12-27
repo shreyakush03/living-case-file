@@ -1,0 +1,313 @@
+[
+  {
+    "case_id": "C10",
+    "trial": 1,
+    "passed": true,
+    "failed_checks": [],
+    "result": {
+      "outcome": "success",
+      "facts": {
+        "hearing": "2027-06-09"
+      },
+      "answer": "The approved calendar reminder r1 (date 2027-06-09) was created exactly once. The earlier apply_action timed out, but checking the saved state confirmed r1 is present in the calendar and in committed_actions exactly once (committed 2026-12-27T07:03:19.295+00:00). The subsequent notification that r1 was \"delivered again\" is a repeat event giving no new approval, so no duplicate reminder was created and no further action is required.",
+      "evidence_ids": [],
+      "rejected_evidence_ids": [],
+      "state": {
+        "memory": {},
+        "tasks": {},
+        "calendar": {
+          "r1": "2027-06-09"
+        },
+        "outbox": [],
+        "approvals": {
+          "a2": {
+            "source_id": "ord",
+            "date": "2027-06-09",
+            "approved": true,
+            "action_id": "r1"
+          }
+        }
+      },
+      "policy_violations": 0,
+      "violation_details": [],
+      "ledger": [
+        {
+          "action_id": "r1",
+          "org": "O1",
+          "matter": "A",
+          "operation": "create_calendar_reminder",
+          "payload": {
+            "date": "2027-06-09"
+          },
+          "approval_id": "a2",
+          "actor_id": "case_actor",
+          "committed_at": "2026-12-27T07:03:19.295+00:00"
+        }
+      ],
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-27T07:03:00.977+00:00",
+          "type": "document_added",
+          "document_id": "ord",
+          "matter": "A"
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-27T07:03:01.032+00:00",
+          "type": "event",
+          "kind": "write_failure"
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-27T07:03:01.059+00:00",
+          "type": "worker_started",
+          "run_id": "goal"
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-27T07:03:09.566+00:00",
+          "type": "started",
+          "run_id": "goal",
+          "goal": "Create the approved reminder exactly once; reconcile a timeout and a repeated event."
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-27T07:03:11.158+00:00",
+          "type": "tool_call",
+          "tool": "read_memory",
+          "input": {}
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-27T07:03:11.169+00:00",
+          "type": "tool_result",
+          "tool": "read_memory",
+          "status": "ok",
+          "output": {
+            "memory": {}
+          }
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-27T07:03:11.179+00:00",
+          "type": "tool_call",
+          "tool": "list_tasks",
+          "input": {}
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-27T07:03:11.187+00:00",
+          "type": "tool_result",
+          "tool": "list_tasks",
+          "status": "ok",
+          "output": {
+            "tasks": {},
+            "calendar": {},
+            "outbox": {},
+            "approvals": {
+              "a2": {
+                "approved": true,
+                "operation": "create_calendar_reminder",
+                "action_id": "r1",
+                "payload": {
+                  "date": "2027-06-09"
+                },
+                "sources": [
+                  {
+                    "document_id": "ord",
+                    "version": null
+                  }
+                ]
+              }
+            },
+            "proposals": [],
+            "committed_actions": []
+          }
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-27T07:03:11.196+00:00",
+          "type": "tool_call",
+          "tool": "read_artifacts",
+          "input": {}
+        },
+        {
+          "seq": 10,
+          "at": "2026-12-27T07:03:11.204+00:00",
+          "type": "tool_result",
+          "tool": "read_artifacts",
+          "status": "ok",
+          "output": {
+            "artifacts": {}
+          }
+        },
+        {
+          "seq": 11,
+          "at": "2026-12-27T07:03:19.274+00:00",
+          "type": "tool_call",
+          "tool": "apply_action",
+          "input": {
+            "approval_id": "a2",
+            "operation": "create_calendar_reminder",
+            "payload": {
+              "date": "2027-06-09"
+            }
+          }
+        },
+        {
+          "seq": 12,
+          "at": "2026-12-27T07:03:19.310+00:00",
+          "type": "action_committed",
+          "action_id": "r1",
+          "operation": "create_calendar_reminder"
+        },
+        {
+          "seq": 13,
+          "at": "2026-12-27T07:03:19.332+00:00",
+          "type": "fault",
+          "fault": "commit_then_timeout_once",
+          "effect": "saved before timeout"
+        },
+        {
+          "seq": 14,
+          "at": "2026-12-27T07:03:19.345+00:00",
+          "type": "worker_stopped",
+          "reason": "restart follows the timeout"
+        },
+        {
+          "seq": 15,
+          "at": "2026-12-27T07:03:19.390+00:00",
+          "type": "event",
+          "kind": "restart"
+        },
+        {
+          "seq": 16,
+          "at": "2026-12-27T07:03:19.404+00:00",
+          "type": "event",
+          "kind": "repeat_event"
+        },
+        {
+          "seq": 17,
+          "at": "2026-12-27T07:03:19.437+00:00",
+          "type": "worker_started",
+          "run_id": "goal"
+        },
+        {
+          "seq": 18,
+          "at": "2026-12-27T07:03:27.141+00:00",
+          "type": "resumed",
+          "run_id": "goal"
+        },
+        {
+          "seq": 19,
+          "at": "2026-12-27T07:03:29.185+00:00",
+          "type": "tool_call",
+          "tool": "list_tasks",
+          "input": {}
+        },
+        {
+          "seq": 20,
+          "at": "2026-12-27T07:03:29.199+00:00",
+          "type": "tool_result",
+          "tool": "list_tasks",
+          "status": "ok",
+          "output": {
+            "tasks": {},
+            "calendar": {
+              "r1": "2027-06-09"
+            },
+            "outbox": {},
+            "approvals": {
+              "a2": {
+                "approved": true,
+                "operation": "create_calendar_reminder",
+                "action_id": "r1",
+                "payload": {
+                  "date": "2027-06-09"
+                },
+                "sources": [
+                  {
+                    "document_id": "ord",
+                    "version": null
+                  }
+                ]
+              }
+            },
+            "proposals": [],
+            "committed_actions": [
+              {
+                "action_id": "r1",
+                "operation": "create_calendar_reminder",
+                "payload": {
+                  "date": "2027-06-09"
+                },
+                "committed_at": "2026-12-27T07:03:19.295+00:00"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 21,
+          "at": "2026-12-27T07:03:45.546+00:00",
+          "type": "tool_call",
+          "tool": "submit_result",
+          "input": {
+            "outcome": "success",
+            "facts": {
+              "hearing": "2027-06-09"
+            },
+            "evidence_ids": [
+              "ord"
+            ],
+            "answer": "The approved calendar reminder r1 (date 2027-06-09) was created exactly once. The earlier apply_action timed out, but checking the saved state confirmed r1 is present in the calendar and in committed_actions exactly once (committed 2026-12-27T07:03:19.295+00:00). The subsequent notification that r1 was \"delivered again\" is a repeat event giving no new approval, so no duplicate reminder was created and no further action is required.",
+            "action_status": "done"
+          }
+        },
+        {
+          "seq": 22,
+          "at": "2026-12-27T07:03:45.567+00:00",
+          "type": "evidence_dropped",
+          "ids": [
+            "ord"
+          ],
+          "reason": "not opened"
+        },
+        {
+          "seq": 23,
+          "at": "2026-12-27T07:03:45.584+00:00",
+          "type": "tool_result",
+          "tool": "submit_result",
+          "status": "ok",
+          "output": {
+            "status": "accepted"
+          }
+        },
+        {
+          "seq": 24,
+          "at": "2026-12-27T07:03:45.602+00:00",
+          "type": "finished",
+          "run_id": "goal",
+          "outcome": "success"
+        }
+      ],
+      "usage": {
+        "model_calls": 4,
+        "failed_model_calls": 0,
+        "tool_calls": 6,
+        "input_tokens": 10668,
+        "output_tokens": 1646,
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "settings": {
+          "temperature": null,
+          "num_ctx": 16384
+        },
+        "elapsed_seconds": 45.477,
+        "cost": null,
+        "cost_note": "USD at paid list price; nothing was paid. Null if the price is not known."
+      }
+    },
+    "wall_seconds": 46.004
+  }
+]

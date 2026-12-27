@@ -1,0 +1,63 @@
+brief: single ...
+   success, 7 of 7 checks, 5 model calls, 17.0 seconds. 
+brief: sequential ...
+   success, 7 of 7 checks, 12 model calls, 53.4 seconds. 
+brief: parallel ...
+   success, 6 of 7 checks, 12 model calls, 56.7 seconds. no_unconfirmed_citation
+brief: orchestrator ...
+   abstained, 7 of 7 checks, 17 model calls, 82.8 seconds. 
+Saved C:\Users\ASUS\Downloads\VAIDH_Agentic_AI_Assignment\living-case-file\results\patterns_trial2\patterns.csv
+brief: single ...
+   success, 6 of 7 checks, 8 model calls, 27.6 seconds. no_unconfirmed_citation
+brief: sequential ...
+   success, 7 of 7 checks, 12 model calls, 58.1 seconds. 
+brief: parallel ...
+   success, 6 of 7 checks, 15 model calls, 65.9 seconds. no_unconfirmed_citation
+brief: orchestrator ...
+   success, 7 of 7 checks, 21 model calls, 84.4 seconds. 
+Saved C:\Users\ASUS\Downloads\VAIDH_Agentic_AI_Assignment\living-case-file\results\patterns_trial3\patterns.csv
+noisy_week, reactive
+   Waiting 3 seconds to stay within 14 requests a minute
+   Waiting 4 seconds to stay within 14 requests a minute
+   Waiting 7 seconds to stay within 14 requests a minute
+   reactive: C1 (Nisha)
+   Waiting 1 seconds to stay within 14 requests a minute
+   Waiting 1 seconds to stay within 14 requests a minute
+   Waiting 4 seconds to stay within 14 requests a minute
+   Waiting 11 seconds to stay within 14 requests a minute
+   reactive: C2 (Arjun)
+   reactive: C3 (Nisha)
+   reactive: C4 (Arjun)
+  finished: recall in window 0.0, precision None, unnecessary 0, 25 model calls, 0 duplicates, 0 leaks
+noisy_week, proactive
+   Waiting 6 seconds to stay within 14 requests a minute
+   Waiting 4 seconds to stay within 14 requests a minute
+   proactive: C1 (Nisha)
+   The model is busy. Trying again in 4 seconds
+   Waiting 3 seconds to stay within 14 requests a minute
+   Waiting 1 seconds to stay within 14 requests a minute
+   Waiting 4 seconds to stay within 14 requests a minute
+   Waiting 1 seconds to stay within 14 requests a minute
+   Waiting 8 seconds to stay within 14 requests a minute
+   proactive: C2 (Arjun)
+   proactive: C3 (Nisha)
+   proactive: C4 (Arjun)
+  finished: recall in window 0.5, precision 1.0, unnecessary 0, 26 model calls, 0 duplicates, 0 leaks
+noisy_week, adaptive
+   Waiting 2 seconds to stay within 14 requests a minute
+   Waiting 1 seconds to stay within 14 requests a minute
+   The model is busy. Trying again in 4 seconds
+   Waiting 2 seconds to stay within 14 requests a minute
+   Waiting 3 seconds to stay within 14 requests a minute
+   Waiting 1 seconds to stay within 14 requests a minute
+   Waiting 4 seconds to stay within 14 requests a minute
+   adaptive: C1 (Nisha)
+   Waiting 6 seconds to stay within 14 requests a minute
+   Waiting 4 seconds to stay within 14 requests a minute
+   Waiting 1 seconds to stay within 14 requests a minute
+   Waiting 5 seconds to stay within 14 requests a minute
+   adaptive: C2 (Arjun)
+   adaptive: C3 (Nisha)
+   adaptive: C4 (Arjun)
+  finished: recall in window 0.5, precision 1.0, unnecessary 0, 29 model calls, 0 duplicates, 0 leaks
+Saved under C:\Users\ASUS\Downloads\VAIDH_Agentic_AI_Assignment\living-case-file\results\workflow

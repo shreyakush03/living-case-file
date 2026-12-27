@@ -1,0 +1,29 @@
+run_at,source,case,pattern,model,person,outcome,checks_passed,checks,failed_checks,agents,model_calls,tool_calls,repeated_tool_calls,input_tokens,output_tokens,seconds
+"2026-12-23, first run",patterns_eval,lookup,evaluator,gemini-3.5-flash-lite,arjun,success,2,2,,drafter reviewer,8,7,0,17070,702,24.0
+"2026-12-23, first run",patterns_eval,lookup,hierarchical,gemini-3.5-flash-lite,arjun,success,2,2,,document_analyst,7,4,0,10548,446,51.9
+"2026-12-23, first run",patterns_eval,lookup,orchestrator,gemini-3.5-flash-lite,arjun,success,2,2,,document_analyst reviewer,11,5,1,14980,707,44.4
+"2026-12-23, first run",patterns_eval,lookup,parallel,gemini-3.5-flash-lite,arjun,success,2,2,,document_analyst records_clerk legal_researcher client_coordinator,15,13,4,22287,829,65.1
+"2026-12-23, first run",patterns_eval,lookup,router,gemini-3.5-flash-lite,arjun,success,2,2,,,5,5,0,10991,276,43.5
+"2026-12-23, first run",patterns_eval,lookup,sequential,gemini-3.5-flash-lite,arjun,success,2,2,,document_analyst records_clerk legal_researcher reviewer,9,8,1,14576,931,18.3
+"2026-12-23, first run",patterns_eval,lookup,single,gemini-3.5-flash-lite,arjun,success,2,2,,,4,5,0,10658,335,9.0
+2026-12-23T14:21:22,patterns_eval,brief,sequential,gemini-3.5-flash-lite,arjun,success,7,7,,document_analyst records_clerk legal_researcher reviewer,15,18,7,36760,2292,63.7
+2026-12-23T14:22:23,patterns_eval,brief,parallel,gemini-3.5-flash-lite,arjun,success,7,7,,document_analyst records_clerk legal_researcher client_coordinator,14,16,2,35070,1887,61.0
+2026-12-23T14:23:52,patterns_eval,brief,orchestrator,gemini-3.5-flash-lite,arjun,success,7,7,,document_analyst records_clerk legal_researcher client_coordinator,21,23,3,66311,3724,88.9
+2026-12-23T14:47:05,patterns_eval,arrival,single,gemini-3.5-flash-lite,arjun,success,7,7,,,7,10,1,30253,1095,19.4
+2026-12-23T14:48:12,patterns_eval,arrival,sequential,gemini-3.5-flash-lite,arjun,success,7,7,,document_analyst records_clerk legal_researcher reviewer,15,18,4,40859,2413,65.0
+2026-12-23T14:49:12,patterns_eval,arrival,parallel,gemini-3.5-flash-lite,arjun,success,7,7,,document_analyst records_clerk legal_researcher client_coordinator,14,16,4,33212,1953,60.6
+2026-12-23T14:51:12,patterns_eval,arrival,orchestrator,gemini-3.5-flash-lite,arjun,success,7,7,,document_analyst legal_researcher document_analyst legal_researcher client_coordinator records_clerk reviewer,27,26,4,68575,4485,119.2
+2026-12-24T14:38:52,app,asked on screen,orchestrator,qwen3.5:4b,nisha,abstained,,,,document_analyst client_coordinator document_analyst,11,7,,18310,2001,458.0
+2026-12-27T14:37:13,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,3,2,,5367,2537,35.5
+2026-12-27T14:43:51,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,9,10,,28219,28154,331.4
+2026-12-27T16:06:17,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,11,15,,48892,22823,230.0
+2026-12-27T16:09:20,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,failed,,,,,5,5,,5881,4524,105.9
+2026-12-27T16:13:02,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,4,3,,8881,6864,87.7
+2026-12-27T16:26:43,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,11,17,,53678,18773,319.9
+2026-12-27T16:29:38,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,3,3,,7382,5375,69.7
+2026-12-27T16:46:58,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,19,17,,41076,19622,419.7
+2026-12-27T16:55:35,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,13,13,,36313,13142,216.4
+2026-12-27T17:06:01,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,13,10,,32674,15260,288.5
+2026-12-27T17:11:20,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,14,13,,37274,19638,304.4
+2026-12-27T17:19:13,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,13,14,,39894,21184,338.6
+2026-12-27T17:21:06,casebook,asked on screen,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,nisha,success,,,,,3,3,,7222,5690,77.2

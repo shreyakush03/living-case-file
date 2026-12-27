@@ -1,0 +1,16 @@
+run_at,source,case,pattern,model,person,outcome,checks_passed,checks,failed_checks,agents,model_calls,tool_calls,repeated_tool_calls,input_tokens,output_tokens,seconds
+2026-12-27T13:47:37,patterns_eval,brief,single,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,abstained,7,7,,,5,13,1,31776,5202,101.8
+2026-12-27T13:50:53,patterns_eval,brief,sequential,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,abstained,7,7,,document_analyst records_clerk legal_researcher reviewer,13,21,3,79470,14893,195.9
+2026-12-27T13:54:05,patterns_eval,brief,parallel,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,6,7,states_both_amounts,document_analyst records_clerk legal_researcher client_coordinator,17,26,6,92527,15753,191.4
+2026-12-27T14:53:59,patterns_eval,brief,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,failed,3,7,finished cites_an_opened_judgment says_what_is_missing gives_next_steps,evidence law,8,13,0,25520,6195,598.9
+2026-12-27T14:54:37,patterns_eval,lookup,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,2,2,,evidence,3,1,0,5708,2319,27.9
+2026-12-27T14:54:53,patterns_eval,lookup,single,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,2,2,,,3,5,0,10550,1158,16.3
+2026-12-27T14:56:25,patterns_eval,lookup,sequential,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,2,2,,document_analyst records_clerk legal_researcher reviewer,9,9,3,25594,5570,91.5
+2026-12-27T14:58:23,patterns_eval,lookup,parallel,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,2,2,,document_analyst records_clerk legal_researcher client_coordinator,13,16,5,35131,8539,117.4
+2026-12-27T15:05:25,patterns_eval,arrival,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,7,7,,evidence law evidence law evidence evidence check check,20,22,9,61579,43766,417.8
+2026-12-27T15:07:54,patterns_eval,arrival,single,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,5,7,cites_both_sides no_unconfirmed_citation,,12,19,1,124775,8863,148.1
+2026-12-27T15:13:24,patterns_eval,arrival,sequential,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,abstained,6,7,states_both_amounts,document_analyst records_clerk legal_researcher reviewer,27,37,8,398277,20099,330.2
+2026-12-27T15:15:35,patterns_eval,arrival,parallel,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,abstained,6,7,states_both_amounts,document_analyst records_clerk legal_researcher client_coordinator,12,17,5,37846,12252,130.3
+2026-12-27T15:55:18,patterns_eval,brief,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,7,7,,evidence law,9,11,0,29235,16129,324.2
+2026-12-27T15:55:48,patterns_eval,lookup,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,2,2,,evidence,3,1,0,5693,1810,19.9
+2026-12-27T16:01:04,patterns_eval,arrival,dynamic,nvidia/nemotron-3.5-super-vl-120b-a12b,arjun,success,7,7,,evidence law check,10,12,2,31324,27556,308.2

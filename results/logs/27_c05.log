@@ -1,0 +1,18 @@
+c05_proposed: C05 trial 1
+C05 1 PASS
+  PASS
+c05_improved: C05 trial 1
+C05 1 FAIL
+  FAIL 
+c05_proposed: C05 trial 2
+C05 1 PASS
+  PASS
+c05_improved: C05 trial 2
+C05 1 PASS
+  PASS
+c05_proposed: C05 trial 3
+C05 1 PASS
+  PASS
+c05_improved: C05 trial 3
+C05 1 PASS
+  PASS

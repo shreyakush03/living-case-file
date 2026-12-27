@@ -66,6 +66,9 @@ class Api(unittest.TestCase):
         self.folder = Path(folder)
         old = os.environ.get("LCF_API_TOKEN")
         os.environ["LCF_API_TOKEN"] = TOKEN
+        from_file = mock.patch("lcf.config._from_file", set())  # .env must not replace the test's token
+        from_file.start()
+        self.addCleanup(from_file.stop)
         self.addCleanup(lambda: os.environ.update(LCF_API_TOKEN=old or ""))
         self.model, self.events = Model(), []
         app = create_app(self.folder, lambda: self.model,
@@ -180,6 +183,7 @@ class Benchmarking(unittest.TestCase):
     def test_a_run_is_scored_through_the_api_without_exposing_the_reference(self):
         from test_evaluator import Scripted
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder, \
+                mock.patch("lcf.config._from_file", set()), \
                 mock.patch.dict(os.environ, {"LCF_API_TOKEN": TOKEN}):
             app = create_app(Path(folder), Scripted, lambda event: True)
             with TestClient(app, headers={"X-API-Token": TOKEN}) as client:

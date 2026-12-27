@@ -10,7 +10,24 @@ CONTEXT = 500
 FOOTNOTE = r"[^a-zA-Z0-9]+\d{1,3}\s+\(\d{4}\)[^\n]{0,200}\n\s*\n[^a-zA-Z0-9]*"
 
 
+# A PDF can store these letters as one joined character. A model writes them apart.
+JOINED = {"ffi": "\ufb03", "ffl": "\ufb04", "ff": "\ufb00", "fi": "\ufb01", "fl": "\ufb02"}
+
 LEFT_OUT = 600  # the most characters a "..." may stand for
+
+
+def word_pattern(word: str) -> str:
+    """The word, with its letters apart or joined."""
+    return re.sub("|".join(JOINED), lambda m: f"(?:{m.group()}|{joined_forms(m.group())})",
+                  re.escape(word), flags=re.I)
+
+
+def joined_forms(letters: str) -> str:
+    """Every way a PDF may join these letters, such as f + fi for ffi."""
+    whole = [JOINED[letters.lower()]]
+    if letters.lower() in ("ffi", "ffl"):
+        whole += ["f" + JOINED["f" + letters[-1].lower()], JOINED["ff"] + letters[-1]]
+    return "|".join(whole)
 
 
 def spans(text: str, quote: str) -> list[tuple[int, int]]:
@@ -19,6 +36,8 @@ def spans(text: str, quote: str) -> list[tuple[int, int]]:
     A quotation may leave words out with "...". Every piece must then be there, in order
     and close together, and the span includes what was left out, so a reader sees it.
     """
+    for letters, joined in JOINED.items():
+        quote = quote.replace(joined, letters)
     pieces = [re.findall(r"[a-zA-Z0-9]+", part) for part in re.split(r"\.\s?\.\s?\.|\u2026", quote)]
     pieces = [words for words in pieces if words]
     if not pieces or any(len(words) < 4 for words in pieces):
@@ -26,7 +45,7 @@ def spans(text: str, quote: str) -> list[tuple[int, int]]:
     gap = rf"(?:{FOOTNOTE}|[^a-zA-Z0-9]+)"
     pattern = (r"(?<![a-zA-Z0-9])"
                + rf"(?![a-zA-Z0-9])[\s\S]{{1,{LEFT_OUT}}}?(?<![a-zA-Z0-9])".join(
-                   gap.join(map(re.escape, words)) for words in pieces)
+                   gap.join(map(word_pattern, words)) for words in pieces)
                + r"(?![a-zA-Z0-9])")
     return [found.span() for found in re.finditer(pattern, text, re.I)]
 

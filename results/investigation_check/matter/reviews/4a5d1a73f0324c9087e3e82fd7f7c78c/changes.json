@@ -1,0 +1,11 @@
+[
+  {
+    "finding_id": "3e31b728-4",
+    "before": "Horizon Assemblies asserts that payment was completed in full with INR 480,000 paid on 28 March 2026 under payment reference TXN-CEDAR-17, and that the no-dues certificate was signed voluntarily.",
+    "after": "Horizon Assemblies asserts that payment was completed in full with INR 480,000 paid on 30 March 2026 under payment reference TXN-CEDAR-17.",
+    "outcome": "revised",
+    "what_changed": "Horizon Assemblies updated its payment date from 28 March 2026 to 30 March 2026 under the same reference TXN-CEDAR-17.",
+    "because_of": "matter-a-response:v2",
+    "why_rechecked": "Its source was replaced by matter-a-response:v2"
+  }
+]

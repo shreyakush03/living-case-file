@@ -70,6 +70,9 @@ class Living(unittest.TestCase):
         env = mock.patch.dict(os.environ, {"LCF_API_TOKEN": TOKEN})
         env.start()
         self.addCleanup(env.stop)
+        from_file = mock.patch("lcf.config._from_file", set())  # .env must not replace the test's token
+        from_file.start()
+        self.addCleanup(from_file.stop)
         app = create_app(self.folder, Script, lambda e: self.events.append(e) or True)
         self.client = TestClient(app, headers={"X-API-Token": TOKEN})
         self.client.__enter__()
