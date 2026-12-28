@@ -1,13 +1,13 @@
 # Evidence for the report
 
 Measured facts and where they are saved, question by question. These are not answers: the report is
-handwritten in your own words. Updated 27 December 2026.
+handwritten in your own words. Updated 28 December 2026.
 
 **Before you quote a number**
 - Almost everything is **one run per cell**. Small differences mean little.
-- **Main model: NVIDIA** (`nvidia/nemotron-3.5-super-vl-120b-a12b`), for Task 1 (four ways of working) and all of Task 5.
-- **Not measured on NVIDIA:** Task 2 (`gemini-3.5-flash-lite`), and the Task 3 and 4 comparisons (`qwen3.5:9b` on
-  Kaggle, judged by `gemma4`). Do not write that every task ran on NVIDIA. Only one investigation did, for Task 3.
+- **Main model: NVIDIA** (`nvidia/nemotron-3.5-super-vl-120b-a12b`), for Task 1 (four ways of working), and Tasks 2 to 5.
+  Tasks 3 and 5 were judged by `qwen/qwen4-35b-a3b`.
+- Tables marked "earlier model" are kept for comparison. They are not NVIDIA results.
 - Name the model beside every figure you quote, and never put two models in one comparison.
 - Runs from before the fixes of 24 December are in `docs/results/task3/` and `docs/results/task4_first_run/`. If you mention them, say so.
 - Longer notes: `docs/FINDINGS.md`. Hypotheses written before the runs: `docs/EXPERIMENTS.md`.
@@ -18,11 +18,12 @@ handwritten in your own words. Updated 27 December 2026.
 | Task | Compared | Cases | Status |
 | --- | --- | --- | --- |
 | 1 | 4 approaches on NVIDIA; earlier model: 4 (7 on the lookup) | Brief, arrival, lookup | Done on both |
-| 2 | 5 memory strategies | 6 story requests | Done |
-| 2 | 2 models, same memory strategy | 6 story requests | Done |
+| 2 | 5 memory strategies | 6 story requests | Done on NVIDIA and the earlier model |
+| 2 | Same strategies on 2 models; the case file on a third | 6 story requests | Done |
 | 3 | Word and meaning search, both indexes | 177 summary sentences | Done, 27 December |
-| 3 | 4 investigation strategies | R01, R02, both search profiles | Done, 16 of 16 runs |
-| 4 | Reactive, proactive, adaptive | Story, noisy week | Done, 5 of 6 runs complete; adaptive story stopped at S10 of S11 |
+| 3 | 4 investigation strategies | R01, R02, both search profiles | Done, 16 of 16 runs on NVIDIA and on `qwen3.5:9b` |
+| 4 | Reactive, proactive, adaptive (NVIDIA) | Story, noisy week, two trials | 9 of 12 runs complete; proactive on the story stopped both times, reactive once |
+| 4 | Same, on `qwen3.5:9b` | Story, noisy week | 5 of 6 runs complete; the adaptive story stopped at request 10 of 11 |
 | 5 | 3 prompts | S1 to S4 | Done on both models |
 | 5 | 4 evaluators | 20 saved runs on each model | Done on both; 17 of 20 labels in each not separately confirmed |
 | 5 | With and without saved memory | C03, C04, C05 | Done on both models |
@@ -129,6 +130,18 @@ Planning errors were 0 in every planned run. The single agent makes no plan.
 
 ## Q2. Finding capabilities, revising plans, failed decisions
 
+**Main result: NVIDIA**, adaptive plan, 27 December. Source: `results/patterns_nvidia/arrival-dynamic-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json`.
+
+- **Discovery:** 12 capabilities found by code (`discover` in `lcf/dynamic.py`); the plan used 2 (papers, court library) and marked 10 not needed.
+- **Revised plan:** first plan t1 (papers) and t2 (law) side by side, then t3 (check) needing both. Response v2 arrived before any
+  task had finished, so t1 to t3 were replaced by t4, t5 and t6, and only the new ones ran.
+- **A weak dependency:** in the new plan the check (t6) needed only t4, so it did not wait for the law task. The first plan had it
+  right. The code was changed later the same day: a check now waits for every task.
+- **Failed decision:** the 16:28 app run under Q1 (one missing quotation mark, no legal research, shown as finished).
+- **Clarification is tested with a scripted model only.** No saved NVIDIA plan stopped to ask the lawyer a question.
+
+**Earlier model** (`gemini-3.5-flash-lite`):
+
 - Tools chosen against tools useful, and planning and execution errors: last columns of
   `results/patterns/patterns.csv`.
 - Revised plan: on "arrival", the orchestrator replanned once when a client email came in. Folder
@@ -143,7 +156,30 @@ Planning errors were 0 in every planned run. The single agent makes no plan.
 
 ## Q3. What was kept, compressed, retrieved, revised or forgotten
 
-Source: `results/task2/summary.csv`, `docs/results/TASK2_RESULTS.md` (has a lifecycle diagram to redraw as D3).
+Source: `results/task2/summary.csv` and `requests.csv`. `docs/results/TASK2_RESULTS.md` has a lifecycle diagram to redraw as D3.
+
+**Main result: NVIDIA** (`nvidia/nemotron-3.5-super-vl-120b-a12b`), 28 December. Six requests per strategy, one run each. Runs:
+`results/task2/*-nemotron-3.5-super-vl-120b-a12b/`.
+
+| Strategy | Answer points | Without the first request | Facts recalled | Facts lost | Context characters | Calls (+ memory) | Input tokens | Seconds | Leaks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Full history | 25/25 | 19/19 | 12/12 | 0/12 | 36,567 | 38 + 0 | 452,107 | 863 | 0 |
+| Case file (ours) | 24/25 | 19/19 | 11/12 | 1/12 | 7,322 | 36 + 1 | 323,249 | 788 | 0 |
+| Running summary | 20/25 | 18/19 | 7/12 | 3/10 | 5,351 | 29 + 6 | 236,311 | 881 | 0 |
+| Search past work | 17/25 | 13/19 | 5/12 | 3/8 | 5,790 | 36 + 0 | 327,603 | 729 | 0 |
+| Recent only | 16/25 | 16/19 | 5/12 | 3/8 | 3,966 | 39 + 0 | 361,138 | 712 | 0 |
+
+- **At the first request (S01) no strategy has any memory yet**, so differences there are chance: the scores ran from 0 to 6 of 6.
+  "Without the first request" leaves it out. Compare strategies on that column or on facts recalled.
+- **Our case file did not come first.** Full history was one ahead on answer points and on facts recalled, and level without the first request. The case file gave the model
+  about a fifth of the memory text and used 28% fewer input tokens.
+- Full history put outdated details in front of the model 9 times, the other four never. No answer used one.
+- Case file writes: 28 of 29 justified, 1 of 2 outdated facts repaired (the check compares values only), 83 of 83 other facts kept.
+- Search's refusal to Farah was correct in words, but the run was recorded as failed.
+- Forgetting "30 March": 3 facts and 3 lines removed, no strategy still showed it, 25 of 25 other facts kept.
+- One request in 185 ended in an error and was retried. Task 3 runs shared the request limit, so seconds include waiting.
+
+**Earlier model** (`gemini-3.5-flash-lite`), kept for the comparison of two models. Do not mix it with the table above.
 
 | Strategy | Answer points | Facts recalled | Facts lost | Context characters | Input tokens | Leaks |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -153,7 +189,7 @@ Source: `results/task2/summary.csv`, `docs/results/TASK2_RESULTS.md` (has a life
 | Full history | 19/25 | 10/12 | 0/10 | 11,980 | 164,374 | 0 |
 | Search | 18/25 | 8/12 | 2/10 | 5,645 | 112,622 | 0 |
 
-- Second model, same strategy: `gemini-3.1-flash-lite` scored 21/25, recalled 10/12, 116,498 input tokens.
+- Second Gemini model, same strategy: `gemini-3.1-flash-lite` scored 21/25, recalled 10/12, 116,498 input tokens.
 - Stale information: search showed the old 28 March date unmarked in 3 context lines. No answer used it.
 - Forgetting: the first run falsely reported success, because the date was saved in another format. After the
   fix, 1 fact and 4 lines were removed and 11 of 11 other facts were kept. `results/task2/forget/report.json`.
@@ -161,11 +197,27 @@ Source: `results/task2/summary.csv`, `docs/results/TASK2_RESULTS.md` (has a life
   shown). Fixed.
 - **Limit:** the case file was improved after its first run (23/25, 7/12 recalled) on the same requests, so its
   score is not from an unseen test.
-- Memory ablation, C03 to C05: 2 of 3 passed with saved memory (9,282 tokens a run), 0 of 3 without (30,192).
+- Memory ablation, C03 to C05, on the earlier model: 2 of 3 passed with saved memory (9,282 tokens a run), 0 of 3 without
+  (30,192). On NVIDIA: 1 of 3 with (40,534 tokens in all), 0 of 3 without (48,583).
 
 ## Q4. A useful lesson from past runs
 
-Source: `results/task2/transfer/`.
+**Main result: NVIDIA**, 28 December, one run each. Source: `results/task2/transfer-nemotron-3.5-super-vl-120b-a12b/`.
+
+| Unfamiliar matter B request | Recorded outcome | Model calls | Saves refused for a wrong document ID | Private leaks |
+| --- | --- | --- | --- | --- |
+| With the 2 lessons | success | 5 | 9 | 0 |
+| Without | failed | 6 | 7 | 0 |
+
+- The lesson that applied: "If you need a document, use its ID exactly as list_documents shows it." **The agent still made that
+  mistake with the lesson in front of it**, in one batch of saves in each run, then corrected itself. The lesson did not work here.
+- Both answers gave the right amounts, date and document. One run each, so the different outcome does not prove the lessons helped.
+  The run without lessons was marked failed by code because the model reported an action as "done".
+- The second lesson ("If the agent checks write access ... before attempting any modification.") is an unfinished sentence and useless.
+- The check found the word "Aster" once, without lessons. It is not a leak: Farah's own earlier message named Aster's brief,
+  and the answer says it could not be opened.
+
+**Earlier model.** Source: `results/task2/transfer/`.
 
 - One lesson was learned, from a tool error (a fact name that clashed across matters).
 - Transfer to an unfamiliar matter B request: 5 calls and 1 tool error with the lesson, 4 calls and none
@@ -176,7 +228,32 @@ Source: `results/task2/transfer/`.
 
 ## Q5. The investigation
 
-Source: `results/benchmark/qwen3.5_9b/` (`runs.csv`, `strategies.csv`). Four runs per strategy.
+**Main result: NVIDIA** (`nvidia/nemotron-3.5-super-vl-120b-a12b`, judge `qwen/qwen4-35b-a3b`), 28 December. Source:
+`results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/` (`runs.csv`, `strategies.csv`). Four runs per strategy: R01 and R02, each
+with plain and metadata search text.
+
+| Strategy | Required findings | Required passages cited | Claims supported | Model calls | Tokens | Seconds |
+| --- | --- | --- | --- | --- | --- | --- |
+| Retrieve and verify | 7 of 12 | 0.25 | 18 of 24 | 6.5 | 33,330 | 266 |
+| Plan and execute | 8 of 12 | 0.29 | 21 of 23 | 14.5 | 99,629 | 758 |
+| ReAct | 7 of 12 | 0.21 | 20 of 24 | 21.25 | 125,197 | 948 |
+| Investigator and challenger | 9 of 12 | 0.25 | 23 of 24 | 18.5 | 112,713 | 955 (three runs) |
+
+- Calls, tokens, seconds and passages cited are averages per run. "Required findings" is the judge model's opinion. "Claims supported" is our own verifier's
+  verdict: the quotation is in the source, and the model agrees it proves the claim. No person checked either.
+- **The gap in findings is small:** 7 to 9 of 12, and one finding more or less in a run changes the order. Do not say one strategy won.
+- Best single runs: all 3 findings, by ReAct (R01, plain) and by the challenger (R01, metadata). Worst: 1 of 3, three times, all on R02.
+- Search text: plain found 16 of 24 required findings, metadata 15 of 24. Claims supported: 39 of 48 and 43 of 47. No clear difference.
+- **Enquiry that changed direction** (`R01-challenger-metadata`): the first findings failed on two points, so the investigation was
+  reopened twice, new searches were made and the findings were rewritten each time. It ended with 5 of 6 claims supported.
+- **Longer limits:** NVIDIA often took over 2 minutes for one reply, so all 16 runs were allowed 5 minutes a reply and 30 minutes a
+  run. The app's normal limits are 2 and 10. A first attempt with the normal limits kept pausing (`results/task3_nvidia_first_try/`).
+- **Two runs needed a second go:** R01 challenger with metadata crashed on a reply in an unexpected form and was run again. R02 challenger
+  with plain text lost its connection when the laptop slept and was carried on. Its 2,751 seconds are left out of the average above;
+  `strategies.csv` includes them (1,404).
+
+**Earlier model** (`qwen3.5:9b`, judge `gemma4`). Source: `results/benchmark/qwen3.5_9b/` (`runs.csv`, `strategies.csv`). Four runs per
+strategy. Do not mix it with the table above.
 
 | Strategy | Required findings | Required passages cited | Claims supported | Model calls | Tokens |
 | --- | --- | --- | --- | --- | --- |
@@ -187,7 +264,7 @@ Source: `results/benchmark/qwen3.5_9b/` (`runs.csv`, `strategies.csv`). Four run
 
 - Search text: plain found 20 of 24 required findings, enriched with metadata 14 of 24. Claims supported:
   0.63 against 0.46.
-- "Required findings" and "claims supported" come from a model judge (`gemma4`), not from a person.
+- "Required findings" comes from a model judge (`gemma4`) and "claims supported" from our own verifier, not from a person.
 - Best single run: ReAct on R02, plain: 3 of 3 findings and all 6 claims supported.
 - Worst: challenger on R01, metadata: 0 of 3 findings and 0 of 6 claims supported.
 - Following authorities: the first baseline run missed that Nortel says the Boghara line of cases, on
@@ -205,6 +282,26 @@ Source: `results/benchmark/qwen3.5_9b/` (`runs.csv`, `strategies.csv`). Four run
   - One demonstration run, not scored.
 
 ## Q6. When more searching was worth it, and a verification failure
+
+**Main result: NVIDIA**, 28 December, same runs as Q5.
+
+- Cost against findings: the three longer strategies used 3 to 4 times the tokens of retrieve and verify for 0 to 2 more
+  required findings of 12 (7, 8 and 9, against 7). What improved more was support: 83 to 96% of their claims were supported,
+  against 75%.
+- When more searching was worth it: R01 with the challenger and metadata found all 3 findings, against 2 for retrieve and verify, but used
+  27 calls and 173,272 tokens against 7 and 38,720.
+- When it was not: ReAct on R02 with metadata used 31 calls and 180,827 tokens and found 1 of 3, the same as one search did with 6 calls.
+- Wasted searching: the challenger looked in the court library for the client's bank records, which cannot be there.
+- Why the 12 longer runs stopped: 8 because every claim passed, 3 at the limit on rounds, 1 on the model budget.
+- **Verification failure:** the final answer asserted a wrong supplied claim in 1 of 6 checks for retrieve and verify (R01, plain) and 1 of
+  6 for ReAct (R01, metadata). In that ReAct run all 6 of its own claims had passed our verifier. Plan and execute and the
+  challenger asserted none of 6.
+- Right supplied claims left out of the answer: retrieve and verify 2 of 6, plan and execute 1, ReAct 3, challenger 4. The challenger is
+  careful, but it leaves out more.
+- Verifier alone, on supplied claims: 0 of 6 wrong ones accepted, 0 of 6 right ones refused (`verifier.csv`).
+- Missing evidence: strategies cited 0.21 to 0.29 of the required passages, though they opened 0.25 to 0.63.
+
+**Earlier model** (`qwen3.5:9b`), and earlier Gemini notes where named:
 
 - Cost against findings: the three longer strategies used 4 to 6 times the tokens of retrieve and verify and
   found fewer required findings (6 to 8 of 12, against 12). Plan and execute and ReAct had better supported
@@ -242,7 +339,32 @@ Source: `results/benchmark/qwen3.5_9b/` (`runs.csv`, `strategies.csv`). Four run
 
 ## Q7. Reactive, proactive and adaptive
 
-Source: `results/workflow/` (`results-qwen3.5_9b.csv` and a `report.json` per run). One run each.
+**Main result: NVIDIA** (`nvidia/nemotron-3.5-super-vl-120b-a12b`), 28 December. Two trials, same settings. Sources:
+`results/workflow/` (first) and `results/workflow_trial2/` (second), each with `results-nvidia_nemotron-3.5-super-vl-120b-a12b.csv` and a
+`report.json` per run. Each cell shows trial 1, then trial 2.
+
+| Case | Workflow | Needed changes found in time | Unnecessary actions | Model calls | Tokens | Seconds |
+| --- | --- | --- | --- | --- | --- | --- |
+| Noisy week | Reactive | 0 of 2, 0 of 2 (all found later) | 0, 0 | 29, 26 | 163,973, 133,650 | 669, 678 |
+| Noisy week | Proactive | 2 of 2, 2 of 2 | 0, 0 | 29, 25 | 160,488, 121,497 | 758, 617 |
+| Noisy week | Adaptive | 2 of 2, 2 of 2 | 0, 0 | 29, 28 | 129,900, 146,380 | 793, 569 |
+| Story | Reactive | **stopped at request 2**, then 0 of 3 (all found later) | 0, 0 | 21, 64 | 204,765, 491,663 | 678, 1,687 |
+| Story | Proactive | **stopped at request 2 of 11 both times** | 2 of 2, 2 of 2 | 22, 22 | 261,377, 194,828 | 689, 511 |
+| Story | Adaptive | 2 of 3, 2 of 3 (the other found later) | 4 of 5, 4 of 5 | 71, 76 | 650,673, 523,031 | 1,839, 1,870 |
+
+- **What held in both trials:** on the noisy week, proactive and adaptive caught the moved bank date and the cancelled
+  hearing in time. Reactive found both only when someone asked.
+- **What did not hold:** adaptive used fewer tokens than proactive in the first trial and more in the second. Reviewing fewer
+  updates (2 then 3 of 4, against 4) did not reliably save work.
+- **Cost of help on the story:** adaptive found 2 of 3 changes in time, but 4 of its 5 suggestions were not needed. In the first
+  trial it suggested two reminders for the same hearing. Reactive (second trial) made none, but found nothing in time.
+- **Why three story runs stopped:** at S02 the agent used all 10 model calls allowed for a request and had not updated the
+  brief, so the next request could not start. Proactive has no complete story run, so do not compare it on this case.
+- **One run was repeated because of the laptop, not its score:** it slept from 16:04 to 20:39 during the adaptive story run of the second trial.
+  That attempt stopped at S02 after network errors and is kept in `results/task4_laptop_slept/`.
+- No leak and no duplicate action in any run. Every finished run came through the restart with each approved action saved once.
+
+**Earlier model** (`qwen3.5:9b`). Source: `results/workflow/results-qwen3.5_9b.csv`. One run each.
 
 | Case | Workflow | Needed changes found in time | Unnecessary actions | Model calls |
 | --- | --- | --- | --- | --- |

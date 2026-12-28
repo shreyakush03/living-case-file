@@ -1,0 +1,10 @@
+R01 retrieve_verify plain ...
+   finished, 5 model calls
+R01 plan_execute plain ...
+   paused, - model calls
+   Could not reach the model: The read operation timed out
+Stopped here. Run the same command later to carry on.
+
+1 of 16 runs scored (nvidia/nemotron-3.5-super-vl-120b-a12b)
+  retrieve_verify  runs 1  issues 0.667  evidence 0.167  false accept 0.0  false reject 0.0  calls 5.0  tokens 22456.0  seconds 132.8
+Still to do: R01 retrieve_verify metadata (not run), R02 retrieve_verify plain (not run), R02 retrieve_verify metadata (not run), R01 plan_execute plain (paused), R01 plan_execute metadata (not run), R02 plan_execute plain (not run), R02 plan_execute metadata (not run), R01 react plain (not run), R01 react metadata (not run), R02 react plain (not run), R02 react metadata (not run), R01 challenger plain (not run), R01 challenger metadata (not run), R02 challenger plain (not run), R02 challenger metadata (not run)

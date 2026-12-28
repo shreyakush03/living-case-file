@@ -1,6 +1,6 @@
 # Experiments
 
-Earlier results for Tasks 1 to 3 are in `docs/FINDINGS.md`. Below: Task 4. One real-model run, then a fix and a rerun still to come.
+Hypotheses, written before the runs they predict. Results are in `docs/FINDINGS.md`, which says which hypotheses held.
 
 ## Task 4 hypotheses (written before any run, 24 December)
 
@@ -20,7 +20,7 @@ The 30% in H2 is a chosen bar, not an estimate from data.
 Same model, events, starting state, windows, call and time limits, one trial each unless quota allows more. Case 2 and its checked lists are frozen before the first real run. Post-fix reruns are labelled.
 
 ## Results
-None with a real model yet.
+Real-model results: first run below, later runs in `docs/FINDINGS.md`.
 
 **Machinery check, 24 December, stand-in model (not a result).** All six runs finished, saved
 each approved action once across the crash, and leaked nothing. The stand-in always reads
@@ -54,7 +54,8 @@ and each saved each approved action once across the crash.
 
 **Change made after seeing these results:** code now works out the operation from the saved entry,
 asks for a source on every decision, and reads who made a first-person promise from the document.
-The case files and checked lists are unchanged. All six runs are to be repeated and labelled post-fix.
+The case files and checked lists are unchanged. All six runs were repeated after the fix, on `qwen3.5:9b` (25 December)
+and on NVIDIA (28 December).
 
 ## Task 5 hypotheses (written before any real run, 24 December)
 
@@ -65,7 +66,7 @@ The case files and checked lists are unchanged. All six runs are to be repeated 
 | H8 | The proposed system passes more of the 12 common cases than the baseline | Equal or fewer |
 | H9 | Removing saved memory fails C03 | C03 still passes |
 
-No results yet.
+Results: `docs/FINDINGS.md`.
 
 ## Hypotheses for the reruns after the fixes (written 24 December, before any run of this code)
 

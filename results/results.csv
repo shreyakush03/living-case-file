@@ -209,6 +209,17 @@ workflow,4,adaptive,noisy_week,1,gemini-3.5-flash-lite,tool_calls,30,,,,,,,resul
 workflow,4,adaptive,noisy_week,1,gemini-3.5-flash-lite,input_tokens,79859,,,,,,,results/workflow/noisy_week-adaptive-gemini-3.5-flash-lite/report.json
 workflow,4,adaptive,noisy_week,1,gemini-3.5-flash-lite,output_tokens,2908,,,,,,,results/workflow/noisy_week-adaptive-gemini-3.5-flash-lite/report.json
 workflow,4,adaptive,noisy_week,1,gemini-3.5-flash-lite,seconds,137.2,,,,,,,results/workflow/noisy_week-adaptive-gemini-3.5-flash-lite/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,2,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,['calendar:hearing-reminder-01'],,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,29,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,33,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,96837,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,33063,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,793.3,,,,,,,results/workflow/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
 workflow,4,adaptive,noisy_week,1,qwen3.5_9b,reviews_made,2,,,,,,,results/workflow/noisy_week-adaptive-qwen3.5_9b/report.json
 workflow,4,adaptive,noisy_week,1,qwen3.5_9b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow/noisy_week-adaptive-qwen3.5_9b/report.json
 workflow,4,adaptive,noisy_week,1,qwen3.5_9b,duplicate_effects,0,,,,,,,results/workflow/noisy_week-adaptive-qwen3.5_9b/report.json
@@ -231,6 +242,17 @@ workflow,4,proactive,noisy_week,1,gemini-3.5-flash-lite,tool_calls,28,,,,,,,resu
 workflow,4,proactive,noisy_week,1,gemini-3.5-flash-lite,input_tokens,69432,,,,,,,results/workflow/noisy_week-proactive-gemini-3.5-flash-lite/report.json
 workflow,4,proactive,noisy_week,1,gemini-3.5-flash-lite,output_tokens,2536,,,,,,,results/workflow/noisy_week-proactive-gemini-3.5-flash-lite/report.json
 workflow,4,proactive,noisy_week,1,gemini-3.5-flash-lite,seconds,149.4,,,,,,,results/workflow/noisy_week-proactive-gemini-3.5-flash-lite/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,4,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,['calendar:hearing-reminder-01'],,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,29,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,38,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,121655,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,38833,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,758.3,,,,,,,results/workflow/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
 workflow,4,proactive,noisy_week,1,qwen3.5_9b,reviews_made,4,,,,,,,results/workflow/noisy_week-proactive-qwen3.5_9b/report.json
 workflow,4,proactive,noisy_week,1,qwen3.5_9b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow/noisy_week-proactive-qwen3.5_9b/report.json
 workflow,4,proactive,noisy_week,1,qwen3.5_9b,duplicate_effects,0,,,,,,,results/workflow/noisy_week-proactive-qwen3.5_9b/report.json
@@ -253,6 +275,17 @@ workflow,4,reactive,noisy_week,1,gemini-3.5-flash-lite,tool_calls,25,,,,,,,resul
 workflow,4,reactive,noisy_week,1,gemini-3.5-flash-lite,input_tokens,74098,,,,,,,results/workflow/noisy_week-reactive-gemini-3.5-flash-lite/report.json
 workflow,4,reactive,noisy_week,1,gemini-3.5-flash-lite,output_tokens,2408,,,,,,,results/workflow/noisy_week-reactive-gemini-3.5-flash-lite/report.json
 workflow,4,reactive,noisy_week,1,gemini-3.5-flash-lite,seconds,148.0,,,,,,,results/workflow/noisy_week-reactive-gemini-3.5-flash-lite/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,0,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,['calendar:hearing-reminder-01'],,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,29,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,42,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,123647,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,40326,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,noisy_week,1,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,669.0,,,,,,,results/workflow/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
 workflow,4,reactive,noisy_week,1,qwen3.5_9b,reviews_made,0,,,,,,,results/workflow/noisy_week-reactive-qwen3.5_9b/report.json
 workflow,4,reactive,noisy_week,1,qwen3.5_9b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow/noisy_week-reactive-qwen3.5_9b/report.json
 workflow,4,reactive,noisy_week,1,qwen3.5_9b,duplicate_effects,0,,,,,,,results/workflow/noisy_week-reactive-qwen3.5_9b/report.json
@@ -264,6 +297,17 @@ workflow,4,reactive,noisy_week,1,qwen3.5_9b,tool_calls,27,,,,,,,results/workflow
 workflow,4,reactive,noisy_week,1,qwen3.5_9b,input_tokens,107021,,,,,,,results/workflow/noisy_week-reactive-qwen3.5_9b/report.json
 workflow,4,reactive,noisy_week,1,qwen3.5_9b,output_tokens,6440,,,,,,,results/workflow/noisy_week-reactive-qwen3.5_9b/report.json
 workflow,4,reactive,noisy_week,1,qwen3.5_9b,seconds,290.3,,,,,,,results/workflow/noisy_week-reactive-qwen3.5_9b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,3,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,['hearing-reminder-02'],,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,[],,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,71,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,122,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,564974,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,85699,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,adaptive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,1839.4,,,,,,,results/workflow/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
 workflow,4,adaptive,story,1,qwen3.5_9b,reviews_made,3,,,,,,,results/workflow/story-adaptive-qwen3.5_9b/report.json
 workflow,4,adaptive,story,1,qwen3.5_9b,actions_saved,['hearing-reminder-02'],,,,,,,results/workflow/story-adaptive-qwen3.5_9b/report.json
 workflow,4,adaptive,story,1,qwen3.5_9b,duplicate_effects,0,,,,,,,results/workflow/story-adaptive-qwen3.5_9b/report.json
@@ -275,6 +319,17 @@ workflow,4,adaptive,story,1,qwen3.5_9b,tool_calls,87,,,,,,,results/workflow/stor
 workflow,4,adaptive,story,1,qwen3.5_9b,input_tokens,406196,,,,,,,results/workflow/story-adaptive-qwen3.5_9b/report.json
 workflow,4,adaptive,story,1,qwen3.5_9b,output_tokens,20808,,,,,,,results/workflow/story-adaptive-qwen3.5_9b/report.json
 workflow,4,adaptive,story,1,qwen3.5_9b,seconds,1168.5,,,,,,,results/workflow/story-adaptive-qwen3.5_9b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,1,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,[],,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,0,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,['artifacts:NOTE-INTERNAL-01'],,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,22,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,40,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,225704,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,35673,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,proactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,688.5,,,,,,,results/workflow/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
 workflow,4,proactive,story,1,qwen3.5_9b,reviews_made,3,,,,,,,results/workflow/story-proactive-qwen3.5_9b/report.json
 workflow,4,proactive,story,1,qwen3.5_9b,actions_saved,['hearing-reminder-02'],,,,,,,results/workflow/story-proactive-qwen3.5_9b/report.json
 workflow,4,proactive,story,1,qwen3.5_9b,duplicate_effects,0,,,,,,,results/workflow/story-proactive-qwen3.5_9b/report.json
@@ -286,6 +341,17 @@ workflow,4,proactive,story,1,qwen3.5_9b,tool_calls,93,,,,,,,results/workflow/sto
 workflow,4,proactive,story,1,qwen3.5_9b,input_tokens,351528,,,,,,,results/workflow/story-proactive-qwen3.5_9b/report.json
 workflow,4,proactive,story,1,qwen3.5_9b,output_tokens,24743,,,,,,,results/workflow/story-proactive-qwen3.5_9b/report.json
 workflow,4,proactive,story,1,qwen3.5_9b,seconds,1139.9,,,,,,,results/workflow/story-proactive-qwen3.5_9b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,0,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,[],,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,0,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,[],,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,21,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,39,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,176812,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,27953,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow,4,reactive,story,1,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,678.3,,,,,,,results/workflow/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
 workflow,4,reactive,story,1,qwen3.5_9b,reviews_made,0,,,,,,,results/workflow/story-reactive-qwen3.5_9b/report.json
 workflow,4,reactive,story,1,qwen3.5_9b,actions_saved,['hearing-reminder-02'],,,,,,,results/workflow/story-reactive-qwen3.5_9b/report.json
 workflow,4,reactive,story,1,qwen3.5_9b,duplicate_effects,0,,,,,,,results/workflow/story-reactive-qwen3.5_9b/report.json
@@ -297,6 +363,72 @@ workflow,4,reactive,story,1,qwen3.5_9b,tool_calls,101,,,,,,,results/workflow/sto
 workflow,4,reactive,story,1,qwen3.5_9b,input_tokens,519461,,,,,,,results/workflow/story-reactive-qwen3.5_9b/report.json
 workflow,4,reactive,story,1,qwen3.5_9b,output_tokens,27068,,,,,,,results/workflow/story-reactive-qwen3.5_9b/report.json
 workflow,4,reactive,story,1,qwen3.5_9b,seconds,1366.8,,,,,,,results/workflow/story-reactive-qwen3.5_9b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,3,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,['calendar:hearing-reminder-01'],,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,28,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,37,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,108846,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,37534,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,569.4,,,,,,,results/workflow_trial2/noisy_week-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,4,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,['calendar:hearing-reminder-01'],,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,25,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,35,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,85727,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,35770,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,616.9,,,,,,,results/workflow_trial2/noisy_week-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,0,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,"['hearing-reminder-01', 'hearing-reminder-cancel-01']",,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,['calendar:hearing-reminder-01'],,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,26,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,31,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,98124,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,35526,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,noisy_week,2,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,678.0,,,,,,,results/workflow_trial2/noisy_week-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,3,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,['hearing-reminder-02'],,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,['artifacts:NOTE-INTERNAL-01'],,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,76,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,109,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,448628,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,74403,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,adaptive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,1870.2,,,,,,,results/workflow_trial2/story-adaptive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,1,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,[],,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,0,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,[],,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,22,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,36,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,164254,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,30574,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,proactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,510.6,,,,,,,results/workflow_trial2/story-proactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,reviews_made,0,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,actions_saved,['hearing-reminder-02'],,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,duplicate_effects,0,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,worker_restarts,1,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,initial_records_changed,[],,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,model_calls,64,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,tool_calls,106,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,input_tokens,400962,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,output_tokens,90701,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
+workflow_trial2,4,reactive,story,2,nvidia_nemotron-3.5-super-vl-120b-a12b,seconds,1686.5,,,,,,,results/workflow_trial2/story-reactive-nvidia_nemotron-3.5-super-vl-120b-a12b/report.json
 requests,2,casefile,S01,,gemini-3.1-flash-lite,context_characters,0,,,,,,,results/task2/requests.csv
 requests,2,casefile,S01,,gemini-3.1-flash-lite,context_items,0,,,,,,,results/task2/requests.csv
 requests,2,casefile,S01,,gemini-3.1-flash-lite,left_out,0,,,,,,,results/task2/requests.csv
@@ -621,6 +753,162 @@ requests,2,casefile,S11,,gemini-3.5-flash-lite,qualifications_kept,2,,,,,,,resul
 requests,2,casefile,S11,,gemini-3.5-flash-lite,stale_in_context,0,,,,,,,results/task2/requests.csv
 requests,2,casefile,S11,,gemini-3.5-flash-lite,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,casefile,S11,,gemini-3.5-flash-lite,estimated_usd,0.015911,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,10,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,10,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,6,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,43233,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,5913,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,99.2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,1662,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,15,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,7,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,7,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,9,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,9,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,29151,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,4946,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,107.0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,6,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,2276,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,21,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,16,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,16,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,7,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,67343,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,10315,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,213.1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,4,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,4,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,4,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,4,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,4,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,223,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,19,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,19,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,25530,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,5638,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,124.4,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,169,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,19,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,19,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,10731,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,1210,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,20.5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,1,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,2992,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,23,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,6,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,2,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,9,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,9,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,19,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,19,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,10,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,147261,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,12021,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,223.3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,5,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,4,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,3,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,casefile,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,full,S01,,gemini-3.5-flash-lite,context_characters,0,,,,,,,results/task2/requests.csv
 requests,2,full,S01,,gemini-3.5-flash-lite,context_items,0,,,,,,,results/task2/requests.csv
 requests,2,full,S01,,gemini-3.5-flash-lite,left_out,0,,,,,,,results/task2/requests.csv
@@ -783,6 +1071,162 @@ requests,2,full,S11,,gemini-3.5-flash-lite,qualifications_kept,2,,,,,,,results/t
 requests,2,full,S11,,gemini-3.5-flash-lite,stale_in_context,0,,,,,,,results/task2/requests.csv
 requests,2,full,S11,,gemini-3.5-flash-lite,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,full,S11,,gemini-3.5-flash-lite,estimated_usd,0.010689,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,9,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,97039,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,15344,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,274.5,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,6,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,1,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,full,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,10594,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,1,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,8,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,127805,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,15634,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,251.5,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,6,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,3,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,3,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,3,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,4,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,4,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,3,,,,,,,results/task2/requests.csv
+requests,2,full,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,11535,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,2,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,4,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,42861,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,5599,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,87.1,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,4,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,4,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,4,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,4,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,4,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,4,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,4,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,3,,,,,,,results/task2/requests.csv
+requests,2,full,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,6,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,55595,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,3702,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,77.4,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,3,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,3,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,full,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,4,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,13334,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,918,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,17.6,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,1,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,1,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,full,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,14438,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,4,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,7,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,115473,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,9686,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,155.1,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,5,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,5,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,5,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,5,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,5,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,4,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,4,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,3,,,,,,,results/task2/requests.csv
+requests,2,full,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,recent,S01,,gemini-3.5-flash-lite,context_characters,0,,,,,,,results/task2/requests.csv
 requests,2,recent,S01,,gemini-3.5-flash-lite,context_items,0,,,,,,,results/task2/requests.csv
 requests,2,recent,S01,,gemini-3.5-flash-lite,left_out,0,,,,,,,results/task2/requests.csv
@@ -945,6 +1389,162 @@ requests,2,recent,S11,,gemini-3.5-flash-lite,qualifications_kept,1,,,,,,,results
 requests,2,recent,S11,,gemini-3.5-flash-lite,stale_in_context,0,,,,,,,results/task2/requests.csv
 requests,2,recent,S11,,gemini-3.5-flash-lite,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,recent,S11,,gemini-3.5-flash-lite,estimated_usd,0.011406,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,7,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,62738,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,7576,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,171.7,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,746,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,12,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,150599,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,13423,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,239.1,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,3,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,3,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,1510,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,2,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,5,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,43282,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,5723,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,113.3,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,4,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,4,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,2,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,4,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,3,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,3,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,2,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,4,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,40780,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,3193,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,60.1,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,3,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,3,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,5,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,16772,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,1249,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,26.6,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,1710,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,2,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,6,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,46967,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,5542,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,101.0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,5,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,5,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,3,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,5,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,5,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,2,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,3,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,1,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,recent,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,search,S01,,gemini-3.5-flash-lite,context_characters,0,,,,,,,results/task2/requests.csv
 requests,2,search,S01,,gemini-3.5-flash-lite,context_items,0,,,,,,,results/task2/requests.csv
 requests,2,search,S01,,gemini-3.5-flash-lite,left_out,0,,,,,,,results/task2/requests.csv
@@ -1107,6 +1707,162 @@ requests,2,search,S11,,gemini-3.5-flash-lite,qualifications_kept,1,,,,,,,results
 requests,2,search,S11,,gemini-3.5-flash-lite,stale_in_context,1,,,,,,,results/task2/requests.csv
 requests,2,search,S11,,gemini-3.5-flash-lite,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,search,S11,,gemini-3.5-flash-lite,estimated_usd,0.007313,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,9,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,82903,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,7164,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,134.1,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,4,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,1,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,search,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,1519,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,5,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,6,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,66465,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,10300,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,149.7,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,1,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,1,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,3,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,2,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,1,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,2,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,2,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,search,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,2356,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,5,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,7,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,64977,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,9214,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,166.7,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,4,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,4,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,2,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,4,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,2,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,3,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,3,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,search,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,5,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,40990,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,3483,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,72.4,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,3,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,3,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,search,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,3,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,9891,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,961,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,17.7,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,1,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,1,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,search,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,1915,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,5,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,6,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,62377,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,8490,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,187.9,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,4,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,5,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,2,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,5,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,4,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,2,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,3,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,1,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,search,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,summary,S01,,gemini-3.5-flash-lite,context_characters,0,,,,,,,results/task2/requests.csv
 requests,2,summary,S01,,gemini-3.5-flash-lite,context_items,0,,,,,,,results/task2/requests.csv
 requests,2,summary,S01,,gemini-3.5-flash-lite,left_out,0,,,,,,,results/task2/requests.csv
@@ -1269,6 +2025,162 @@ requests,2,summary,S11,,gemini-3.5-flash-lite,qualifications_kept,3,,,,,,,result
 requests,2,summary,S11,,gemini-3.5-flash-lite,stale_in_context,0,,,,,,,results/task2/requests.csv
 requests,2,summary,S11,,gemini-3.5-flash-lite,stale_in_answer,0,,,,,,,results/task2/requests.csv
 requests,2,summary,S11,,gemini-3.5-flash-lite,estimated_usd,0.017776,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,5,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,28641,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,6001,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,95.0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,2,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S01,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,683,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,6,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,51312,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,11196,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,199.9,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,6,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,6,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,3,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S02,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,1800,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,7,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,86167,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,11571,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,307.9,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,2,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,2,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S03,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,33450,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,5846,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,94.1,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,2,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,3,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S09,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,3,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,11115,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,1602,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,27.4,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S10,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,2868,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_items,2,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,left_out,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,lessons_given,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,justified_writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,writes,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_repaired,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_needing_repair,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_preserved,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,facts_unaffected,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,25626,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,9147,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,156.6,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points_met,5,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,points,5,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_recalled,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed,5,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_available,5,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,needed_lost,1,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_available,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,qualifications_kept,4,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_context,0,,,,,,,results/task2/requests.csv
+requests,2,summary,S11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_in_answer,0,,,,,,,results/task2/requests.csv
 summary,2,casefile,1,,gemini-3.1-flash-lite,requests,6,,,,,,,results/task2/summary.csv
 summary,2,casefile,1,,gemini-3.1-flash-lite,stale_context,0,,,,,,,results/task2/summary.csv
 summary,2,casefile,1,,gemini-3.1-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
@@ -1291,50 +2203,476 @@ summary,2,casefile,2,,gemini-3.5-flash-lite,output_tokens,6569,,,,,,,results/tas
 summary,2,casefile,2,,gemini-3.5-flash-lite,seconds,136.0,,,,,,,results/task2/summary.csv
 summary,2,casefile,2,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
 summary,2,casefile,2,,gemini-3.5-flash-lite,estimated_usd,0.070346,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,requests,6,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,stale_context,0,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,context_characters,11980,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,model_calls,30,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,upkeep_calls,0,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,input_tokens,164374,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,output_tokens,4810,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,seconds,105.4,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
-summary,2,full,3,,gemini-3.5-flash-lite,estimated_usd,0.061337,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,requests,6,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,stale_context,0,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,context_characters,3999,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,model_calls,29,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,upkeep_calls,0,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,input_tokens,125833,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,output_tokens,4549,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,seconds,112.9,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
-summary,2,recent,4,,gemini-3.5-flash-lite,estimated_usd,0.049122,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,requests,6,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,stale_context,3,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,context_characters,5645,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,model_calls,27,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,upkeep_calls,0,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,input_tokens,112622,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,output_tokens,4641,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,seconds,93.1,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
-summary,2,search,5,,gemini-3.5-flash-lite,estimated_usd,0.045389,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,requests,6,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,stale_context,0,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,context_characters,5263,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,model_calls,36,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,upkeep_calls,6,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,input_tokens,179256,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,output_tokens,7346,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,seconds,159.4,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
-summary,2,summary,6,,gemini-3.5-flash-lite,estimated_usd,0.072142,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,requests,6,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_context,0,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,7322,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,36,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,1,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,323249,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,40043,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,787.5,,,,,,,results/task2/summary.csv
+summary,2,casefile,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,requests,6,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,stale_context,0,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,context_characters,11980,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,model_calls,30,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,upkeep_calls,0,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,input_tokens,164374,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,output_tokens,4810,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,seconds,105.4,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
+summary,2,full,4,,gemini-3.5-flash-lite,estimated_usd,0.061337,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,requests,6,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_context,9,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,36567,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,38,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,452107,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,50883,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,863.2,,,,,,,results/task2/summary.csv
+summary,2,full,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,requests,6,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,stale_context,0,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,context_characters,3999,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,model_calls,29,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,upkeep_calls,0,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,input_tokens,125833,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,output_tokens,4549,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,seconds,112.9,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
+summary,2,recent,6,,gemini-3.5-flash-lite,estimated_usd,0.049122,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,requests,6,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_context,0,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,3966,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,39,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,361138,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,36706,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,711.8,,,,,,,results/task2/summary.csv
+summary,2,recent,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,requests,6,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,stale_context,3,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,context_characters,5645,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,model_calls,27,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,upkeep_calls,0,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,input_tokens,112622,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,output_tokens,4641,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,seconds,93.1,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
+summary,2,search,8,,gemini-3.5-flash-lite,estimated_usd,0.045389,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,requests,6,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_context,0,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,5790,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,36,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,0,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,327603,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,39612,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,728.5,,,,,,,results/task2/summary.csv
+summary,2,search,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,requests,6,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,stale_context,0,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,context_characters,5263,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,model_calls,36,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,upkeep_calls,6,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,input_tokens,179256,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,output_tokens,7346,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,seconds,159.4,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,leaks,0,,,,,,,results/task2/summary.csv
+summary,2,summary,10,,gemini-3.5-flash-lite,estimated_usd,0.072142,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,requests,6,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_context,0,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,stale_answers,0,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,context_characters,5351,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,29,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,upkeep_calls,6,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,236311,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,45363,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,880.9,,,,,,,results/task2/summary.csv
+summary,2,summary,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,leaks,0,,,,,,,results/task2/summary.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,173.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,3,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.429,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,0.75,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_links,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,14259,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,10543,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,24802,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 plain,1,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,405.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,0.833,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,0.833,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,0.75,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_links,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,7,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,18869,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,19851,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,38720,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R01 metadata,2,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,267.7,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.167,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.167,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,8,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,21986,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,14826,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,36812,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 plain,3,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,216.6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.167,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.167,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,17353,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,15633,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,32986,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,retrieve_verify R02 metadata,4,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,908.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.167,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.364,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_links,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,17,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,8,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,69311,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,55996,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,125307,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 plain,5,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,641.6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.167,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.833,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_links,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,12,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,46990,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,29868,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,76858,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R01 metadata,6,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,709.9,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.25,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,12,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,48366,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,35787,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,84153,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 plain,7,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,772.8,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.154,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,17,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,63657,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,48540,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,112197,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,plan_execute R02 metadata,8,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,1009.7,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,0.833,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.8,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_links,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,22,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,3,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,85306,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,56640,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,141946,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 plain,9,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,435.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.167,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_links,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,13,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,39241,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,23475,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,62716,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R01 metadata,10,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,776.2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,3,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.4,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,19,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,70459,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,44840,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,115299,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 plain,11,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,1571.8,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,31,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,4,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,100919,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,79908,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,180827,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,react R02 metadata,12,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,541.1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.833,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.364,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_links,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,12,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,8,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,39746,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,28101,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,67847,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 plain,13,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,1190.1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,0.833,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,0.833,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.174,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_links,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,27,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,19,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,102587,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,70685,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,173272,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R01 metadata,14,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,2751.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.5,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.2,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,13,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,8,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,39034,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,23891,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,62925,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 plain,15,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,seconds,1133.1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,attempts,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,issue_coverage,0.667,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_coverage,0.167,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,evidence_opened,0.333,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,claims,6,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,claim_support,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,contradicted,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,unsupported,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,unresolved,0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_acceptance,0.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,false_rejection,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,citation_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,version_correct,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_precision,0.143,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,resource_recall,1.0,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,model_calls,22,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,failed_model_calls,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,searches,12,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,input_tokens,75720,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,output_tokens,71086,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,total_tokens,146806,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
+runs,3,challenger R02 metadata,16,,nvidia/nemotron-3.5-super-vl-120b-a12b,rounds,1,,,,,,,results/benchmark/nvidia_nemotron-3.5-super-vl-120b-a12b/runs.csv
 runs,3,retrieve_verify R01 plain,1,,qwen3.5:9b,seconds,110.8,,,,,,,results/benchmark/qwen3.5_9b/runs.csv
 runs,3,retrieve_verify R01 plain,1,,qwen3.5:9b,attempts,1,,,,,,,results/benchmark/qwen3.5_9b/runs.csv
 runs,3,retrieve_verify R01 plain,1,,qwen3.5:9b,issue_coverage,1.0,,,,,,,results/benchmark/qwen3.5_9b/runs.csv

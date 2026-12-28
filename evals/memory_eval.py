@@ -52,10 +52,16 @@ NEW_REQUEST = ("Summarise the other side's response in this matter, with its doc
                "list what is still missing.")
 OUT = PROJECT_ROOT / "results/task2"
 CALLS, SECONDS = 20, 300
+FIRST_MODEL = "gemini-3.5-flash-lite"  # its forget and transfer results have no model in their folder names
 
 
 def model_name() -> str:
     return Settings.from_env().model.split("/")[-1].replace(":", "_")
+
+
+def check_folder(name: str) -> Path:
+    """Where the forget or transfer check is saved. One folder per model, so none is overwritten."""
+    return OUT / (name if model_name() == FIRST_MODEL else f"{name}-{model_name()}")
 
 
 def ask(store: Store, person: dict, goal: str, strategy: str, client) -> dict:
@@ -247,7 +253,7 @@ def finished_casefile() -> Path:
 
 def forget_check(value: str) -> None:
     """Delete the corrected date from a copy of the case file, then look from a new process."""
-    folder = OUT / "forget"
+    folder = check_folder("forget")
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     copy_database(finished_casefile() / "state.db", folder / "state.db")
@@ -288,7 +294,7 @@ def transfer() -> None:
     farah = load_actors(DATA_ROOT)["farah"]
     report = {}
     for name in ("with_lessons", "without_lessons"):
-        folder = OUT / "transfer" / name
+        folder = check_folder("transfer") / name
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
         copy_database(source / "state.db", folder / "state.db")
@@ -309,7 +315,7 @@ def transfer() -> None:
         report[name]["matter_a_details_in_answer"] = sum(
             t in row["answer"] for t in ("Aster", "Horizon", "CEDAR", "PO-2026-17"))
     report["lessons"] = list(learned.values())
-    (OUT / "transfer" / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (check_folder("transfer") / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 

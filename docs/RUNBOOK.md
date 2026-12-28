@@ -1,4 +1,4 @@
-# Final runs, 25 to 27 December
+# Final runs, 25 to 28 December
 
 PowerShell, on the laptop. The model is NVIDIA's free trial, held to 9 requests a minute. If a run stops, run the
 same command again; finished runs are kept. Keep the laptop awake: sleep spoiled some runs on 27 December.
@@ -24,7 +24,27 @@ $env:LCF_JUDGE_MODEL = "qwen/qwen4-35b-a3b"
 & $py -m evals.package_evidence                      # after any new run or label change
 ```
 
-Tasks 2 and 4 and the Task 3 comparison were not run on NVIDIA. The sections below are a record of the earlier runs.
+## 28 December, on NVIDIA
+
+```powershell
+& $py -m evals.memory_eval                           # Task 2, all five strategies
+& $py -m evals.memory_eval forget
+& $py -m evals.memory_eval transfer
+& $py -m evals.story_eval                            # Task 4, both cases
+& $py -m evals.story_eval --trial=2                  # second trial, in results/workflow_trial2/
+```
+
+The Task 3 comparison needs longer limits, because NVIDIA often took more than the usual 2 minutes for one reply.
+All 16 runs use the same ones: 5 minutes a reply and 30 minutes a run. Close the window afterwards, so that these
+limits do not reach other tests.
+
+```powershell
+$env:LCF_NVIDIA_PATIENCE = "300"
+$env:LCF_TIME_SCALE = "3"
+& $py -m evals.research_benchmark
+```
+
+The sections below are a record of the earlier runs.
 
 ## Old results: already moved
 

@@ -311,7 +311,8 @@ class NvidiaClient(GroqClient):
     """build.nvidia.com serves the same style of chat API."""
     URL = "https://integrate.api.nvidia.com/v1/chat/completions"
     KEY, RPM, RATE_FILE = "NVIDIA_API_KEY", ("LCF_NVIDIA_RPM", "9"), "results/rate_nvidia.json"
-    PATIENCE = 120  # a rare request hangs; nearly all answer within 81 seconds
+    # A rare request hangs; nearly all answer within 81 seconds. Long research answers need more.
+    PATIENCE = float(os.environ.get("LCF_NVIDIA_PATIENCE") or 120)
     EXTRA = {"max_tokens": 16384}  # room to reason and still finish the call
 
 

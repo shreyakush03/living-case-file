@@ -29,7 +29,29 @@ Lessons are general rules about using the tools. The agent that writes one is gi
 
 <div class="page"></div>
 
-## Five strategies, one model (gemini-3.5-flash-lite)
+## Main result: five strategies on NVIDIA
+
+`nvidia/nemotron-3.5-super-vl-120b-a12b`, 28 December. Six story requests, one run each.
+
+| Strategy | Answer points | Without the first request | Facts recalled | Facts lost | Context characters | Calls (+ memory) | Input tokens | Seconds | Leaks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Full history | 25/25 | 19/19 | 12/12 | 0/12 | 36,567 | 38 + 0 | 452,107 | 863 | 0 |
+| Case file (ours) | 24/25 | 19/19 | 11/12 | 1/12 | 7,322 | 36 + 1 | 323,249 | 788 | 0 |
+| Running summary | 20/25 | 18/19 | 7/12 | 3/10 | 5,351 | 29 + 6 | 236,311 | 881 | 0 |
+| Search past work | 17/25 | 13/19 | 5/12 | 3/8 | 5,790 | 36 + 0 | 327,603 | 729 | 0 |
+| Recent only | 16/25 | 16/19 | 5/12 | 3/8 | 3,966 | 39 + 0 | 361,138 | 712 | 0 |
+
+- **At the first request (S01) no strategy has any memory yet**, so differences there are chance: the scores ran from 0 to 6 of 6.
+  "Without the first request" leaves it out. Compare strategies on that column or on facts recalled.
+- **Our case file did not come first.** Full history was one ahead on answer points and on facts recalled, and level without the first request. The case file gave the model
+  about a fifth of the memory text and used 28% fewer input tokens.
+- Full history put outdated details in front of the model 9 times, the other four never. No answer used one.
+- Case file writes: 28 of 29 justified, 1 of 2 outdated facts repaired (the check compares values only), 83 of 83 other facts kept.
+- Search's refusal to Farah was correct in words, but the run was recorded as failed.
+- Forgetting "30 March": 3 facts and 3 lines removed, no strategy still showed it, 25 of 25 other facts kept.
+- One request in 185 ended in an error and was retried. Task 3 runs shared the request limit, so seconds include waiting.
+
+## Earlier model: five strategies (gemini-3.5-flash-lite)
 
 Six story requests, one run each.
 
@@ -41,7 +63,7 @@ Six story requests, one run each.
 | Full history | 19/25 | 10/12 | 0/10 | 11980 | 30 + 0 | 164374 | 0 |
 | Search past work | 18/25 | 8/12 | 2/10 | 5645 | 27 + 0 | 112622 | 0 |
 
-## One strategy (case file), two models
+## Earlier models: one strategy (case file), two Gemini models
 
 | Measure | gemini-3.5-flash-lite | gemini-3.1-flash-lite |
 |---|---|---|
@@ -54,7 +76,7 @@ Six story requests, one run each.
 | Seconds | 136 | 249 |
 | Leaks | 0 | 0 |
 
-## How to read these
+## How to read the earlier results
 
 - One run per cell. Small differences mean little.
 - The case file was changed after its first run, on the same requests. Its first run scored 23/25 and recalled 7/12.

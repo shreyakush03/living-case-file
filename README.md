@@ -2,7 +2,7 @@
 
 An agent for a law firm that keeps every fact and action tied to its source.
 
-**Status (27 December 2026):** all five tasks are built and measured. The app and all new work use NVIDIA's
+**Status (28 December 2026):** all five tasks are built and measured. The app and all new work use NVIDIA's
 `nvidia/nemotron-3.5-super-vl-120b-a12b`. `docs/FINDINGS.md` says what was measured and `docs/REPORT_EVIDENCE.md` lists
 the numbers and files for each report question. New here? Read `docs/guide/BEGINNER_GUIDE.md`.
 
@@ -11,12 +11,13 @@ the numbers and files for each report question. New here? Read `docs/guide/BEGIN
 | Task | NVIDIA | Other models |
 | --- | --- | --- |
 | 1 | Adaptive plan, single, sequential and parallel, on three requests | All seven older approaches, on `gemini-3.5-flash-lite` |
-| 2 | Not run | Five memory strategies on `gemini-3.5-flash-lite`; one also on `gemini-3.1-flash-lite` |
-| 3 | One investigation (R01) finished; the recheck after new evidence did not | Full comparison on `qwen3.5:9b` (Kaggle) |
-| 4 | Not run | Full comparison on `qwen3.5:9b` (Kaggle); noisy week also on `gemini-3.5-flash-lite` |
+| 2 | Five memory strategies, forgetting and lesson transfer | Five memory strategies on `gemini-3.5-flash-lite`; one also on `gemini-3.1-flash-lite` |
+| 3 | Full comparison, 16 of 16 runs, with longer time limits; the recheck after new evidence did not finish | Full comparison on `qwen3.5:9b` (Kaggle) |
+| 4 | Reactive, proactive and adaptive on both cases, two trials; three of the 12 runs stopped early | Full comparison on `qwen3.5:9b` (Kaggle); noisy week also on `gemini-3.5-flash-lite` |
 | 5 | Every part, plus the improved version | Every part except the improved version, on `gemini-3.5-flash-lite` |
 
-Most results are one run each. One of the six Task 4 runs stopped before its last request.
+Most results are one run each. On NVIDIA, three Task 4 story runs (proactive twice, reactive once) stopped at the second request; on
+`qwen3.5:9b`, the adaptive story run stopped before its last one.
 
 ## Frameworks
 
@@ -61,6 +62,10 @@ $env:LCF_MODEL="another-model"; python -m evals.memory_eval casefile   # second 
 ```
 
 Results go to `results/task2/`: `summary.csv`, `requests.csv`, and each answer with its context.
+
+**Result on NVIDIA** (six requests, one run each): full history gave 25 of 25 answer points and the case file 24 of 25,
+using about a fifth of the memory text (7,322 characters against 36,567). Running summary gave 20, search 17 and recent
+messages 16. Nothing private leaked. Full history carried outdated details nine times and the case file never did.
 
 ## Folders
 
@@ -123,6 +128,10 @@ reset the screen, press **Reset the matter**.
     python -m evals.research_benchmark              # 4 strategies x R01, R02 x 2 retrieval profiles
     python -m evals.research_benchmark --summary    # tables from saved scores, no model calls
 
+**Result on NVIDIA** (four runs per strategy): the four strategies found 7 to 9 of 12 required findings, too close to name
+a winner. The three longer ones used 3 to 4 times the tokens of a single search, and more of their claims were supported
+(83 to 96% against 75%). These runs needed longer limits (`docs/RUNBOOK.md`). Details: `docs/REPORT_EVIDENCE.md`, Q5 and Q6.
+
 In the app, the **Autonomous Investigation** section runs a question and shows the trace. It and
 n8n call the same API, which needs `LCF_API_TOKEN` (16 characters or more) in `.env`:
 
@@ -152,6 +161,10 @@ again from the start, delete its folder under `results/workflow/`.
 
 *Reactive* does this only when someone asks, *proactive* for every update, and *adaptive*
 only when an update could move something the file relies on.
+
+**Result on NVIDIA** (two trials): on the noisy week, proactive and adaptive found both needed changes in time in both
+trials, and reactive found neither until someone asked. On the story, adaptive finished both times, with 2 of 3 changes
+found in time and 4 of 5 suggestions unnecessary; proactive stopped early both times. Adaptive did not reliably cost less. Details: `docs/REPORT_EVIDENCE.md`, Q7.
 
 In the app, **Matter inbox** lets you deliver the updates yourself and approve or reject.
 **Story runs** compares finished runs. Each reviewable run keeps `report.json` (every review,
@@ -191,7 +204,7 @@ models, so neither result shows that one of these two systems is better.
 
 The model in use is `nvidia/nemotron-3.5-super-vl-120b-a12b` (free trial, no temperature set, held to 9 requests a
 minute). Task 5's judge is `qwen/qwen4-35b-a3b`, set with `LCF_JUDGE_MODEL`; without it the NVIDIA model would mark
-its own work. `python free_model.py nvidia|local|groq|gemini` changes the model. With no `.env` at all, the code
+its own work. `LCF_NVIDIA_PATIENCE` sets how many seconds to wait for one reply (120 unless set). `python free_model.py nvidia|local|groq|gemini` changes the model. With no `.env` at all, the code
 falls back to `gemini-3.5-flash-lite`. Results for different models are not mixed. Every run records its model, calls and tokens. `estimated_usd` in `results/results.csv`
 (from `python -m evals.experiments table`) is what those tokens would cost at the paid list price
 in `lcf/pricing.py`; nothing was paid. Older saved runs keep their tokens, so they are priced too.

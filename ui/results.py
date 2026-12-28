@@ -7,7 +7,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from lcf.config import PROJECT_ROOT
+from lcf.config import PROJECT_ROOT, Settings, model_folder
 
 RESULTS = PROJECT_ROOT / "results"
 TEAMS = {"single": "Single agent", "sequential": "Sequential", "parallel": "Parallel",
@@ -61,6 +61,14 @@ def case_runs(model: str) -> pd.DataFrame:
             "seconds": record.get("wall_seconds"), "actions": len(result.get("ledger") or []),
             "violations": result.get("policy_violations") or 0})
     return pd.DataFrame(rows)
+
+
+def pick_model(models, label: str, key: str) -> str:
+    """Which model's results to show. Opens on the model in use, so results are never mixed."""
+    models = sorted(models)
+    current = model_folder(Settings.from_env().model)
+    index = next((i for i, m in enumerate(models) if model_folder(m) == current), 0)
+    return st.selectbox(label, models, index=index, key=key) if len(models) > 1 else models[0]
 
 
 def bars(data: pd.DataFrame, name: str, value: str, title: str, top: float | None = None,
@@ -118,13 +126,15 @@ def tiles(data: pd.DataFrame, alt_text: str):
 
 
 def teams_section() -> None:
-    repeats = sorted((PROJECT_ROOT / "results").glob("patterns_trial*/patterns.csv"))
-    data = pd.concat([table("patterns/patterns.csv"),
-                      *(table(f"{f.parent.name}/{f.name}") for f in repeats)], ignore_index=True)
-    if data.empty:
+    saved = [t for f in sorted(RESULTS.glob("patterns*/patterns.csv"))
+             if not (t := table(f"{f.parent.name}/{f.name}")).empty]
+    if not saved:
         st.caption("No saved runs yet.")
         return
+    data = pd.concat(saved, ignore_index=True)
     st.subheader("Does a team of agents beat one agent?")
+    model = pick_model(data["model"].unique(), "Model used in these runs", "results-teams-model")
+    data = data[data["model"] == model]
     jobs = [j for j in JOBS if j in set(data["case"])]
     job = st.segmented_control("Task given to the agents", jobs, format_func=JOBS.get,
                                default=jobs[0], required=True, key="results-job")
@@ -165,7 +175,9 @@ def memory_section() -> None:
         st.caption("No saved runs yet.")
         return
     st.subheader("What should an agent remember?")
-    main = data["model"].value_counts().idxmax()  # the model every strategy was run on
+    several = data["model"].value_counts()
+    main = pick_model(several[several > 1].index if (several > 1).any() else several.index,
+                      "Model used in these runs", "results-memory-model")
     rows = data[data["model"] == main].copy()
     rows["Memory"] = pd.Categorical(rows["strategy"].map(MEMORIES), list(MEMORIES.values()),
                                     ordered=True)
@@ -254,9 +266,7 @@ def ink() -> str:
 
 def results_screen() -> None:
     models = sorted(p.name for p in (RESULTS / "task5").glob("*") if p.is_dir())
-    model = models[0] if models else ""
-    if len(models) > 1:
-        model = st.selectbox("Model used in the quality runs", models, key="results-model")
+    model = pick_model(models, "Model used in the quality runs", "results-model") if models else ""
     runs = case_runs(model) if model else pd.DataFrame()
     if not runs.empty:
         main = runs[runs["group"] == "benchmark"]
@@ -294,9 +304,8 @@ def workflow_charts(rows: list[dict]) -> None:
                                 format_func=lambda c: c.replace("_", " ").capitalize())
     mine = data[data["case"] == case].copy()
     models = sorted(mine["run"].str.split("-", n=2).str[2].unique())
-    if len(models) > 1:
-        model = st.selectbox("Model", models, key="story-model")
-        mine = mine[mine["run"].str.split("-", n=2).str[2] == model]
+    model = pick_model(models, "Model", "story-model")
+    mine = mine[mine["run"].str.split("-", n=2).str[2] == model]
     for column in ("recall_in_window", "unnecessary", "model_calls", "duplicate_effects"):
         mine[column] = pd.to_numeric(mine[column], errors="coerce")
     mine = mine.set_index("Workflow").reindex(

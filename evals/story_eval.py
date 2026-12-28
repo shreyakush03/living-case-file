@@ -13,7 +13,7 @@ import csv
 import json
 import sys
 
-from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings
+from lcf.config import DATA_ROOT, PROJECT_ROOT, Settings, model_folder
 from lcf.llm import make_client
 from lcf.workflow import STRATEGIES, Story
 
@@ -30,7 +30,7 @@ def main(wanted: list[str], cases: list[str], trial: int = 1) -> None:
     rows = []
     for case in cases:
         for strategy in wanted:
-            folder = out / f"{case}-{strategy}-{settings.model}".replace(":", "_")
+            folder = out / f"{case}-{strategy}-{model_folder(settings.model)}"
             saved = folder / "report.json"
             report = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else None
             if not report or "quota" in report["stopped"]:
@@ -50,7 +50,7 @@ def main(wanted: list[str], cases: list[str], trial: int = 1) -> None:
                   f"{row['unnecessary']}, {row['model_calls']} model calls, "
                   f"{row['duplicate_effects']} duplicates, {row['leaks']} leaks")
             out.mkdir(parents=True, exist_ok=True)
-            with open(out / f"results-{settings.model}.csv".replace(":", "_"), "w",
+            with open(out / f"results-{model_folder(settings.model)}.csv", "w",
                       newline="", encoding="utf-8") as handle:
                 writer = csv.DictWriter(handle, fieldnames=rows[0])
                 writer.writeheader()

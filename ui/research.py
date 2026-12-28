@@ -165,8 +165,8 @@ def show_run(run_id: str, actor_id: str) -> None:
     status = client.call("GET", f"/investigations/{run_id}", actor_id=actor_id)
     st.info(RUN.get(status["status"], status["status"]))
     if (status["error"] or "").startswith("HTTP 429"):
-        st.warning("Gemini's free requests have run out. The daily limit resets at about 1:30 PM "
-                   "India time. What was done so far is saved: press Carry on after that. "
+        st.warning("The model service has refused more requests for now. What was done so far is "
+                   "saved: wait a few minutes, then press Carry on. "
                    "To work without a limit, use a model on this computer:")
         st.code(".\\.venv\\Scripts\\python.exe -X utf8 free_model.py local", language="powershell")
     elif status["error"]:
@@ -389,12 +389,12 @@ def benchmark_screen(actor) -> None:
             st.button("Refresh")
         elif summary["missing"] and model_folder(model) == model_folder(current):
             if state.get("status") == "paused":
-                st.warning(f"Stopped at {state['now']}, probably by the daily quota. Start again "
-                           "after 1:30 PM and it carries on.")
+                st.warning(f"Stopped at {state['now']}, probably by the service's request limit. "
+                           "Start again later and it carries on.")
             if st.button(f"Run the {len(summary['missing'])} missing runs"):
                 client.call("POST", "/benchmarks/all")
                 st.rerun()
-            st.caption("This uses many Gemini requests. Don't start it while the same benchmark "
+            st.caption("This uses many model requests. Don't start it while the same benchmark "
                        "is running in PowerShell or n8n.")
     rows = summary["strategies"]
     if not rows:

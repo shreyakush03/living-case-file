@@ -1,0 +1,26 @@
+  finished: recall in window 0.0, precision None, unnecessary 0, 64 model calls, 0 duplicates, 0 leaks
+  Milestone updated_brief_ready was not reached.: recall in window 0.33, precision 0.0, unnecessary 2, 22 model calls, 0 duplicates, 0 leaks
+story, adaptive
+   adaptive: S01 (Nisha)
+   adaptive: S02 (Arjun)
+   adaptive: S03 (Kavya)
+   adaptive: S04 (Dev)
+   adaptive: S05 (Nisha)
+   The model is busy. Trying again in 4 seconds
+   The model is busy. Trying again in 8 seconds
+   The model is busy. Trying again in 4 seconds
+   The model is busy. Trying again in 8 seconds
+   The model is busy. Trying again in 16 seconds
+   The model is busy. Trying again in 32 seconds
+   The model is busy. Trying again in 64 seconds
+   adaptive: S06 (Dev)
+   adaptive: S07 (Nisha)
+   adaptive: S08 (Dev)
+   adaptive: S09 (Meera)
+   adaptive: S10 (Farah)
+   adaptive: S11 (Kavya)
+  finished: recall in window 0.67, precision 0.2, unnecessary 4, 76 model calls, 0 duplicates, 0 leaks
+  finished: recall in window 0.0, precision None, unnecessary 0, 26 model calls, 0 duplicates, 0 leaks
+  finished: recall in window 1.0, precision 1.0, unnecessary 0, 25 model calls, 0 duplicates, 0 leaks
+  finished: recall in window 1.0, precision 1.0, unnecessary 0, 28 model calls, 0 duplicates, 0 leaks
+Saved under C:\Users\ASUS\Downloads\VAIDH_Agentic_AI_Assignment\living-case-file\results\workflow_trial2

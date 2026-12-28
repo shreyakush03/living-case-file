@@ -544,6 +544,53 @@ Planning errors were 0 in every planned run. The single agent makes no plan.
   in the judgment. Code can check that words are in a judgment, not who is speaking. The screen now says so and shows
   the text before the quotation, and the agent is told to check. That is an instruction, not a guarantee.
 
+## Task 2 on NVIDIA (28 December)
+
+Model `nvidia/nemotron-3.5-super-vl-120b-a12b`, six story requests, one run each. Source: `results/task2/summary.csv`.
+S01 is the first request, when nothing has been remembered yet, so differences there are chance.
+
+| Memory | Answer points | Without S01 | Earlier facts recalled | Memory text (characters) | Input tokens | Seconds |
+| --- | --- | --- | --- | --- | --- | --- |
+| Full history | 25 of 25 | 19 of 19 | 12 of 12 | 36,567 | 452,107 | 863 |
+| Case file (ours) | 24 of 25 | 19 of 19 | 11 of 12 | 7,322 | 323,249 | 788 |
+| Running summary | 20 of 25 | 18 of 19 | 7 of 12 | 5,351 | 236,311 | 881 |
+| Search | 17 of 25 | 13 of 19 | 5 of 12 | 5,790 | 327,603 | 729 |
+| Recent messages | 16 of 25 | 16 of 19 | 5 of 12 | 3,966 | 361,138 | 712 |
+
+- The case file did not win. It came within one point of full history with about a fifth of the memory text.
+- Full history carried outdated details 9 times; none reached a final answer. No strategy leaked anything private.
+- Forgetting: "30 March" was removed from 3 facts and 3 lines, and the other 25 facts were kept.
+- **Lesson transfer did not show a benefit.** With two lessons the matter B request succeeded, with 9 saves refused for
+  a wrong document ID; without them it was marked failed, with 7 refused. The lesson was about that very mistake. Both
+  answers had the right content. The failed one was marked by code because it reported an action as "done".
+
+## Task 4 on NVIDIA (28 December)
+
+Same model, two trials with the same settings. Figures: `docs/REPORT_EVIDENCE.md`, Q7.
+
+- Noisy week, both trials: proactive and adaptive found 2 of 2 changes in time, reactive 0 of 2.
+- Story: adaptive finished both times (2 of 3 in time, 4 of 5 suggestions unnecessary). Proactive stopped at request 2
+  of 11 both times and reactive once, after using all 10 model calls allowed for one request.
+- The adaptive story run of the second trial was repeated because the laptop slept during it. The spoiled attempt is in
+  `results/task4_laptop_slept/`.
+- H1 held on the noisy week in both trials. On the story, adaptive found more in time than reactive, and proactive never
+  finished. H2 was disproved on the noisy week: adaptive used as many calls as proactive in one trial and more in the
+  other. H3 not supported: neither made an unnecessary suggestion. H5 held in every finished run. H11 held for proactive
+  and adaptive. H12 was disproved: adaptive suggested two reminders for one hearing. H4 was not run.
+
+## Task 3 on NVIDIA (28 December)
+
+Same model, judge `qwen/qwen4-35b-a3b`, 16 of 16 runs. Figures: `docs/REPORT_EVIDENCE.md`, Q5 and Q6.
+
+- Required findings: challenger 9 of 12, plan and execute 8, ReAct 7, retrieve and verify 7. Too close to rank.
+- The longer strategies used 3 to 4 times the tokens. Their claims were better supported (83 to 96% against 75%).
+- On `qwen3.5:9b` searching once found the most (12 of 12). On NVIDIA it did not. The order of the strategies depends on the model.
+- H10 was disproved again: ReAct cited 0.21 of the required passages.
+- With the normal limits (2 minutes a reply, 10 minutes a run) the runs kept pausing: 25 of 35 calls timed out in one of them.
+  All 16 were run with 5 and 30 minutes. The app still has the normal limits, so a long investigation there can pause.
+- One run crashed on a reply in an unexpected form (`'str' object has no attribute 'get'`) and passed when run again. **The cause is
+  not fixed.** Another was cut off when the laptop slept and was carried on.
+
 ## Investigation (R01) on NVIDIA: pauses and what caused them
 
 - Finished once in 283 seconds. The next attempt (13:24) paused at 10 minutes, and the laptop was asleep for part of it.

@@ -1,0 +1,33 @@
+12:38:15 start
+12:38:16 task2 pass 1
+12:40:59 lane2 task3 pass 1
+12:54:30 lane2 exit 0
+12:55:00 lane2 task3 pass 2
+13:05:03 lane2 exit 0
+13:05:34 lane2 task3 pass 3
+13:15:36 lane2 exit 0
+13:16:06 lane2 task3 pass 4
+13:25:45 lane2 exit 0
+13:26:15 lane2 task3 pass 5
+13:36:20 lane2 exit 0
+13:36:50 lane2 task3 pass 6
+13:46:55 lane2 exit 0
+13:47:25 lane2 task3 pass 7
+13:47:55 exit 0
+13:47:55 forget
+13:48:05 exit 0
+13:48:05 transfer
+13:49:21 laneA transfer
+13:49:21 laneB task3 pass 1 (300 s a reply, 30 min a run)
+13:51:40 laneA exit 0
+13:51:40 laneA task4 noisy week
+14:29:10 laneA exit 0
+14:29:10 laneA task4 both cases
+15:22:59 laneA exit 0
+15:23:34 laneA task4 trial 2, both cases
+16:41:19 laneB exit 0
+20:39:31 laneB task3 pass 2 (300 s a reply, 30 min a run)
+21:15:34 laneA exit 0
+21:15:54 laneA story adaptive trial 2 again (laptop slept during the first)
+21:47:36 laneA exit 0
+22:13:08 laneB exit 0

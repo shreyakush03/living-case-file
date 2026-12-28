@@ -29,7 +29,6 @@ from lcf.story import (deliver, load_actors, load_initial, make_actor, opening_r
 from lcf.tools import MATTER_TOOLS, ToolError, Tools
 from evals.patterns_eval import HISTORY, table as pattern_table
 from ui.casebook import busy, casebook_screen, plain
-from ui.flows import diagram
 from ui.research import benchmark_screen, investigation_screen
 from ui.results import results_screen, workflow_charts
 
@@ -223,16 +222,11 @@ with ask:
     if actor.can_see_actions(actor.org, MATTER) and st.button(
             f"Use {people[opening['actor_id']]['name']}'s opening request"):
         st.session_state["goal"] = opening["text"]
-    left, right = st.columns(2, gap="large")
-    with left:
-        goal = st.text_area("What do you need?", key="goal", height=150,
-                            placeholder="Compare both sides' accounts of the payment.")
-        way = st.selectbox("How the agents work together", list(WAYS), key="way",
-                           format_func=lambda w: WAYS[w][0])
-    with right.card(WAYS[way][0], icon=":material/account_tree:", caption="How this way works"):
-        picture, says = diagram(way)
-        st.mermaid_chart(picture, alt=says, width="content")
-        st.caption(WAYS[way][1])
+    goal = st.text_area("What do you need?", key="goal", height=150,
+                        placeholder="Compare both sides' accounts of the payment.")
+    way = st.selectbox("How the agents work together", list(WAYS), key="way",
+                       format_func=lambda w: WAYS[w][0])
+    st.caption(WAYS[way][1])
     keep = st.checkbox("Save the answer as the preliminary brief", key="keep", disabled=not
                        actor.can_see_actions(actor.org, actor.allowed_matters[0]))
     with st.expander("Who can do what"):

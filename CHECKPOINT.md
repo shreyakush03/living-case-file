@@ -1,10 +1,10 @@
 # Checkpoint
 
-Updated 27 December 2026, 7:35 PM IST. Deadline 28 December 11:00 AM IST.
+Updated 28 December 2026, afternoon. Deadline extended to 29 December (told by Shreya).
 
 ## Model
-NVIDIA (`nvidia/nemotron-3.5-super-vl-120b-a12b`) for the app and all new work. Task 1 (four approaches) and all of Task 5
-are measured on it. Tasks 2 and 4 and the Task 3 comparison are not: their results come from earlier models (table in README).
+NVIDIA (`nvidia/nemotron-3.5-super-vl-120b-a12b`) for the app and all new work. All five tasks are measured on it
+(Task 1: four approaches). Earlier models' results are kept and labelled (table in README).
 
 ## Done
 - Tasks 1 to 5 built. Tasks 1 and 2 measured (one trial each), see docs/FINDINGS.md.
@@ -23,6 +23,10 @@ are measured on it. Tasks 2 and 4 and the Task 3 comparison are not: their resul
 - 27 December, afternoon: the Casebook (first screen of the app) and the adaptive plan for Task 1 built, tested and
   compared on NVIDIA with three other ways of working. Task 5 completed on NVIDIA. Figures: docs/REPORT_EVIDENCE.md.
 
+- 28 December: Task 2, Task 3 (16 of 16) and Task 4 (two trials) run on NVIDIA, documents and Results screens updated. The reply limit for NVIDIA can be set
+  with `LCF_NVIDIA_PATIENCE` (default unchanged). Backup from before these changes:
+  `..\living-case-file-backup-20261228-before-nvidia-update`.
+
 ## Pending, in order
 0. Done 27 Dec: three NVIDIA labels (C12 once, C03 twice) changed to not failed, approved by Shreya; evaluators rescored.
 1. Done 25 Dec: Task 5 on Gemini, all steps (docs/FINDINGS.md). labels.csv: three labels changed by Claude and confirmed by Shreya; C06 and C07 rows are
@@ -37,7 +41,7 @@ are measured on it. Tasks 2 and 4 and the Task 3 comparison are not: their resul
 
 ## Blockers and risks
 - NVIDIA free trial: 9 requests a minute, and it sometimes refuses or does not answer. Do not run long requests live.
-- The code is not in Git and has not been pushed anywhere (checked 27 December, evening).
+- The changes of 28 December are not committed or pushed.
 - Results from before the fixes must be moved aside, not mixed with new ones.
 - The silence watch (promised items that never arrive) is not built.
 

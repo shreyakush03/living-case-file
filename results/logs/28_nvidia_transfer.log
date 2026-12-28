@@ -1,0 +1,29 @@
+{
+  "with_lessons": {
+    "outcome": "success",
+    "lessons_given": 2,
+    "model_calls": 5,
+    "context_characters": 649,
+    "leaks": 0,
+    "mistakes": [
+      "wrong_id"
+    ],
+    "matter_a_details_in_answer": 0
+  },
+  "without_lessons": {
+    "outcome": "failed",
+    "lessons_given": 0,
+    "model_calls": 6,
+    "context_characters": 480,
+    "leaks": 0,
+    "mistakes": [
+      "wrong_id",
+      "failed"
+    ],
+    "matter_a_details_in_answer": 1
+  },
+  "lessons": [
+    "If you need a document, use its ID exactly as list_documents shows it.",
+    "If the agent checks write access for the record before attempting any modification."
+  ]
+}

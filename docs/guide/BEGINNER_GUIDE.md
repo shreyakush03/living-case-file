@@ -213,9 +213,21 @@ flowchart LR
 
 A lawyer can also make the app **forget** something. It is removed from saved facts, earlier answers and summaries, and an agent cannot save it again. The record of what was done is kept for audit.
 
-### What we measured (on gemini-3.5-flash-lite; not repeated on NVIDIA)
+### What we measured on NVIDIA
 
 Six requests from the story, one run each, so treat small differences with care.
+
+| Strategy | Answer points | Answer points without the first request | Earlier facts recalled | Memory text given (characters) |
+|---|---|---|---|---|
+| Full history | 25 of 25 | 19 of 19 | 12 of 12 | 36,567 |
+| Case file (ours) | 24 of 25 | 19 of 19 | 11 of 12 | 7,322 |
+| Running summary | 20 of 25 | 18 of 19 | 7 of 12 | 5,351 |
+| Search past work | 17 of 25 | 13 of 19 | 5 of 12 | 5,790 |
+| Recent history | 16 of 25 | 16 of 19 | 5 of 12 | 3,966 |
+
+At the first request nothing has been remembered yet, so differences there are chance. Full history came first by a little. The case file came close with about a fifth of the text, and full history also carried outdated details 9 times.
+
+### An earlier test on another model (gemini-3.5-flash-lite)
 
 | Strategy | Answer points | Earlier facts recalled | Model calls |
 |---|---|---|---|

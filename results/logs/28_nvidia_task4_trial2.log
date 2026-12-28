@@ -1,0 +1,42 @@
+story, reactive
+   reactive: S01 (Nisha)
+   reactive: S02 (Arjun)
+   reactive: S03 (Kavya)
+   reactive: S04 (Dev)
+   reactive: S05 (Nisha)
+   reactive: S06 (Dev)
+   reactive: S07 (Nisha)
+   reactive: S08 (Dev)
+   reactive: S09 (Meera)
+   reactive: S10 (Farah)
+   reactive: S11 (Kavya)
+  finished: recall in window 0.0, precision None, unnecessary 0, 64 model calls, 0 duplicates, 0 leaks
+story, proactive
+   proactive: S01 (Nisha)
+   proactive: S02 (Arjun)
+  Milestone updated_brief_ready was not reached.: recall in window 0.33, precision 0.0, unnecessary 2, 22 model calls, 0 duplicates, 0 leaks
+story, adaptive
+   adaptive: S01 (Nisha)
+   The model is busy. Trying again in 4 seconds
+   The model is busy. Trying again in 8 seconds
+   adaptive: S02 (Arjun)
+  Milestone updated_brief_ready was not reached.: recall in window 0.0, precision None, unnecessary 0, 21 model calls, 0 duplicates, 0 leaks
+noisy_week, reactive
+   reactive: C1 (Nisha)
+   reactive: C2 (Arjun)
+   reactive: C3 (Nisha)
+   reactive: C4 (Arjun)
+  finished: recall in window 0.0, precision None, unnecessary 0, 26 model calls, 0 duplicates, 0 leaks
+noisy_week, proactive
+   proactive: C1 (Nisha)
+   proactive: C2 (Arjun)
+   proactive: C3 (Nisha)
+   proactive: C4 (Arjun)
+  finished: recall in window 1.0, precision 1.0, unnecessary 0, 25 model calls, 0 duplicates, 0 leaks
+noisy_week, adaptive
+   adaptive: C1 (Nisha)
+   adaptive: C2 (Arjun)
+   adaptive: C3 (Nisha)
+   adaptive: C4 (Arjun)
+  finished: recall in window 1.0, precision 1.0, unnecessary 0, 28 model calls, 0 duplicates, 0 leaks
+Saved under C:\Users\ASUS\Downloads\VAIDH_Agentic_AI_Assignment\living-case-file\results\workflow_trial2
