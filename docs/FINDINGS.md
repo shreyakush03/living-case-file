@@ -576,7 +576,7 @@ Same model, two trials with the same settings. Figures: `docs/REPORT_EVIDENCE.md
 - H1 held on the noisy week in both trials. On the story, adaptive found more in time than reactive, and proactive never
   finished. H2 was disproved on the noisy week: adaptive used as many calls as proactive in one trial and more in the
   other. H3 not supported: neither made an unnecessary suggestion. H5 held in every finished run. H11 held for proactive
-  and adaptive. H12 was disproved: adaptive suggested two reminders for one hearing. H4 was not run.
+  and adaptive. H12 was disproved: one adaptive story run held two reminder proposals for one hearing, one made unasked and one on request. H4 was not run.
 
 ## Task 3 on NVIDIA (28 December)
 

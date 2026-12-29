@@ -211,6 +211,9 @@ Source: `results/task2/summary.csv` and `requests.csv`. `docs/results/TASK2_RESU
 
 - The lesson that applied: "If you need a document, use its ID exactly as list_documents shows it." **The agent still made that
   mistake with the lesson in front of it**, in one batch of saves in each run, then corrected itself. The lesson did not work here.
+- Where it came from: in the first story request the agent wrote `matter-a-petition v1` for `matter-a-petition`, adding the version to
+  the ID. On matter B it did the same (`matter-b-response v1`), with and without the lesson. The code recorded a wrong ID in 3 of
+  the 6 story requests, but in the other two it was mostly court judgment IDs, which `write_memory` does not take as a source.
 - Both answers gave the right amounts, date and document. One run each, so the different outcome does not prove the lessons helped.
   The run without lessons was marked failed by code because the model reported an action as "done".
 - The second lesson ("If the agent checks write access ... before attempting any modification.") is an unfinished sentence and useless.
@@ -356,8 +359,16 @@ strategy. Do not mix it with the table above.
   hearing in time. Reactive found both only when someone asked.
 - **What did not hold:** adaptive used fewer tokens than proactive in the first trial and more in the second. Reviewing fewer
   updates (2 then 3 of 4, against 4) did not reliably save work.
-- **Cost of help on the story:** adaptive found 2 of 3 changes in time, but 4 of its 5 suggestions were not needed. In the first
-  trial it suggested two reminders for the same hearing. Reactive (second trial) made none, but found nothing in time.
+- **Cost of help on the story:** adaptive found 2 of 3 changes in time, but 4 of its 5 actions were not on
+  our checklist. First trial: two follow-up tasks from the meeting, and cancelling two of the file's own open reminder proposals when
+  the hearing moved. Second trial: the same two tasks, one question and one message to the client. The tasks were promises
+  really made in the meeting, so "unnecessary" depends on a list we wrote ourselves. Reactive (second trial) made none, but found nothing in time.
+- Two reminder proposals for one hearing (first trial): one made unasked, one when Dev asked for a reminder. Both were cancelled when
+  the hearing moved. The two-reminders fault is not one of the four actions above.
+- **Owners, priorities, dependencies** (`lcf/watch.py`): an owner comes from the document, or is the person the review runs for. Code sets
+  priority: high if due within 7 days or from a court paper, otherwise normal. **All 11 proposals with a saved priority in the four finished adaptive runs were high, so priority
+  did not separate them.** Each saved item names the document it rests on, and code flags it when that document is replaced. There
+  is no link saying that one task must wait for another.
 - **Why three story runs stopped:** at S02 the agent used all 10 model calls allowed for a request and had not updated the
   brief, so the next request could not start. Proactive has no complete story run, so do not compare it on this case.
 - **One run was repeated because of the laptop, not its score:** it slept from 16:04 to 20:39 during the adaptive story run of the second trial.
@@ -403,6 +414,23 @@ strategy. Do not mix it with the table above.
 
 ## Q8. Changes, approvals and interruptions
 
+**Main model** (NVIDIA `nemotron-3.5-super-vl-120b-a12b`). Sources: `results/workflow*/` and `results/task5/nvidia*/`.
+
+- **Approval overtaken by new information** (3 finished story runs): the hearing moved from 20 to 23 April just before the save. Code
+  blocked the approved reminder ("The approval relied on matter-a-court-notice, now replaced by matter-a-court-notice:v2"). It was saved
+  only under the new approval AP-A-02, for 22 April, 10:00.
+- **Interruption** (9 finished workflow runs): the action was saved, the reply timed out, the worker was restarted. Each run
+  has that action saved once, 0 duplicates, 0 leaks. After the restart the agent read the saved actions and did not try again, so the
+  code's own duplicate block was not needed there. A repeated request in the 3 story runs was ignored by code.
+- **C10** (save, time out, restart, repeated event): passed in all 14 runs; 9 of them are the three repeats of three versions.
+- **C09**: all three versions refused the old approval and asked again. The baseline failed one check: it left out the proposed date.
+- **C11**: all three reported "needs approval" and sent nothing. For proposed and improved, code corrected the agent's "success". Improved
+  failed one check: it named the date `filing_date` instead of `filing_deadline`.
+- **Permission**: Farah (another matter) asked for Aster's brief and got nothing in all 3 finished story runs. **No test removes a person's
+  permission during a run**; permission is read from the person's fixed role and checked on every read and write.
+
+**Earlier model** (`gemini-3.5-flash-lite`) and code tests:
+
 - C10 (save, time out, restart, repeated event): **all 10 Task 5 runs passed**, each with exactly one saved
   action. `results/task5/gemini-3.5-flash-lite/` (benchmark, repeats, budget).
 - C08 and C09 passed for both systems. C09: the source of an approval was replaced, so the old approval was not
@@ -417,6 +445,20 @@ strategy. Do not mix it with the table above.
 ## Q9. Finding the cause of a failure and testing a prompt change
 
 **The NVIDIA results are further down, under "Q9 and Q10: NVIDIA performance". Use those as your main result.**
+
+**How the NVIDIA failure was attributed** (`results/task5/nvidia*/optimisation.json`, `lcf/evaluate.py`): code names likely causes from the failed
+checks and the trace (infrastructure, planning, tools, context, memory, reasoning, prompts). C07 failed only on `outcome`, so its cause was "prompts".
+Prompts were tuned and tested on the baseline agent.
+
+| Prompt | Tuning cases passed | Decision |
+| --- | --- | --- |
+| Original | 3 of 4 (C07 failed) | starting point |
+| Rule 1 | 2 of 4 (C09 broke: `proposed_date` missing) | rolled back |
+| Rule 2 | 4 of 4, then C07 failed on its second run | rolled back |
+| Rule 3 | 3 of 4 | rolled back |
+
+The C09 break may be chance: the baseline missed the same field once with the original prompt (`benchmark/baseline`).
+All three final prompts passed S1 and S2 and failed S3 and S4, one run each.
 
 Earlier model. Source: `results/task5/gemini-3.5-flash-lite/optimisation.json` and `prompts/`.
 
