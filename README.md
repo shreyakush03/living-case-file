@@ -232,6 +232,8 @@ cases and experiment scripts.
 
 ## How it fits together
 
+![System architecture: app and engine, agents and investigation, code checks at the trust boundary, database and court library](docs/architecture.png)
+
 | File | Job |
 | --- | --- |
 | `lcf/policy.py` | Who may read what; which source outranks which |
